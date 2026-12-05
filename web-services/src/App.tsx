@@ -1,8 +1,9 @@
-import { FormEvent, MouseEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
   Clock3,
+  ExternalLink,
   Facebook,
   Globe2,
   Headphones,
@@ -12,15 +13,17 @@ import {
   Menu,
   MonitorSmartphone,
   Phone,
-  Rocket,
   Send,
   ShieldCheck,
   Sparkles,
   WalletCards,
   X
 } from "lucide-react";
-import { pricePlans } from "./data/pricing";
+import HomePricing from "./components/HomePricing";
+import { IndustrySection, ServicesSection } from "./components/HomeServices";
+import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
+import { getPriceLabel, getServiceName, projectServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
 import { trackAnalyticsEvent, trackGoogleAdsLead, trackMetaEvent } from "./lib/analytics";
 import { getLeadAttribution } from "./lib/leadAttribution";
 
@@ -29,7 +32,10 @@ type FormState = {
   email: string;
   phone: string;
   company: string;
-  packageId: string;
+  service: WebService | "";
+  scope: WebsiteScope;
+  industry: string;
+  maintenance: boolean;
   budget: string;
   message: string;
   consent: boolean;
@@ -48,7 +54,10 @@ const initialFormState: FormState = {
   email: "",
   phone: "",
   company: "",
-  packageId: "",
+  service: "",
+  scope: "start",
+  industry: "",
+  maintenance: false,
   budget: "",
   message: "",
   consent: false,
@@ -58,32 +67,10 @@ const initialFormState: FormState = {
 const contactEmail = "labas@stilloak-studio.com";
 const contactPhone = "+370 638 43445";
 const contactPhoneHref = "tel:+37063843445";
+const mademoiselleUrl = "https://www.studiomademoiselle.com/";
 const apiBaseUrl = String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const leadEndpoint =
   import.meta.env.VITE_WEB_LEAD_ENDPOINT || (apiBaseUrl ? `${apiBaseUrl}/web-service-requests` : "");
-
-const benefits = [
-  {
-    icon: Rocket,
-    title: "Greitas paleidimas",
-    text: "Aiški apimtis ir konkretus darbų planas nuo pirmos dienos."
-  },
-  {
-    icon: Sparkles,
-    title: "Modernus dizainas",
-    text: "Švarus vizualas, pritaikytas jūsų verslui ir auditorijai."
-  },
-  {
-    icon: MonitorSmartphone,
-    title: "Pritaikyta telefonui",
-    text: "Patogi patirtis telefone, planšetėje ir kompiuteryje."
-  },
-  {
-    icon: Headphones,
-    title: "Pagalba po paleidimo",
-    text: "Padedame su paleidimu, korekcijomis ir tolimesniais žingsniais."
-  }
-];
 
 const processSteps = [
   {
@@ -101,63 +88,6 @@ const processSteps = [
   {
     title: "Paleidimas",
     text: "Prijungiame domeną, paleidžiame svetainę ir perduodame paruoštą rezultatą."
-  }
-];
-
-const conceptProjects = [
-  {
-    className: "concept-architecture",
-    href: "/demo/home-services",
-    kicker: "ARCHITEKTŪRA",
-    brand: "NORTH / FORM",
-    domain: "northform.lt",
-    direction: "Editorial minimal",
-    title: "Architektūros studija",
-    headline: "Erdvės, kurios tarnauja žmogui.",
-    description: "Moderni architektūros studijos svetainė su stipria darbų prezentacija ir aiškiu kontaktiniu keliu.",
-    cta: "Peržiūrėti projektus",
-    meta: "Šviesi redakcinė kryptis · Daug erdvės · Portfolio centre",
-    features: [
-      ["Projektai", "Atrinkti darbai"],
-      ["Studija", "Požiūris ir komanda"],
-      ["Kontaktas", "Aiškus CTA"]
-    ]
-  },
-  {
-    className: "concept-industry",
-    href: "/demo/auto-detailing",
-    kicker: "INDUSTRIJA",
-    brand: "FERRO / LT",
-    domain: "ferro-industries.lt",
-    direction: "Dark industrial",
-    title: "Pramonės įmonė",
-    headline: "Tikslumas, kuriuo galima pasitikėti.",
-    description: "Techninis, solidus įvaizdis su paslaugų struktūra, sertifikatų erdve ir užklausos keliu B2B klientui.",
-    cta: "Gauti pasiūlymą",
-    meta: "Tamsi industrinė kryptis · Techninis tikslumas · B2B autoritetas",
-    features: [
-      ["Gamyba", "Aiškios kompetencijos"],
-      ["Kokybė", "Sertifikatai"],
-      ["B2B", "Greita užklausa"]
-    ]
-  },
-  {
-    className: "concept-balance",
-    href: "/demo/beauty-studio",
-    kicker: "GROŽIS",
-    brand: "ÉLAN / STUDIO",
-    domain: "elan-studio.lt",
-    direction: "Soft luxury",
-    title: "Grožio salonas",
-    headline: "Ramybė, estetika ir laikas sau.",
-    description: "Premium grožio paslaugų svetainė su lengvu vizualu, paslaugų pristatymu ir rezervacijos akcentu.",
-    cta: "Rezervuoti vizitą",
-    meta: "Švelni premium kryptis · Emocija · Rezervacijos patirtis",
-    features: [
-      ["Paslaugos", "Aiškios kategorijos"],
-      ["Kainos", "Lengva peržiūra"],
-      ["Vizitas", "Rezervacijos CTA"]
-    ]
   }
 ];
 
@@ -226,10 +156,20 @@ const commonQuestions = [
   }
 ];
 
+function needsBudget({ service, scope }: FormState) {
+  return Boolean(service && service !== "maintenance" && (service !== "website" || scope === "custom"));
+}
+
+function scrollTo(target: HTMLElement) {
+  target.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    block: "start"
+  });
+}
+
 function validateForm(form: FormState): FormErrors {
   const errors: FormErrors = {};
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const selectedPlan = pricePlans.find((plan) => plan.id === form.packageId);
 
   if (form.website.trim()) {
     errors.website = "Forma negali būti pateikta.";
@@ -243,11 +183,11 @@ function validateForm(form: FormState): FormErrors {
     errors.email = "Įrašykite teisingą el. pašto adresą.";
   }
 
-  if (!selectedPlan) {
-    errors.packageId = "Pasirinkite svetainės kūrimo sprendimą.";
+  if (!form.service) {
+    errors.service = "Pasirinkite paslaugą.";
   }
 
-  if (form.packageId === "custom" && !form.budget) {
+  if (needsBudget(form) && !form.budget) {
     errors.budget = "Pasirinkite orientacinį biudžetą.";
   }
 
@@ -264,7 +204,7 @@ function validateForm(form: FormState): FormErrors {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [form, setForm] = useState<FormState>(initialFormState);
+  const [formState, setForm] = useState<FormState>(initialFormState);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
   const [requestNumber, setRequestNumber] = useState("");
@@ -299,18 +239,26 @@ function App() {
     };
   }, []);
 
-  const selectedPlan = useMemo(
-    () => pricePlans.find((plan) => plan.id === form.packageId) || null,
-    [form.packageId]
+  const form = {
+    ...formState,
+    packageId: formState.service === "website" ? formState.scope : "custom"
+  };
+  const serviceName = form.service ? getServiceName(form.service) : "";
+  const priceLabel = form.service ? getPriceLabel(form.service, form.scope) : "";
+  const showBudget = needsBudget(form);
+  const requestDetails = [
+    `Paslauga – ${serviceName}`,
+    form.industry && `Veikla – ${form.industry}`,
+    form.service === "website" && `Apimtis – ${websiteScopes[form.scope].name}`,
+    priceLabel && `Orientacinė kaina – ${priceLabel}`,
+    form.maintenance && form.service !== "maintenance" && `Pageidaujama priežiūra – ${maintenancePriceLabel}`
+  ].filter(Boolean).join("\n");
+  const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
+  const mailtoSubject = encodeURIComponent("Stilloak Web užklausa");
+  const mailtoBody = encodeURIComponent(
+    `Sveiki,\n\n${requestMessage}\n\nVardas – ${form.name}\nEl. paštas – ${form.email}\nĮmonė – ${form.company || "-"}\nTelefonas – ${form.phone || "-"}${showBudget ? `\nBiudžetas – ${form.budget}` : ""}`
   );
-
-  const mailtoHref = useMemo(() => {
-    const subject = encodeURIComponent("Svetainės kūrimo užklausa");
-    const body = encodeURIComponent(
-      `Sveiki,\n\nNoriu užsakyti svetainės kūrimą.\n\nProjekto kryptis: ${selectedPlan?.name || "-"}\nKaina: ${selectedPlan?.priceLabel || "-"}\nBiudžetas: ${form.budget || "-"}\nĮmonė: ${form.company || "-"}\nTelefonas: ${form.phone || "-"}\n\nProjekto aprašymas:\n${form.message || "-"}`
-    );
-    return `mailto:${contactEmail}?subject=${subject}&body=${body}`;
-  }, [form.budget, form.company, form.message, form.phone, selectedPlan]);
+  const mailtoHref = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
   const updateForm = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -327,22 +275,25 @@ function App() {
     setErrors({});
     setStatus("idle");
     setRequestNumber("");
-    window.setTimeout(() => {
-      document.getElementById("kontaktai")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 0);
+    goToContact();
   };
 
-  const choosePlan = (packageId: FormState["packageId"]) => {
-    if (status === "sent") {
-      setStatus("idle");
-      setRequestNumber("");
-    }
+  const goToContact = () => {
+    window.history.replaceState(null, "", "#kontaktai");
+    const target = document.getElementById("kontaktai");
+    if (target) scrollTo(target);
+    document.getElementById("contact-title")?.focus({ preventScroll: true });
+  };
 
-    updateForm("packageId", packageId);
-    trackAnalyticsEvent("select_package", { package_id: packageId });
-    window.setTimeout(() => {
-      document.getElementById("kontaktai")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 0);
+  const selectService = ({ service, scope = "start", industry = "", maintenance = false }: ServiceSelection) => {
+    if (status === "sending") return;
+
+    setForm((current) => ({ ...(status === "sent" ? initialFormState : current), service, scope, industry, maintenance }));
+    setErrors((current) => ({ ...current, service: undefined, budget: undefined }));
+    setStatus("idle");
+    setRequestNumber("");
+    trackAnalyticsEvent("select_package", { package_id: service === "website" ? scope : "custom", service });
+    goToContact();
   };
 
   const trackCta = (location: string, action: string) => {
@@ -358,10 +309,7 @@ function App() {
     if (!target) return;
 
     window.history.replaceState(null, "", href);
-    target.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start"
-    });
+    scrollTo(target);
   };
 
   const submitLead = async (event: FormEvent<HTMLFormElement>) => {
@@ -392,8 +340,8 @@ function App() {
           phone: form.phone.trim(),
           company: form.company.trim() || null,
           packageId: form.packageId,
-          budget: form.packageId === "custom" ? form.budget : "",
-          message: form.message.trim(),
+          budget: showBudget ? form.budget : "",
+          message: requestMessage,
           website: form.website,
           attribution: getLeadAttribution()
         })
@@ -513,113 +461,59 @@ function App() {
           </section>
         </div>
 
-        <section id="paslaugos" className="benefits section" aria-label="Stilloak Web privalumai">
-          {benefits.map((benefit) => (
-            <article className="benefit-card" key={benefit.title} data-reveal>
-              <span className="benefit-icon">
-                <benefit.icon size={24} aria-hidden="true" />
-              </span>
-              <div>
-                <h2>{benefit.title}</h2>
-                <p>{benefit.text}</p>
+        <IndustrySection onSelect={selectService} />
+        <ServicesSection onSelect={selectService} />
+
+        <section id="portfolio" className="section portfolio-section" aria-labelledby="portfolio-title">
+          <div className="section-intro" data-reveal>
+            <h2 id="portfolio-title">Svetainių pavyzdžiai</h2>
+          </div>
+          <article className="project-showcase" data-reveal>
+            <div className="project-copy">
+              <span className="project-category">Plaukų studija Vilniuje</span>
+              <h3>Studio Mademoiselle</h3>
+              <p>Vaivos plaukų studijos svetainėje klientai gali peržiūrėti paslaugas ir kainas bei pasirinkti vizito laiką internetu.</p>
+              <ul>
+                <li><Check size={17} aria-hidden="true" /> Paslaugų ir kainų katalogas</li>
+                <li><Check size={17} aria-hidden="true" /> Vizitų rezervacija internetu</li>
+                <li><Check size={17} aria-hidden="true" /> Patogi peržiūra telefone</li>
+              </ul>
+              <a
+                className="button button-primary"
+                href={mademoiselleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackCta("portfolio", "open_mademoiselle")}
+              >
+                Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="project-screens">
+              <div className="project-desktop">
+                <div className="project-address" aria-hidden="true">studiomademoiselle.com</div>
+                <img
+                  src="/studiomademoiselle-desktop.webp"
+                  alt="„Studio Mademoiselle“ pradinis puslapis kompiuteryje"
+                  width="1440"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-            </article>
-          ))}
+              <img
+                className="project-phone"
+                src="/studiomademoiselle-mobile.webp"
+                alt="„Studio Mademoiselle“ svetainės vaizdas telefone"
+                width="390"
+                height="760"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </article>
         </section>
 
-        <section id="portfolio" className="section concepts-section" aria-labelledby="concepts-title">
-          <div className="section-intro compact-intro process-intro" data-reveal>
-            <h2 id="concepts-title">Svetainių pavyzdžiai</h2>
-            <p>Peržiūrėkite tris svetainių koncepcijas skirtingiems verslams.</p>
-          </div>
-
-          <div className="concept-grid">
-            {conceptProjects.map((project) => (
-              <article className="concept-card" key={project.title} data-reveal>
-                <div className="portfolio-browser" aria-label={`${project.title} svetainės koncepcija`}>
-                  <div className="portfolio-browser-bar" aria-hidden="true">
-                    <div className="portfolio-browser-dots"><i /><i /><i /></div>
-                    <div className="portfolio-url">{project.domain}</div>
-                    <span />
-                  </div>
-                  <div className={`portfolio-page ${project.className}`}>
-                    <div className="portfolio-page-nav">
-                      <strong>{project.brand}</strong>
-                      <div className="portfolio-page-links" aria-hidden="true">
-                        <span>Apie</span>
-                        <span>Paslaugos</span>
-                        <span>Kontaktai</span>
-                      </div>
-                      <b>{project.cta}</b>
-                    </div>
-                    <div className="portfolio-page-hero">
-                      <div className="portfolio-page-copy">
-                        <small>{project.kicker}</small>
-                        <strong>{project.headline}</strong>
-                        <p>{project.description}</p>
-                        <span>{project.cta}</span>
-                      </div>
-                      <div className="portfolio-art" aria-hidden="true" />
-                    </div>
-                    <div className="portfolio-feature-row" aria-hidden="true">
-                      {project.features.map(([title, text]) => (
-                        <div className="portfolio-feature" key={title}>
-                          <strong>{title}</strong>
-                          <small>{text}</small>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="portfolio-phone" aria-hidden="true">
-                      <div className="portfolio-phone-screen">
-                        <i />
-                        <strong />
-                        <span />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="concept-meta">
-                  <span>{project.direction}</span>
-                  <h3>{project.title}</h3>
-                  <p>{project.meta}</p>
-                  <a className="concept-link" href={project.href}>Peržiūrėti koncepciją →</a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="kainos" className="section pricing-section" aria-labelledby="pricing-title">
-          <div className="section-intro compact-intro" data-reveal>
-            <h2 id="pricing-title">Svetainių kūrimo kainos</h2>
-            <p>Pasirinkite projekto apimtį. Kiekvieną kryptį pritaikome jūsų verslui, turiniui ir auditorijai.</p>
-          </div>
-
-          <div className="pricing-grid">
-            {pricePlans.map((plan) => (
-              <article className={plan.featured ? "price-card price-card-featured" : "price-card"} key={plan.id} data-reveal>
-                {plan.featured ? <span className="badge">Populiariausias</span> : null}
-                <h3>{plan.name}</h3>
-                <p className="price">{plan.priceLabel}</p>
-                <p className="price-description">{plan.description}</p>
-                <ul>
-                  {plan.includes.slice(0, 4).map((item) => (
-                    <li key={item}>
-                      <Check size={17} aria-hidden="true" /> {item}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  className={plan.featured ? "button price-button price-button-featured" : "button price-button"}
-                  type="button"
-                  onClick={() => choosePlan(plan.id)}
-                >
-                  {plan.id === "custom" ? "Susisiekti" : "Pasirinkti sprendimą"}
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
+        <HomePricing onSelect={selectService} />
 
         <section id="procesas" className="section process-section" aria-labelledby="process-title">
           <div className="section-intro compact-intro process-intro" data-reveal>
@@ -709,7 +603,7 @@ function App() {
         <section id="kontaktai" className="section contact-panel" aria-labelledby="contact-title">
           <div className="contact-copy" data-reveal>
             <span className="contact-kicker">Pradėkime bendradarbiauti</span>
-            <h2 id="contact-title">Papasakokite, ką norite sukurti.</h2>
+            <h2 id="contact-title" tabIndex={-1}>Aptarkime jūsų projektą.</h2>
             <p>
               Peržiūrėsime jūsų situaciją, patikslinsime tikslus ir pasiūlysime tinkamiausią projekto kryptį.
               Pirmoji konsultacija nieko neįpareigoja.
@@ -747,15 +641,21 @@ function App() {
           </div>
 
           <form className="contact-form" onSubmit={submitLead} noValidate data-reveal>
-            {selectedPlan ? (
+            {form.service ? (
               <div className="selected-plan-summary">
                 <div>
-                  <span>Pasirinkta projekto kryptis</span>
-                  <strong>{selectedPlan.name}</strong>
+                  <span>Pasirinkta paslauga</span>
+                  <strong>{serviceName}</strong>
                 </div>
-                <b>{selectedPlan.priceLabel}</b>
+                <b>{priceLabel}</b>
               </div>
             ) : null}
+            {form.industry && (
+              <div className="form-industry">
+                <span>Veikla · {form.industry}</span>
+                <button type="button" className="offers-link" onClick={() => updateForm("industry", "")}>Pašalinti</button>
+              </div>
+            )}
 
             <div className="field-grid">
               <label>
@@ -813,24 +713,29 @@ function App() {
 
             <div className="field-grid">
               <label>
-                <span>Projekto kryptis</span>
+                <span>Paslauga</span>
                 <select
-                  name="packageId"
-                  value={form.packageId}
-                  onChange={(event) => updateForm("packageId", event.target.value)}
-                  aria-invalid={Boolean(errors.packageId)}
+                  name="service"
+                  value={form.service}
+                  onChange={(event) => updateForm("service", event.target.value as FormState["service"])}
+                  aria-invalid={Boolean(errors.service)}
                 >
-                  <option value="">Pasirinkite sprendimą</option>
-                  {pricePlans.map((plan) => (
-                    <option key={plan.id} value={plan.id}>
-                      {plan.name} — {plan.priceLabel}
-                    </option>
-                  ))}
+                  <option value="">Pasirinkite paslaugą</option>
+                  {projectServiceOptions.map((id) => <option key={id} value={id}>{getServiceName(id)}</option>)}
+                  <option value="maintenance">{getServiceName("maintenance")}</option>
                 </select>
-                {errors.packageId ? <small className="field-error">{errors.packageId}</small> : null}
+                {errors.service ? <small className="field-error">{errors.service}</small> : null}
               </label>
 
-              {form.packageId === "custom" ? (
+              {form.service === "website" && (
+                <label>
+                  <span>Svetainės apimtis</span>
+                  <select name="scope" value={form.scope} onChange={(event) => updateForm("scope", event.target.value as WebsiteScope)}>
+                    {websiteScopeOptions.map((id) => <option key={id} value={id}>{websiteScopes[id].name}</option>)}
+                  </select>
+                </label>
+              )}
+              {showBudget && (
                 <label>
                   <span>Orientacinis biudžetas</span>
                   <select
@@ -840,6 +745,7 @@ function App() {
                     aria-invalid={Boolean(errors.budget)}
                   >
                     <option value="">Pasirinkite biudžetą</option>
+                    <option value="Dar nežinau">Dar nežinau</option>
                     <option value="Iki 1 000 €">Iki 1 000 €</option>
                     <option value="1 000-2 500 €">1 000-2 500 €</option>
                     <option value="2 500-5 000 €">2 500-5 000 €</option>
@@ -847,20 +753,22 @@ function App() {
                   </select>
                   {errors.budget ? <small className="field-error">{errors.budget}</small> : null}
                 </label>
-              ) : (
-                <label>
-                  <span>Bazinė kaina</span>
-                  <input type="text" value={selectedPlan?.priceLabel || "Pasirinkite sprendimą"} readOnly />
-                </label>
               )}
             </div>
+
+            {form.service && form.service !== "maintenance" && (
+              <label className="estimate-maintenance">
+                <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
+                <span>Domina svetainės priežiūra už {maintenancePriceLabel}</span>
+              </label>
+            )}
 
             <label className="message-field">
               <span>Projekto aprašymas</span>
               <textarea
                 name="message"
                 rows={5}
-                placeholder="Trumpai papasakokite apie savo projektą, tikslus ir lūkesčius..."
+                placeholder={form.service === "maintenance" ? "Nurodykite svetainės adresą ir kokios pagalbos reikia." : "Trumpai papasakokite apie savo projektą ir tikslus."}
                 value={form.message}
                 onChange={(event) => updateForm("message", event.target.value)}
                 aria-invalid={Boolean(errors.message)}
@@ -895,23 +803,23 @@ function App() {
 
             {status === "fallback" ? (
               <div className="form-notice" role="status">
-                Užsakymų API šioje aplinkoje neprijungtas. Parašykite el. paštu:
+                Užklausą galite išsiųsti el. paštu
                 <a href={mailtoHref}> {contactEmail}</a>
               </div>
             ) : null}
 
             {status === "sent" ? (
               <div className="form-notice success" role="status">
-                <span>Užsakymas gautas{requestNumber ? ` — jūsų užklausos numeris ${requestNumber}.` : "."}</span>
+                <span>Užklausa gauta{requestNumber ? `. Jūsų užklausos numeris ${requestNumber}.` : "."}</span>
                 <button className="button button-secondary" type="button" onClick={startNewOrder}>
-                  Pateikti naują užsakymą
+                  Pateikti naują užklausą
                 </button>
               </div>
             ) : null}
 
             {status === "error" ? (
               <div className="form-notice error" role="alert">
-                Nepavyko išsiųsti užsakymo. Parašykite el. paštu:
+                Nepavyko išsiųsti užklausos. Parašykite el. paštu
                 <a href={mailtoHref}> {contactEmail}</a>
               </div>
             ) : null}
@@ -921,14 +829,14 @@ function App() {
               type="submit"
               disabled={status === "sending" || status === "sent"}
             >
-              <span>{status === "sending" ? "Siunčiama..." : status === "sent" ? "Užsakymas pateiktas" : "Pateikti užsakymą"}</span>
+              <span>{status === "sending" ? "Siunčiama..." : status === "sent" ? "Užklausa pateikta" : "Pateikti užklausą"}</span>
               <Send size={18} aria-hidden="true" />
             </button>
 
             <p className="form-reassurance">Užklausa nieko nekainuoja ir neįpareigoja pirkti.</p>
 
             <p className="privacy-note">
-              <ShieldCheck size={15} aria-hidden="true" /> Užsakymo informacija siunčiama saugiai ir patenka į Stilloak administravimo sistemą.
+              <ShieldCheck size={15} aria-hidden="true" /> Užklausos informacija siunčiama saugiai ir patenka į „Stilloak“ administravimo sistemą.
             </p>
           </form>
         </section>
