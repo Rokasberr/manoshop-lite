@@ -155,66 +155,6 @@ html {
 }
 
 /* Cards feel less template-like and more tactile. */
-.benefit-card,
-.price-card,
-.concept-card {
-  position: relative;
-}
-
-.benefit-card {
-  transition: background 180ms ease, transform 180ms ease;
-}
-
-.benefit-card:hover {
-  z-index: 1;
-  background: rgba(255, 253, 249, 0.98);
-  transform: translateY(-2px);
-}
-
-.benefit-icon {
-  box-shadow: inset 0 0 0 1px rgba(161, 113, 77, 0.08);
-}
-
-.price-card {
-  transition: transform 190ms ease, box-shadow 190ms ease, border-color 190ms ease;
-}
-
-.price-card:hover {
-  transform: translateY(-4px);
-  border-color: #cdb9a6;
-  box-shadow: 0 19px 42px rgba(74, 51, 33, 0.12);
-}
-
-.price-card-featured {
-  box-shadow:
-    0 19px 44px rgba(113, 72, 43, 0.13),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-.price-card-featured::before {
-  position: absolute;
-  top: 0;
-  right: 24px;
-  left: 24px;
-  height: 2px;
-  content: "";
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #a9724c, transparent);
-}
-
-.concept-card {
-  isolation: isolate;
-}
-
-.concept-card::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  content: "";
-  border-radius: inherit;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45) inset;
-  pointer-events: none;
-}
 
 /* Contact panel: make security and ownership clearer. */
 .contact-panel {
@@ -468,8 +408,6 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .browser-frame,
   .mini-preview,
-  .benefit-card,
-  .price-card,
   .button svg,
   .nav-cta svg {
     transform: none !important;
