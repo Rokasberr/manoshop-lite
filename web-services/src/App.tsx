@@ -472,16 +472,16 @@ function App() {
               <svg key={layout} className={`hero-screen-${layout}`} viewBox={viewBox} preserveAspectRatio={alignment}>
                 <defs>
                   <clipPath id={`laptop-display-${layout}`}>
-                    <polygon points="1293,506 1589,518 1559,758 1249,722" />
+                    <polygon points="1290,502 1594,508 1561,748 1253,715" />
                   </clipPath>
                 </defs>
                 <g clipPath={`url(#laptop-display-${layout})`}>
                   <image
-                    href="/stilloak-studio-screen.webp"
-                    width="320"
-                    height="248"
-                    preserveAspectRatio="none"
-                    transform="matrix(1 .065 -.175 1 1290 501)"
+                    href="/stilloak-auto-booking-screen.webp"
+                    x="1220"
+                    y="470"
+                    width="400"
+                    height="320"
                   />
                 </g>
               </svg>
