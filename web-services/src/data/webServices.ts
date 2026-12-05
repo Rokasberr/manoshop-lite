@@ -46,6 +46,7 @@ export const webServiceOptions = Object.keys(webServices) as WebService[];
 export type ServiceSelection = {
   service: WebService;
   industry?: string;
+  message?: string;
 };
 
 export function getPriceLabel(service: WebService, scope: WebsiteScope) {
