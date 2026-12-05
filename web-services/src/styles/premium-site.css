@@ -88,7 +88,8 @@ body {
 }
 
 .hero-background,
-.hero-background::after {
+.hero-laptop-screen,
+.hero-stage::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -106,7 +107,22 @@ body {
   object-position: right center;
 }
 
-.hero-background::after {
+.hero-laptop-screen,
+.hero-stage::after {
+  z-index: -1;
+}
+
+.hero-laptop-screen svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-laptop-screen .hero-screen-mobile {
+  display: none;
+}
+
+.hero-stage::after {
   content: "";
   background:
     linear-gradient(90deg, #17100eef 0%, #17100ebd 27%, #17100e48 49%, transparent 68%),
@@ -679,16 +695,26 @@ body {
     margin-bottom: 18px;
   }
 
-  .hero-background {
+  .hero-background,
+  .hero-laptop-screen,
+  .hero-stage::after {
     inset: auto 0 0;
     height: clamp(300px, 82vw, 520px);
   }
 
   .hero-background img {
-    object-position: center 70%;
+    object-position: center;
   }
 
-  .hero-background::after {
+  .hero-laptop-screen .hero-screen-desktop {
+    display: none;
+  }
+
+  .hero-laptop-screen .hero-screen-mobile {
+    display: block;
+  }
+
+  .hero-stage::after {
     background: linear-gradient(180deg, #191210, #191210f2 13%, #19121040 48%, transparent 73%);
   }
 

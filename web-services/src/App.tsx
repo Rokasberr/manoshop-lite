@@ -464,6 +464,29 @@ function App() {
             <source media="(max-width: 760px)" srcSet="/stilloak-vilnius-hero-mobile.webp" />
             <img src="/stilloak-vilnius-hero.webp" alt="" width="1672" height="941" fetchPriority="high" />
           </picture>
+          <div className="hero-laptop-screen" aria-hidden="true">
+            {[
+              { layout: "desktop", viewBox: "0 0 1672 941", alignment: "xMaxYMid slice" },
+              { layout: "mobile", viewBox: "776 90 896 851", alignment: "xMidYMid slice" }
+            ].map(({ layout, viewBox, alignment }) => (
+              <svg key={layout} className={`hero-screen-${layout}`} viewBox={viewBox} preserveAspectRatio={alignment}>
+                <defs>
+                  <clipPath id={`laptop-display-${layout}`}>
+                    <polygon points="1293,506 1589,518 1559,758 1249,722" />
+                  </clipPath>
+                </defs>
+                <g clipPath={`url(#laptop-display-${layout})`}>
+                  <image
+                    href="/stilloak-studio-screen.webp"
+                    width="320"
+                    height="248"
+                    preserveAspectRatio="none"
+                    transform="matrix(1 .065 -.175 1 1290 501)"
+                  />
+                </g>
+              </svg>
+            ))}
+          </div>
           <section className="hero section" aria-labelledby="hero-title">
             <div className="hero-copy-block">
               <h1 id="hero-title">
