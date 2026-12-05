@@ -1,9 +1,7 @@
-import { FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Facebook,
   Globe2,
@@ -163,27 +161,6 @@ const conceptProjects = [
   }
 ];
 
-const heroSlides = [
-  {
-    image: "/stilloak-premium-hero.webp",
-    alt: "Premium svetainės dizaino pristatymas nešiojamame kompiuteryje",
-    title: "Individuali skaitmeninė patirtis",
-    text: "Svetainė, sukurta jūsų verslo pozicijai ir charakteriui."
-  },
-  {
-    image: "/stilloak-direction-architecture-v2.webp",
-    alt: "Šviesi premium architektūros studijos scena su maketu",
-    title: "Šviesi architektūrinė kryptis",
-    text: "Rami estetika, tiksli hierarchija ir erdvė jūsų idėjai."
-  },
-  {
-    image: "/stilloak-direction-technology-v2.webp",
-    alt: "Tamsi premium technologijų scena su skulptūriniu metalo objektu",
-    title: "Tamsi technologinė kryptis",
-    text: "Ryškus charakteris, preciziškos detalės ir išskirtinis įvaizdis."
-  }
-];
-
 const trustSignals = [
   {
     icon: ShieldCheck,
@@ -291,8 +268,6 @@ function App() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
   const [requestNumber, setRequestNumber] = useState("");
-  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
-  const heroCarouselRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -372,17 +347,6 @@ function App() {
 
   const trackCta = (location: string, action: string) => {
     trackAnalyticsEvent("cta_click", { location, action });
-  };
-
-  const showHeroSlide = (index: number) => {
-    const nextIndex = (index + heroSlides.length) % heroSlides.length;
-    const carousel = heroCarouselRef.current;
-    if (!carousel) return;
-    carousel.scrollTo({
-      left: carousel.clientWidth * nextIndex,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-    });
-    setActiveHeroSlide(nextIndex);
   };
 
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -496,6 +460,10 @@ function App() {
 
       <main id="top">
         <div className="hero-stage">
+          <picture className="hero-background" aria-hidden="true">
+            <source media="(max-width: 760px)" srcSet="/stilloak-vilnius-hero-mobile.webp" />
+            <img src="/stilloak-vilnius-hero.webp" alt="" width="1672" height="941" fetchPriority="high" />
+          </picture>
           <section className="hero section" aria-labelledby="hero-title">
             <div className="hero-copy-block">
               <h1 id="hero-title">
@@ -517,46 +485,6 @@ function App() {
                 }}>
                   Peržiūrėti darbus <ArrowRight size={18} aria-hidden="true" />
                 </a>
-              </div>
-            </div>
-
-            <div className="hero-premium-media" aria-label="Stilloak Web Studio premium svetainės kūrimo kryptys">
-              <div
-                className="hero-carousel"
-                ref={heroCarouselRef}
-                onScroll={(event) => {
-                  const element = event.currentTarget;
-                  if (!element.clientWidth) return;
-                  setActiveHeroSlide(Math.round(element.scrollLeft / element.clientWidth));
-                }}
-              >
-                {heroSlides.map((slide, index) => (
-                  <article className="hero-slide" key={slide.image} aria-hidden={activeHeroSlide !== index}>
-                    <img
-                      src={slide.image}
-                      alt={slide.alt}
-                      width="1600"
-                      height="900"
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      fetchPriority={index === 0 ? "high" : "low"}
-                    />
-                    <div className="hero-media-caption">
-                      <p><strong>{slide.title}</strong><small>{slide.text}</small></p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div className="hero-carousel-controls" aria-label="Keisti dizaino kryptį">
-                <button type="button" onClick={() => showHeroSlide(activeHeroSlide - 1)} aria-label="Ankstesnė kryptis">
-                  <ChevronLeft size={19} aria-hidden="true" />
-                </button>
-                <div className="hero-carousel-dots" aria-hidden="true">
-                  {heroSlides.map((slide, index) => <i className={index === activeHeroSlide ? "is-active" : ""} key={slide.image} />)}
-                </div>
-                <button type="button" onClick={() => showHeroSlide(activeHeroSlide + 1)} aria-label="Kita kryptis">
-                  <ChevronRight size={19} aria-hidden="true" />
-                </button>
               </div>
             </div>
           </section>
