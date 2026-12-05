@@ -1,9 +1,9 @@
 import { useState } from "react";
 import {
   ArrowDown, ArrowRight, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
-  Plane, ReceiptText, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
+  Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
-import { projectServices, projectServiceOptions, type ProjectService, type ServiceSelection } from "../data/webServices";
+import { webServices, webServiceOptions, type ProjectService, type ServiceSelection } from "../data/webServices";
 
 const industries = [
   { label: "Autoservisams", icon: Wrench, service: "booking", description: "Parodykite paslaugas ir leiskite vairuotojams rezervuoti apsilankymą internetu." },
@@ -29,18 +29,6 @@ export function IndustrySection({ onSelect }: Props) {
 
   return (
     <section className="section industries-section" aria-labelledby="industries-title">
-      <div className="industry-actions">
-        <a className="industry-action industry-action-primary" href="#skaiciuokle">
-          <Calculator size={19} aria-hidden="true" />
-          Suskaičiuoti savo svetainės kainą
-          <ArrowDown size={16} aria-hidden="true" />
-        </a>
-        <a className="industry-action" href="#kainos-skaiciavimas">
-          <ReceiptText size={19} aria-hidden="true" />
-          Kaip skaičiuojame kainą
-          <ArrowDown size={16} aria-hidden="true" />
-        </a>
-      </div>
       <h2 id="industries-title">Svetainės pagal jūsų veiklą</h2>
       <ul className="industry-choices">
         {industries.map((industry) => (
@@ -80,34 +68,42 @@ export function ServicesSection({ onSelect }: Props) {
         <div className="section-intro services-intro" data-reveal>
           <span>Paslaugos</span>
           <h2 id="services-title">Nuo svetainės iki <em>verslo sistemos.</em></h2>
-          <p>Sprendimą parenkame pagal tai, ką jūsų klientai turi galėti atlikti svetainėje ir ką norite valdyti patys.</p>
+          <p>Kuriame svetaines, rezervacijų ir pardavimo sistemas bei klientų zonas. Po paleidimo galime pasirūpinti svetainės priežiūra.</p>
           <a className="button button-primary" href="#kainos">
             Peržiūrėti kainas <ArrowDown size={17} aria-hidden="true" />
           </a>
         </div>
-        <ul className="services-list" data-reveal>
-          {projectServiceOptions.map((id) => {
-            const service = projectServices[id];
+        <div id="kainos" className="service-pricing">
+          <ul className="services-list" aria-label="Paslaugos ir kainos">
+            {webServiceOptions.map((id) => {
+              const service = webServices[id];
 
-            return (
-              <li key={id}>
-                <span className="service-icon"><service.icon size={22} aria-hidden="true" /></span>
-                <div>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                </div>
-                <button
-                  type="button"
-                  className="offers-link"
-                  aria-label={`Aptarti paslaugą „${service.name}“`}
-                  onClick={() => onSelect({ service: id })}
-                >
-                  Aptarti <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+              return (
+                <li key={id}>
+                  <span className="service-icon"><service.icon size={22} aria-hidden="true" /></span>
+                  <div className="service-content">
+                    <div className="service-heading">
+                      <h3>{service.title}</h3>
+                      <p className={id === "maintenance" ? "service-price service-price-monthly" : "service-price"}>
+                        {id !== "maintenance" && <span>nuo</span>} <strong>{service.price}</strong>
+                      </p>
+                    </div>
+                    <p className="service-description">{service.description}</p>
+                    <button
+                      type="button"
+                      className="offers-link"
+                      aria-label={`Aptarti paslaugą „${service.name}“`}
+                      onClick={() => onSelect({ service: id })}
+                    >
+                      Aptarti <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="service-price-note">Galutinę kūrimo kainą pateikiame įvertinę projekto apimtį ir funkcijas.</p>
+        </div>
       </section>
     </div>
   );

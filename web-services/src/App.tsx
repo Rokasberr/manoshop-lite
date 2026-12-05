@@ -19,11 +19,10 @@ import {
   WalletCards,
   X
 } from "lucide-react";
-import HomePricing from "./components/HomePricing";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
-import { getPriceLabel, getServiceName, projectServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
+import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
 import { trackAnalyticsEvent, trackGoogleAdsLead, trackMetaEvent } from "./lib/analytics";
 import { getLeadAttribution } from "./lib/leadAttribution";
 
@@ -243,14 +242,14 @@ function App() {
     ...formState,
     packageId: formState.service === "website" ? formState.scope : "custom"
   };
-  const serviceName = form.service ? getServiceName(form.service) : "";
+  const serviceName = form.service ? webServices[form.service].name : "";
   const priceLabel = form.service ? getPriceLabel(form.service, form.scope) : "";
   const showBudget = needsBudget(form);
   const requestDetails = [
     `Paslauga – ${serviceName}`,
     form.industry && `Veikla – ${form.industry}`,
     form.service === "website" && `Apimtis – ${websiteScopes[form.scope].name}`,
-    priceLabel && `Orientacinė kaina – ${priceLabel}`,
+    priceLabel && `${form.service === "maintenance" ? "Kaina" : "Orientacinė kaina"} – ${priceLabel}`,
     form.maintenance && form.service !== "maintenance" && `Pageidaujama priežiūra – ${maintenancePriceLabel}`
   ].filter(Boolean).join("\n");
   const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
@@ -285,14 +284,20 @@ function App() {
     document.getElementById("contact-title")?.focus({ preventScroll: true });
   };
 
-  const selectService = ({ service, scope = "start", industry = "", maintenance = false }: ServiceSelection) => {
+  const selectService = ({ service, industry = "" }: ServiceSelection) => {
     if (status === "sending") return;
 
-    setForm((current) => ({ ...(status === "sent" ? initialFormState : current), service, scope, industry, maintenance }));
+    setForm((current) => ({
+      ...(status === "sent" ? initialFormState : current),
+      service,
+      scope: initialFormState.scope,
+      industry,
+      maintenance: initialFormState.maintenance
+    }));
     setErrors((current) => ({ ...current, service: undefined, budget: undefined }));
     setStatus("idle");
     setRequestNumber("");
-    trackAnalyticsEvent("select_package", { package_id: service === "website" ? scope : "custom", service });
+    trackAnalyticsEvent("select_package", { package_id: service === "website" ? initialFormState.scope : "custom", service });
     goToContact();
   };
 
@@ -513,8 +518,6 @@ function App() {
           </article>
         </section>
 
-        <HomePricing onSelect={selectService} />
-
         <section id="procesas" className="section process-section" aria-labelledby="process-title">
           <div className="section-intro compact-intro process-intro" data-reveal>
             <span>Procesas</span>
@@ -721,8 +724,7 @@ function App() {
                   aria-invalid={Boolean(errors.service)}
                 >
                   <option value="">Pasirinkite paslaugą</option>
-                  {projectServiceOptions.map((id) => <option key={id} value={id}>{getServiceName(id)}</option>)}
-                  <option value="maintenance">{getServiceName("maintenance")}</option>
+                  {webServiceOptions.map((id) => <option key={id} value={id}>{webServices[id].name}</option>)}
                 </select>
                 {errors.service ? <small className="field-error">{errors.service}</small> : null}
               </label>
@@ -757,7 +759,7 @@ function App() {
             </div>
 
             {form.service && form.service !== "maintenance" && (
-              <label className="estimate-maintenance">
+              <label className="maintenance-option">
                 <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
                 <span>Domina svetainės priežiūra už {maintenancePriceLabel}</span>
               </label>
