@@ -1,11 +1,8 @@
-import { FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
-  Code2,
   Facebook,
   Globe2,
   Headphones,
@@ -164,27 +161,6 @@ const conceptProjects = [
   }
 ];
 
-const heroSlides = [
-  {
-    image: "/stilloak-premium-hero.webp",
-    alt: "Premium svetainės dizaino pristatymas nešiojamame kompiuteryje",
-    title: "Individuali skaitmeninė patirtis",
-    text: "Svetainė, sukurta jūsų verslo pozicijai ir charakteriui."
-  },
-  {
-    image: "/stilloak-direction-architecture-v2.webp",
-    alt: "Šviesi premium architektūros studijos scena su maketu",
-    title: "Šviesi architektūrinė kryptis",
-    text: "Rami estetika, tiksli hierarchija ir erdvė jūsų idėjai."
-  },
-  {
-    image: "/stilloak-direction-technology-v2.webp",
-    alt: "Tamsi premium technologijų scena su skulptūriniu metalo objektu",
-    title: "Tamsi technologinė kryptis",
-    text: "Ryškus charakteris, preciziškos detalės ir išskirtinis įvaizdis."
-  }
-];
-
 const trustSignals = [
   {
     icon: ShieldCheck,
@@ -292,8 +268,6 @@ function App() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
   const [requestNumber, setRequestNumber] = useState("");
-  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
-  const heroCarouselRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -375,17 +349,6 @@ function App() {
     trackAnalyticsEvent("cta_click", { location, action });
   };
 
-  const showHeroSlide = (index: number) => {
-    const nextIndex = (index + heroSlides.length) % heroSlides.length;
-    const carousel = heroCarouselRef.current;
-    if (!carousel) return;
-    carousel.scrollTo({
-      left: carousel.clientWidth * nextIndex,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
-    });
-    setActiveHeroSlide(nextIndex);
-  };
-
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     event.preventDefault();
     setMenuOpen(false);
@@ -455,14 +418,14 @@ function App() {
 
   const navLinks = [
     ["Paslaugos", "#paslaugos"],
+    ["Pavyzdžiai", "#portfolio"],
     ["Kainos", "#kainos"],
     ["Procesas", "#procesas"],
-    ["Pavyzdžiai", "#portfolio"],
     ["Kontaktai", "#kontaktai"]
   ];
 
   return (
-    <div className="site-shell">
+    <div className="site-shell home-shell">
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Stilloak Web pradžia" onClick={(event) => navigateToSection(event, "#top")}>
           <strong>Stilloak</strong>
@@ -496,83 +459,36 @@ function App() {
       </header>
 
       <main id="top">
-        <section className="hero section">
-          <div className="hero-copy-block">
-            <h1>
-              Svetainė, kuri kuria jūsų verslo <em>vertę.</em>
-            </h1>
-            <p>
-              Kuriame individualias verslo svetaines, kuriose strategija, dizainas ir technologija veikia kaip
-              viena sistema. Jokių atsitiktinių šablonų – tik jūsų verslui sukurta kryptis.
-            </p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#kontaktai" onClick={(event) => {
-                trackCta("hero", "order_website");
-                navigateToSection(event, "#kontaktai");
-              }}>
-                Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a className="button button-secondary" href="#portfolio" onClick={(event) => {
-                trackCta("hero", "view_work");
-                navigateToSection(event, "#portfolio");
-              }}>
-                Atrasti mūsų kryptį <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            </div>
-
-            <div className="hero-proof" aria-label="Stilloak Web darbo principai">
-              <div className="proof-icons" aria-hidden="true">
-                <span><ShieldCheck size={18} /></span>
-                <span><Code2 size={18} /></span>
-                <span><MonitorSmartphone size={18} /></span>
-              </div>
-              <div>
-                <strong>Individualus dizainas ir aiškus procesas</strong>
-                <small>Privati projekto erdvė · Matoma eiga · Pagalba po paleidimo</small>
+        <div className="hero-stage">
+          <picture className="hero-background" aria-hidden="true">
+            <source media="(max-width: 760px)" srcSet="/stilloak-vilnius-hero-mobile.webp" />
+            <img src="/stilloak-vilnius-hero.webp" alt="" width="1672" height="941" fetchPriority="high" />
+          </picture>
+          <section className="hero section" aria-labelledby="hero-title">
+            <div className="hero-copy-block">
+              <h1 id="hero-title">
+                Svetainės, sukurtos <em>jūsų verslui.</em>
+              </h1>
+              <p>
+                Kuriame svetaines, kuriose klientams lengva susipažinti su jūsų paslaugomis, rezervuoti laiką ar pateikti užklausą.
+              </p>
+              <div className="hero-actions">
+                <a className="button button-primary" href="#kontaktai" onClick={(event) => {
+                  trackCta("hero", "order_website");
+                  navigateToSection(event, "#kontaktai");
+                }}>
+                  Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
+                </a>
+                <a className="button button-secondary" href="#portfolio" onClick={(event) => {
+                  trackCta("hero", "view_work");
+                  navigateToSection(event, "#portfolio");
+                }}>
+                  Peržiūrėti darbus <ArrowRight size={18} aria-hidden="true" />
+                </a>
               </div>
             </div>
-          </div>
-
-          <div className="hero-premium-media" aria-label="Stilloak Web Studio premium svetainės kūrimo kryptys">
-            <div
-              className="hero-carousel"
-              ref={heroCarouselRef}
-              onScroll={(event) => {
-                const element = event.currentTarget;
-                if (!element.clientWidth) return;
-                setActiveHeroSlide(Math.round(element.scrollLeft / element.clientWidth));
-              }}
-            >
-              {heroSlides.map((slide, index) => (
-                <article className="hero-slide" key={slide.image} aria-hidden={activeHeroSlide !== index}>
-                  <img
-                    src={slide.image}
-                    alt={slide.alt}
-                    width="1600"
-                    height="900"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    fetchPriority={index === 0 ? "high" : "low"}
-                  />
-                  <div className="hero-media-caption">
-                    <p><strong>{slide.title}</strong><small>{slide.text}</small></p>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <div className="hero-carousel-controls" aria-label="Keisti dizaino kryptį">
-              <button type="button" onClick={() => showHeroSlide(activeHeroSlide - 1)} aria-label="Ankstesnė kryptis">
-                <ChevronLeft size={19} aria-hidden="true" />
-              </button>
-              <div className="hero-carousel-dots" aria-hidden="true">
-                {heroSlides.map((slide, index) => <i className={index === activeHeroSlide ? "is-active" : ""} key={slide.image} />)}
-              </div>
-              <button type="button" onClick={() => showHeroSlide(activeHeroSlide + 1)} aria-label="Kita kryptis">
-                <ChevronRight size={19} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <section id="paslaugos" className="benefits section" aria-label="Stilloak Web privalumai">
           {benefits.map((benefit) => (
@@ -588,90 +504,10 @@ function App() {
           ))}
         </section>
 
-        <section id="kainos" className="section pricing-section" aria-labelledby="pricing-title">
-          <div className="section-intro compact-intro" data-reveal>
-            <span>Studijos pasiūlymai</span>
-            <h2 id="pricing-title">Aiški investicija į jūsų įvaizdį.</h2>
-            <p>Pasirinkite projekto apimtį. Kiekvieną kryptį pritaikome jūsų verslui, turiniui ir auditorijai.</p>
-          </div>
-
-          <div className="pricing-grid">
-            {pricePlans.map((plan) => (
-              <article className={plan.featured ? "price-card price-card-featured" : "price-card"} key={plan.id} data-reveal>
-                {plan.featured ? <span className="badge">Populiariausias</span> : null}
-                <h3>{plan.name}</h3>
-                <p className="price">{plan.priceLabel}</p>
-                <p className="price-description">{plan.description}</p>
-                <ul>
-                  {plan.includes.slice(0, 4).map((item) => (
-                    <li key={item}>
-                      <Check size={17} aria-hidden="true" /> {item}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  className={plan.featured ? "button price-button price-button-featured" : "button price-button"}
-                  type="button"
-                  onClick={() => choosePlan(plan.id)}
-                >
-                  {plan.id === "custom" ? "Susisiekti" : "Pasirinkti sprendimą"}
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="procesas" className="section process-section" aria-labelledby="process-title">
-          <div className="section-intro compact-intro process-intro" data-reveal>
-            <span>Procesas</span>
-            <h2 id="process-title">Kaip viskas vyksta</h2>
-          </div>
-
-          <div className="process-grid">
-            {processSteps.map((step, index) => (
-              <article className="process-step" key={step.title} data-reveal>
-                <div className="step-number">{index + 1}</div>
-                <div>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
-          <div className="client-experience-panel" data-reveal>
-            <div className="client-experience-copy">
-              <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
-              <h2 id="client-experience-title">Projektą valdysite ne per padrikus laiškus.</h2>
-              <p>
-                Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
-                mokėjimai ar dokumentai jau paruošti.
-              </p>
-              <a className="button button-primary" href="#kontaktai" onClick={(event) => {
-                trackCta("client_portal", "start_project");
-                navigateToSection(event, "#kontaktai");
-              }}>
-                Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            </div>
-            <div className="client-experience-grid">
-              {clientExperience.map((item) => (
-                <article className="client-experience-card" key={item.title}>
-                  <span><item.icon size={21} aria-hidden="true" /></span>
-                  <div><h3>{item.title}</h3><p>{item.text}</p></div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section id="portfolio" className="section concepts-section" aria-labelledby="concepts-title">
           <div className="section-intro compact-intro process-intro" data-reveal>
-            <span>Vizualinės kryptys</span>
-            <h2 id="concepts-title">Viena studija. Skirtingas charakteris.</h2>
-            <p>Kiekvieną svetainę kuriame pagal verslo poziciją ir auditoriją. Žemiau – trys skirtingos koncepcinės kryptys.</p>
+            <h2 id="concepts-title">Svetainių pavyzdžiai</h2>
+            <p>Peržiūrėkite tris svetainių koncepcijas skirtingiems verslams.</p>
           </div>
 
           <div className="concept-grid">
@@ -730,11 +566,89 @@ function App() {
           </div>
         </section>
 
+        <section id="kainos" className="section pricing-section" aria-labelledby="pricing-title">
+          <div className="section-intro compact-intro" data-reveal>
+            <h2 id="pricing-title">Svetainių kūrimo kainos</h2>
+            <p>Pasirinkite projekto apimtį. Kiekvieną kryptį pritaikome jūsų verslui, turiniui ir auditorijai.</p>
+          </div>
+
+          <div className="pricing-grid">
+            {pricePlans.map((plan) => (
+              <article className={plan.featured ? "price-card price-card-featured" : "price-card"} key={plan.id} data-reveal>
+                {plan.featured ? <span className="badge">Populiariausias</span> : null}
+                <h3>{plan.name}</h3>
+                <p className="price">{plan.priceLabel}</p>
+                <p className="price-description">{plan.description}</p>
+                <ul>
+                  {plan.includes.slice(0, 4).map((item) => (
+                    <li key={item}>
+                      <Check size={17} aria-hidden="true" /> {item}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  className={plan.featured ? "button price-button price-button-featured" : "button price-button"}
+                  type="button"
+                  onClick={() => choosePlan(plan.id)}
+                >
+                  {plan.id === "custom" ? "Susisiekti" : "Pasirinkti sprendimą"}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="procesas" className="section process-section" aria-labelledby="process-title">
+          <div className="section-intro compact-intro process-intro" data-reveal>
+            <span>Procesas</span>
+            <h2 id="process-title">Kaip viskas vyksta</h2>
+          </div>
+
+          <div className="process-grid">
+            {processSteps.map((step, index) => (
+              <article className="process-step" key={step.title} data-reveal>
+                <div className="step-number">{index + 1}</div>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
+          <div className="client-experience-panel" data-reveal>
+            <div className="client-experience-copy">
+              <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
+              <h2 id="client-experience-title">Projekto eiga vienoje vietoje</h2>
+              <p>
+                Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
+                mokėjimai ar dokumentai jau paruošti.
+              </p>
+              <a className="button button-primary" href="#kontaktai" onClick={(event) => {
+                trackCta("client_portal", "start_project");
+                navigateToSection(event, "#kontaktai");
+              }}>
+                Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="client-experience-grid">
+              {clientExperience.map((item) => (
+                <article className="client-experience-card" key={item.title}>
+                  <span><item.icon size={21} aria-hidden="true" /></span>
+                  <div><h3>{item.title}</h3><p>{item.text}</p></div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="section trust-section" aria-labelledby="trust-title">
           <div className="trust-panel" data-reveal>
             <div className="trust-heading">
               <div>
-                <h2 id="trust-title">Svetainė paruošiama ne tik gražiai, bet ir tvarkingai.</h2>
+                <h2 id="trust-title">Kas įeina į svetainės paruošimą</h2>
                 <p>Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.</p>
               </div>
               <span>Stilloak Web standartas</span>
