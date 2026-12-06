@@ -68,6 +68,6 @@ createRoot(document.getElementById("root") as HTMLElement).render(
       )}
     </Suspense>
     <FooterLinksPortal />
-    <CookieConsentBanner />
+    {!isHomePage && <CookieConsentBanner />}
   </StrictMode>
 );
