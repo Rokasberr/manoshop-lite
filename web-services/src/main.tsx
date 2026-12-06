@@ -22,7 +22,7 @@ import "./styles/marketing-upgrade.css";
 import "./styles/premium-site.css";
 import "./styles/detail-pages.css";
 import "./styles/home-offers.css";
-import "./styles/editorial-home.css";
+import "./styles/cinema-home.css";
 
 captureLeadAttribution();
 initializeAnalytics();

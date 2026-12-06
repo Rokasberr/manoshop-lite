@@ -1,7 +1,6 @@
 import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
-  Check,
   ExternalLink,
   Facebook,
   Globe2,
@@ -12,12 +11,13 @@ import {
   Menu,
   MonitorSmartphone,
   Phone,
-  Send,
+  Plus,
   ShieldCheck,
   Sparkles,
   WalletCards,
   X
 } from "lucide-react";
+import { legalLinks } from "./data/siteContent";
 import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
@@ -70,23 +70,35 @@ const leadEndpoint =
   import.meta.env.VITE_WEB_LEAD_ENDPOINT || (apiBaseUrl ? `${apiBaseUrl}/web-service-requests` : "");
 
 const processSteps = [
-  {
-    title: "Užklausa",
-    text: "Pasirenkate projekto kryptį ir trumpai papasakojate, ko reikia jūsų verslui."
-  },
-  {
-    title: "Aptarimas",
-    text: "Susisiekiame, patiksliname tikslus, turinį, funkcijas ir terminą."
-  },
-  {
-    title: "Kūrimas",
-    text: "Kuriame dizainą ir svetainę, testuojame bei deriname svarbiausias detales."
-  },
-  {
-    title: "Paleidimas",
-    text: "Prijungiame domeną, paleidžiame svetainę ir perduodame paruoštą rezultatą."
-  }
+  { title: "Aptarimas", text: "Išsiaiškiname jūsų tikslus ir poreikius." },
+  { title: "Planavimas", text: "Sutariame dėl funkcijų, apimties ir termino." },
+  { title: "Kūrimas", text: "Paruošiame dizainą ir įgyvendiname svetainę." },
+  { title: "Testavimas", text: "Patikriname svetainę įvairiuose įrenginiuose." },
+  { title: "Paleidimas", text: "Prijungiame domeną ir perduodame svetainę." }
 ];
+
+const projects = [
+  {
+    key: "mademoiselle",
+    name: "Studio Mademoiselle",
+    category: "Grožio studijos svetainė su rezervacijomis",
+    description: "Vaivos plaukų studijos klientai gali peržiūrėti paslaugas ir kainas bei rezervuoti vizitą internetu.",
+    href: mademoiselleUrl,
+    domain: "studiomademoiselle.com",
+    service: "booking",
+    image: "studiomademoiselle"
+  },
+  {
+    key: "stilloak_studio",
+    name: "Stilloak Studio",
+    category: "Finansų ir produktyvumo platforma",
+    description: "Platforma asmeniniam biudžetui planuoti, išlaidoms sekti ir taupymo tikslams valdyti.",
+    href: "https://stilloak-studio.com/",
+    domain: "stilloak-studio.com",
+    service: "saas",
+    image: "stilloak-studio"
+  }
+] as const;
 
 const trustSignals = [
   {
@@ -135,6 +147,18 @@ const clientExperience = [
 ];
 
 const commonQuestions = [
+  {
+    question: "Per kiek laiko sukuriama svetainė?",
+    answer: "Terminą sutariame įvertinę puslapių skaičių, funkcijas ir turinio paruošimą. Planuojamą paleidimo datą nurodome pasiūlyme."
+  },
+  {
+    question: "Ar padedate paruošti tekstus ir nuotraukas?",
+    answer: "Galime padėti susidėlioti turinio struktūrą, suredaguoti tekstus ir atrinkti tinkamus vaizdus. Turinio paruošimo apimtį aptariame prieš pradėdami darbus."
+  },
+  {
+    question: "Ką daryti, jei vėliau reikės papildomų funkcijų?",
+    answer: "Susisiekite su mumis. Įvertinsime, kaip naujas funkcijas įdiegti jūsų svetainėje, ir pateiksime atskirą pasiūlymą."
+  },
   {
     question: "Ar užklausa mane įpareigoja pirkti?",
     answer: "Ne. Pirmiausia peržiūrime poreikį ir pateikiame aiškų pasiūlymą su darbų apimtimi, terminu ir kaina."
@@ -254,6 +278,8 @@ function App() {
   const mailtoHref = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
   const updateForm = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    if (status === "sending") return;
+
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
 
@@ -270,6 +296,19 @@ function App() {
     setRequestNumber("");
     goToContact();
   };
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      document.getElementById("cinema-menu-toggle")?.focus();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   const goToContact = () => {
     window.history.replaceState(null, "", "#kontaktai");
@@ -301,6 +340,7 @@ function App() {
   };
 
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     setMenuOpen(false);
 
@@ -310,15 +350,23 @@ function App() {
 
     window.history.replaceState(null, "", href);
     scrollTo(target);
+    const heading = target.querySelector<HTMLElement>("h1, h2") ?? target.closest("section")?.querySelector("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   };
 
   const submitLead = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status === "sending" || status === "sent") return;
     const nextErrors = validateForm(form);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
       setStatus("idle");
+      const firstInvalidField = event.currentTarget.elements.namedItem(Object.keys(nextErrors)[0]);
+      if (firstInvalidField instanceof HTMLElement) firstInvalidField.focus();
       return;
     }
 
@@ -367,436 +415,384 @@ function App() {
   const navLinks = [
     ["Paslaugos", "#paslaugos"],
     ["Darbai", "#portfolio"],
-    ["Kainos", "#kainos"],
     ["Procesas", "#procesas"],
+    ["Kainos", "#kainos"],
+    ["D.U.K.", "#duk"],
     ["Kontaktai", "#kontaktai"]
   ];
 
   return (
-    <div className="site-shell home-shell">
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Stilloak Web pradžia" onClick={(event) => navigateToSection(event, "#top")}>
-          <strong>Stilloak</strong>
-          <span>Web Studio</span>
-        </a>
-
-        <button
-          className="mobile-menu-button"
-          type="button"
-          aria-label={menuOpen ? "Uždaryti navigaciją" : "Atidaryti navigaciją"}
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={25} aria-hidden="true" /> : <Menu size={27} aria-hidden="true" />}
-        </button>
-
-        <nav id="primary-navigation" className={menuOpen ? "nav nav-open" : "nav"} aria-label="Pagrindinė navigacija">
-          {navLinks.map(([label, href]) => (
-            <a key={href} href={href} onClick={(event) => navigateToSection(event, href)}>
-              {label}
-            </a>
-          ))}
-        </nav>
+    <div className="cinema-home" id="top">
+      <a className="cinema-skip" href="#turinys">Pereiti prie turinio</a>
+      <header className="cinema-header">
+        <div className="cinema-wrap cinema-header-inner">
+          <a className="cinema-brand" href="#top" aria-label="Stilloak Web pradžia" onClick={(event) => navigateToSection(event, "#top")}>
+            <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
+            Stilloak Web Studio
+          </a>
+          <button
+            id="cinema-menu-toggle"
+            className="cinema-menu-toggle"
+            type="button"
+            aria-label={menuOpen ? "Uždaryti navigaciją" : "Atidaryti navigaciją"}
+            aria-expanded={menuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={25} aria-hidden="true" /> : <Menu size={25} aria-hidden="true" />}
+          </button>
+          <nav id="primary-navigation" className="cinema-nav" data-open={menuOpen} aria-label="Pagrindinė navigacija">
+            {navLinks.map(([label, href]) => (
+              <a key={href} href={href} onClick={(event) => navigateToSection(event, href)}>{label}</a>
+            ))}
+          </nav>
+        </div>
       </header>
 
-      <main id="top">
-        <div className="hero-stage">
-          <div className="hero-background" aria-hidden="true">
-            <img src="/stilloak-editorial-hero.webp" alt="" width="1536" height="1024" fetchPriority="high" />
+      <main id="turinys" tabIndex={-1}>
+        <section className="cinema-hero" aria-labelledby="hero-title">
+          <div className="cinema-hero-copy cinema-wrap">
+            <h1 id="hero-title">Svetainės, kurios<br className="cinema-hero-break" /> augina jūsų verslą</h1>
+            <p>Kuriame svetaines, rezervacijų sistemas ir el. parduotuves.</p>
+            <div className="cinema-hero-actions">
+              <a className="cinema-button" href="#kontaktai" onClick={(event) => {
+                trackCta("hero", "order_website");
+                navigateToSection(event, "#kontaktai");
+              }}>
+                Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
+              </a>
+              <a className="cinema-button cinema-button-outline" href={contactPhoneHref} onClick={() => trackCta("hero", "phone")}>
+                <Phone size={17} aria-hidden="true" />
+                <span>Skambinti <span className="cinema-hero-phone">{contactPhone}</span></span>
+              </a>
+            </div>
           </div>
-          <section className="hero section" aria-labelledby="hero-title">
-            <div className="hero-copy-block">
-              <h1 id="hero-title">
-                Svetainės, kurios dirba <em>jūsų verslui.</em>
-              </h1>
-              <p>
-                Kuriame verslo svetaines, rezervacijų sistemas ir el. parduotuves. Jūsų klientai gali užsiregistruoti vizitui, apsipirkti arba pateikti užklausą.
-              </p>
-              <div className="hero-actions">
-                <a className="button button-primary" href="#kontaktai" onClick={(event) => {
-                  trackCta("hero", "order_website");
-                  navigateToSection(event, "#kontaktai");
-                }}>
-                  Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
-                </a>
-                <a className="button button-secondary" href="#portfolio" onClick={(event) => {
-                  trackCta("hero", "view_work");
-                  navigateToSection(event, "#portfolio");
-                }}>
-                  Peržiūrėti darbus <ArrowRight size={18} aria-hidden="true" />
-                </a>
-              </div>
+          <div className="cinema-laptop">
+            <div className="cinema-laptop-screen">
+              <img src="/stilloak-kino-screen.webp" alt="„Stilloak Studio“ taupymo ir biudžeto planavimo įrankių demonstracija"
+                width="1080" height="619" fetchPriority="high" />
             </div>
-          </section>
-        </div>
-
-        <section id="portfolio" className="section portfolio-section" aria-labelledby="portfolio-title">
-          <div className="section-intro" data-reveal>
-            <h2 id="portfolio-title">Atrinkti darbai</h2>
+            <div className="cinema-laptop-base" aria-hidden="true" />
           </div>
-          <article className="project-showcase" data-reveal>
-            <div className="project-copy">
-              <span className="project-category">Plaukų studija Vilniuje</span>
-              <h3>Studio Mademoiselle</h3>
-              <p>Vaivos plaukų studijos svetainėje klientai gali peržiūrėti paslaugas ir kainas bei pasirinkti vizito laiką internetu.</p>
-              <ul>
-                <li><Check size={17} aria-hidden="true" /> Paslaugų ir kainų katalogas</li>
-                <li><Check size={17} aria-hidden="true" /> Vizitų rezervacija internetu</li>
-                <li><Check size={17} aria-hidden="true" /> Patogi peržiūra telefone</li>
-              </ul>
-              <div className="project-actions">
-                <button className="button button-primary" type="button" onClick={() => selectService({ service: "booking" })}>
-                  Aptarti rezervacijų sistemą <ArrowRight size={17} aria-hidden="true" />
-                </button>
-                <a
-                  className="project-live-link"
-                  href={mademoiselleUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackCta("portfolio", "open_mademoiselle")}
-                >
-                  Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-            <div className="project-screens">
-              <div className="project-desktop">
-                <div className="project-address" aria-hidden="true">studiomademoiselle.com</div>
-                <img
-                  src="/studiomademoiselle-desktop.webp"
-                  alt="„Studio Mademoiselle“ pradinis puslapis kompiuteryje"
-                  width="1440"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <img
-                className="project-phone"
-                src="/studiomademoiselle-mobile.webp"
-                alt="„Studio Mademoiselle“ svetainės vaizdas telefone"
-                width="390"
-                height="760"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </article>
-          <article className="project-showcase" data-reveal>
-            <div className="project-copy">
-              <span className="project-category">Finansų ir produktyvumo platforma</span>
-              <h3>Stilloak Studio</h3>
-              <p>Skaitmeninė platforma, kurioje vartotojai gali planuoti biudžetą, sekti taupymo tikslus ir valdyti savo paskyrą.</p>
-              <ul>
-                <li><Check size={17} aria-hidden="true" /> Asmeninė vartotojo paskyra</li>
-                <li><Check size={17} aria-hidden="true" /> Biudžeto ir taupymo įrankiai</li>
-              </ul>
-              <div className="project-actions">
-                <button className="button button-primary" type="button" onClick={() => selectService({ service: "saas" })}>
-                  Aptarti klientų zoną <ArrowRight size={17} aria-hidden="true" />
-                </button>
-                <a className="project-live-link" href="https://stilloak-studio.com/"
-                  target="_blank" rel="noopener noreferrer"
-                  onClick={() => trackCta("portfolio", "open_stilloak_studio")}>
-                  Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-            <div className="project-screens">
-              <div className="project-desktop">
-                <div className="project-address" aria-hidden="true">stilloak-studio.com</div>
-                <img src="/stilloak-studio-desktop.webp" alt="„Stilloak Studio“ pradinis puslapis kompiuteryje"
-                  width="1440" height="900" loading="lazy" decoding="async" />
-              </div>
-              <img className="project-phone" src="/stilloak-studio-mobile.webp" alt="„Stilloak Studio“ pradinis puslapis telefone"
-                width="390" height="760" loading="lazy" decoding="async" />
-            </div>
-          </article>
         </section>
 
         <IndustrySection onSelect={selectService} />
-        <ServicesSection />
 
-        <div className="editorial-process-band">
-          <section id="procesas" className="section process-section" aria-labelledby="process-title">
-            <div className="section-intro compact-intro process-intro" data-reveal>
-              <h2 id="process-title">Kaip viskas vyksta</h2>
-            </div>
-
-            <div className="process-grid">
-              {processSteps.map((step) => (
-                <article className="process-step" key={step.title} data-reveal>
-                  <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.text}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <section className="section faq-section" aria-labelledby="faq-title">
-          <div className="section-intro compact-intro" data-reveal>
-            <h2 id="faq-title">Dažniausi klausimai</h2>
-          </div>
-          <div className="faq-list" data-reveal>
-            {commonQuestions.map((item) => (
-              <details className="faq-item" key={item.question}>
-                <summary>{item.question}<span aria-hidden="true">+</span></summary>
-                <p>{item.answer}</p>
-              </details>
-            ))}
-          </div>
-          <details className="faq-item editorial-project-details">
-            <summary>Daugiau apie projekto eigą ir svetainės paruošimą<span aria-hidden="true">+</span></summary>
-              <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
-                <div className="client-experience-panel" data-reveal>
-                  <div className="client-experience-copy">
-                    <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
-                    <h2 id="client-experience-title">Projekto eiga vienoje vietoje</h2>
-                    <p>
-                      Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
-                      mokėjimai ar dokumentai jau paruošti.
-                    </p>
-                    <a className="button button-primary" href="#kontaktai" onClick={(event) => {
-                      trackCta("client_portal", "start_project");
-                      navigateToSection(event, "#kontaktai");
-                    }}>
-                      Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
+        <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
+          <div className="cinema-wrap cinema-work-heading"><h2 id="portfolio-title">Atrinkti darbai</h2></div>
+          {projects.map(({ key, name, category, description, href, domain, service, image }) => (
+            <article key={key} className={`cinema-project cinema-project-${service}`}>
+              <div className="cinema-wrap cinema-project-layout">
+                <div className="cinema-project-copy" data-reveal>
+                  <span className="cinema-project-category">{category}</span>
+                  <h3>{name}</h3>
+                  <p>{description}</p>
+                  <div className="cinema-project-actions">
+                    <a className="cinema-text-link" href={href} target="_blank" rel="noopener noreferrer"
+                      aria-label={`Žiūrėti projektą „${name}“`}
+                      onClick={() => trackCta("portfolio", `open_${key}`)}>
+                      Žiūrėti projektą <ExternalLink size={16} aria-hidden="true" />
                     </a>
-                  </div>
-                  <div className="client-experience-grid">
-                    {clientExperience.map((item) => (
-                      <article className="client-experience-card" key={item.title}>
-                        <span><item.icon size={21} aria-hidden="true" /></span>
-                        <div><h3>{item.title}</h3><p>{item.text}</p></div>
-                      </article>
-                    ))}
+                    <button className="cinema-text-link cinema-project-inquire" type="button" onClick={() => selectService({ service })}>
+                      {service === "booking" ? "Aptarti rezervacijų sistemą" : "Aptarti klientų zoną"} <ArrowRight size={16} aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
-              </section>
-
-              <section className="section trust-section" aria-labelledby="trust-title">
-                <div className="trust-panel" data-reveal>
-                  <div className="trust-heading">
-                    <div>
-                      <h2 id="trust-title">Kas įeina į svetainės paruošimą</h2>
-                      <p>Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.</p>
-                    </div>
-                    <span>Stilloak Web standartas</span>
+                <div className="cinema-project-screens" data-reveal>
+                  <div className="cinema-project-desktop">
+                    <div aria-hidden="true">{domain}</div>
+                    <img src={`/${image}-desktop.webp`} alt={`„${name}“ svetainės vaizdas kompiuteryje`}
+                      width="1440" height="900" loading="lazy" decoding="async" />
                   </div>
-                  <div className="trust-grid">
-                    {trustSignals.map((signal) => (
-                      <article className="trust-item" key={signal.title} data-reveal>
-                        <span className="trust-item-icon">
-                          <signal.icon size={20} aria-hidden="true" />
-                        </span>
-                        <strong>{signal.title}</strong>
-                        <small>{signal.text}</small>
-                      </article>
-                    ))}
-                  </div>
+                  <img className="cinema-project-phone" src={`/${image}-mobile.webp`} alt={`„${name}“ svetainės vaizdas telefone`}
+                    width="390" height="760" loading="lazy" decoding="async" />
                 </div>
-              </section>
-          </details>
+              </div>
+            </article>
+          ))}
         </section>
 
-        <section id="kontaktai" className="section contact-panel" aria-labelledby="contact-title">
-          <div className="contact-copy" data-reveal>
-            <h2 id="contact-title" tabIndex={-1}>Aptarkime jūsų projektą</h2>
-            <p>Papasakokite apie savo idėją. Padėsime išsirinkti funkcijas ir pasiūlysime sprendimą jūsų verslui.</p>
+        <ServicesSection />
+
+        <section id="procesas" className="cinema-process" aria-labelledby="process-title">
+          <div className="cinema-wrap cinema-process-layout">
+            <h2 id="process-title" data-reveal>Procesas</h2>
+            <ol className="cinema-timeline" data-reveal>
+              {processSteps.map((step) => (
+                <li key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
+        </section>
 
-          <form className="contact-form" onSubmit={submitLead} noValidate data-reveal>
-            {form.service ? (
-              <div className="selected-plan-summary">
-                <div>
-                  <span>Pasirinkta paslauga</span>
-                  <strong>{serviceName}</strong>
+        <section id="duk" className="cinema-paper" aria-labelledby="faq-title">
+          <div className="cinema-wrap cinema-split">
+            <h2 id="faq-title" data-reveal>Dažniausi klausimai</h2>
+            <div className="cinema-faq-list" data-reveal>
+              {commonQuestions.map((item) => (
+                <details className="cinema-faq-item" key={item.question}>
+                  <summary>{item.question}<Plus size={18} aria-hidden="true" /></summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
+              <details className="cinema-faq-item cinema-project-details" open={window.location.hash === "#kliento-zona" || undefined}>
+                <summary>Daugiau apie projekto eigą ir svetainės paruošimą<Plus size={18} aria-hidden="true" /></summary>
+                <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
+                  <div className="client-experience-panel" data-reveal>
+                    <div className="client-experience-copy">
+                      <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
+                      <h2 id="client-experience-title">Projekto eiga vienoje vietoje</h2>
+                      <p>
+                        Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
+                        mokėjimai ar dokumentai jau paruošti.
+                      </p>
+                      <a className="button button-primary" href="#kontaktai" onClick={(event) => {
+                        trackCta("client_portal", "start_project");
+                        navigateToSection(event, "#kontaktai");
+                      }}>
+                        Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
+                      </a>
+                    </div>
+                    <div className="client-experience-grid">
+                      {clientExperience.map((item) => (
+                        <article className="client-experience-card" key={item.title}>
+                          <span><item.icon size={21} aria-hidden="true" /></span>
+                          <div><h3>{item.title}</h3><p>{item.text}</p></div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                <section className="section trust-section" aria-labelledby="trust-title">
+                  <div className="trust-panel" data-reveal>
+                    <div className="trust-heading">
+                      <div>
+                        <h2 id="trust-title">Kas įeina į svetainės paruošimą</h2>
+                        <p>Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.</p>
+                      </div>
+                      <span>Stilloak Web standartas</span>
+                    </div>
+                    <div className="trust-grid">
+                      {trustSignals.map((signal) => (
+                        <article className="trust-item" key={signal.title} data-reveal>
+                          <span className="trust-item-icon">
+                            <signal.icon size={20} aria-hidden="true" />
+                          </span>
+                          <strong>{signal.title}</strong>
+                          <small>{signal.text}</small>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section id="kontaktai" className="cinema-contact" aria-labelledby="contact-title">
+          <div className="cinema-wrap cinema-split">
+            <div className="cinema-contact-copy" data-reveal>
+              <h2 id="contact-title" tabIndex={-1}>Aptarkime jūsų projektą</h2>
+              <p>Papasakokite apie savo idėją. Padėsime išsirinkti funkcijas ir pasiūlysime sprendimą jūsų verslui.</p>
+              <a className="cinema-text-link" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
+                <Phone size={17} aria-hidden="true" /> {contactPhone}
+              </a>
+            </div>
+
+            <form className="cinema-form" onSubmit={submitLead} noValidate data-reveal>
+              {form.service ? (
+                <div className="selected-plan-summary">
+                  <div>
+                    <span>Pasirinkta paslauga</span>
+                    <strong>{serviceName}</strong>
+                  </div>
+                  <b>{priceLabel}</b>
                 </div>
-                <b>{priceLabel}</b>
-              </div>
-            ) : null}
-            {form.industry && (
-              <div className="form-industry">
-                <span>Veikla · {form.industry}</span>
-                <button type="button" className="offers-link" onClick={() => updateForm("industry", "")}>Pašalinti</button>
-              </div>
-            )}
-
-            <div className="field-grid">
-              <label>
-                <span>Vardas</span>
-                <input
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  placeholder="Jūsų vardas"
-                  value={form.name}
-                  onChange={(event) => updateForm("name", event.target.value)}
-                  aria-invalid={Boolean(errors.name)}
-                />
-                {errors.name ? <small className="field-error">{errors.name}</small> : null}
-              </label>
-              <label>
-                <span>Įmonė</span>
-                <input
-                  type="text"
-                  name="company"
-                  autoComplete="organization"
-                  placeholder="Įmonės pavadinimas"
-                  value={form.company}
-                  onChange={(event) => updateForm("company", event.target.value)}
-                />
-              </label>
-            </div>
-
-            <div className="field-grid">
-              <label>
-                <span>El. paštas</span>
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="jusu@pastas.lt"
-                  value={form.email}
-                  onChange={(event) => updateForm("email", event.target.value)}
-                  aria-invalid={Boolean(errors.email)}
-                />
-                {errors.email ? <small className="field-error">{errors.email}</small> : null}
-              </label>
-              <label>
-                <span>Telefonas</span>
-                <input
-                  type="tel"
-                  name="phone"
-                  autoComplete="tel"
-                  placeholder="+370..."
-                  value={form.phone}
-                  onChange={(event) => updateForm("phone", event.target.value)}
-                />
-              </label>
-            </div>
-
-            <div className="field-grid">
-              <label>
-                <span>Paslauga</span>
-                <select
-                  name="service"
-                  value={form.service}
-                  onChange={(event) => updateForm("service", event.target.value as FormState["service"])}
-                  aria-invalid={Boolean(errors.service)}
-                >
-                  <option value="">Pasirinkite paslaugą</option>
-                  {webServiceOptions.map((id) => <option key={id} value={id}>{webServices[id].name}</option>)}
-                </select>
-                {errors.service ? <small className="field-error">{errors.service}</small> : null}
-              </label>
-
-              {form.service === "website" && (
-                <label>
-                  <span>Svetainės apimtis</span>
-                  <select name="scope" value={form.scope} onChange={(event) => updateForm("scope", event.target.value as WebsiteScope)}>
-                    {websiteScopeOptions.map((id) => <option key={id} value={id}>{websiteScopes[id].name}</option>)}
-                  </select>
-                </label>
+              ) : null}
+              {form.industry && (
+                <div className="form-industry">
+                  <span>Veikla · {form.industry}</span>
+                  <button type="button" className="offers-link" onClick={() => updateForm("industry", "")}>Pašalinti</button>
+                </div>
               )}
-              {showBudget && (
+
+              <div className="field-grid">
                 <label>
-                  <span>Orientacinis biudžetas</span>
+                  <span>Vardas</span>
+                  <input
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Jūsų vardas"
+                    value={form.name}
+                    onChange={(event) => updateForm("name", event.target.value)}
+                    aria-invalid={Boolean(errors.name)}
+                  />
+                  {errors.name ? <small className="field-error">{errors.name}</small> : null}
+                </label>
+                <label>
+                  <span>El. paštas</span>
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="jusu@pastas.lt"
+                    value={form.email}
+                    onChange={(event) => updateForm("email", event.target.value)}
+                    aria-invalid={Boolean(errors.email)}
+                  />
+                  {errors.email ? <small className="field-error">{errors.email}</small> : null}
+                </label>
+              </div>
+
+              <div className="field-grid">
+                <label>
+                  <span>Įmonė</span>
+                  <input
+                    type="text"
+                    name="company"
+                    autoComplete="organization"
+                    placeholder="Įmonės pavadinimas"
+                    value={form.company}
+                    onChange={(event) => updateForm("company", event.target.value)}
+                  />
+                </label>
+                <label>
+                  <span>Telefonas</span>
+                  <input
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    placeholder="+370..."
+                    value={form.phone}
+                    onChange={(event) => updateForm("phone", event.target.value)}
+                  />
+                </label>
+              </div>
+
+              <div className="field-grid">
+                <label>
+                  <span>Paslauga</span>
                   <select
-                    name="budget"
-                    value={form.budget}
-                    onChange={(event) => updateForm("budget", event.target.value)}
-                    aria-invalid={Boolean(errors.budget)}
+                    name="service"
+                    value={form.service}
+                    onChange={(event) => updateForm("service", event.target.value as FormState["service"])}
+                    aria-invalid={Boolean(errors.service)}
                   >
-                    <option value="">Pasirinkite biudžetą</option>
-                    <option value="Dar nežinau">Dar nežinau</option>
-                    <option value="Iki 1 000 €">Iki 1 000 €</option>
-                    <option value="1 000-2 500 €">1 000-2 500 €</option>
-                    <option value="2 500-5 000 €">2 500-5 000 €</option>
-                    <option value="5 000 €+">5 000 €+</option>
+                    <option value="">Pasirinkite paslaugą</option>
+                    {webServiceOptions.map((id) => <option key={id} value={id}>{webServices[id].name}</option>)}
                   </select>
-                  {errors.budget ? <small className="field-error">{errors.budget}</small> : null}
+                  {errors.service ? <small className="field-error">{errors.service}</small> : null}
+                </label>
+
+                {form.service === "website" && (
+                  <label>
+                    <span>Svetainės apimtis</span>
+                    <select name="scope" value={form.scope} onChange={(event) => updateForm("scope", event.target.value as WebsiteScope)}>
+                      {websiteScopeOptions.map((id) => <option key={id} value={id}>{websiteScopes[id].name}</option>)}
+                    </select>
+                  </label>
+                )}
+                {showBudget && (
+                  <label>
+                    <span>Orientacinis biudžetas</span>
+                    <select
+                      name="budget"
+                      value={form.budget}
+                      onChange={(event) => updateForm("budget", event.target.value)}
+                      aria-invalid={Boolean(errors.budget)}
+                    >
+                      <option value="">Pasirinkite biudžetą</option>
+                      <option value="Dar nežinau">Dar nežinau</option>
+                      <option value="Iki 1 000 €">Iki 1 000 €</option>
+                      <option value="1 000-2 500 €">1 000-2 500 €</option>
+                      <option value="2 500-5 000 €">2 500-5 000 €</option>
+                      <option value="5 000 €+">5 000 €+</option>
+                    </select>
+                    {errors.budget ? <small className="field-error">{errors.budget}</small> : null}
+                  </label>
+                )}
+              </div>
+
+              {form.service && form.service !== "maintenance" && (
+                <label className="maintenance-option">
+                  <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
+                  <span>Domina svetainės priežiūra už {maintenancePriceLabel}</span>
                 </label>
               )}
-            </div>
 
-            {form.service && form.service !== "maintenance" && (
-              <label className="maintenance-option">
-                <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
-                <span>Domina svetainės priežiūra už {maintenancePriceLabel}</span>
+              <label className="message-field">
+                <span>Projekto aprašymas</span>
+                <textarea
+                  name="message"
+                  rows={5}
+                  value={form.message}
+                  onChange={(event) => updateForm("message", event.target.value)}
+                  aria-invalid={Boolean(errors.message)}
+                />
+                {errors.message ? <small className="field-error">{errors.message}</small> : null}
               </label>
-            )}
 
-            <label className="message-field">
-              <span>Projekto aprašymas</span>
-              <textarea
-                name="message"
-                rows={5}
-                value={form.message}
-                onChange={(event) => updateForm("message", event.target.value)}
-                aria-invalid={Boolean(errors.message)}
-              />
-              {errors.message ? <small className="field-error">{errors.message}</small> : null}
-            </label>
+              <label className="honeypot" aria-hidden="true">
+                Website
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(event) => updateForm("website", event.target.value)}
+                />
+              </label>
 
-            <label className="honeypot" aria-hidden="true">
-              Website
-              <input
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                value={form.website}
-                onChange={(event) => updateForm("website", event.target.value)}
-              />
-            </label>
+              {status === "fallback" ? (
+                <div className="form-notice" role="status">
+                  Užklausą galite išsiųsti el. paštu
+                  <a href={mailtoHref}> {contactEmail}</a>
+                </div>
+              ) : null}
 
-            {status === "fallback" ? (
-              <div className="form-notice" role="status">
-                Užklausą galite išsiųsti el. paštu
-                <a href={mailtoHref}> {contactEmail}</a>
-              </div>
-            ) : null}
+              {status === "sent" ? (
+                <div className="form-notice success" role="status">
+                  <span>Užklausa gauta{requestNumber ? `. Jūsų užklausos numeris ${requestNumber}.` : "."}</span>
+                  <button className="cinema-button cinema-button-outline" type="button" onClick={startNewOrder}>
+                    Pateikti naują užklausą
+                  </button>
+                </div>
+              ) : null}
 
-            {status === "sent" ? (
-              <div className="form-notice success" role="status">
-                <span>Užklausa gauta{requestNumber ? `. Jūsų užklausos numeris ${requestNumber}.` : "."}</span>
-                <button className="button button-secondary" type="button" onClick={startNewOrder}>
-                  Pateikti naują užklausą
-                </button>
-              </div>
-            ) : null}
+              {status === "error" ? (
+                <div className="form-notice error" role="alert">
+                  Nepavyko išsiųsti užklausos. Parašykite el. paštu
+                  <a href={mailtoHref}> {contactEmail}</a>
+                </div>
+              ) : null}
 
-            {status === "error" ? (
-              <div className="form-notice error" role="alert">
-                Nepavyko išsiųsti užklausos. Parašykite el. paštu
-                <a href={mailtoHref}> {contactEmail}</a>
-              </div>
-            ) : null}
-
-            <button
-              className="button button-primary form-submit"
-              type="submit"
-              disabled={status === "sending" || status === "sent"}
-            >
-              <span>{status === "sending" ? "Siunčiama..." : status === "sent" ? "Užklausa pateikta" : "Pateikti užklausą"}</span>
-              <Send size={18} aria-hidden="true" />
-            </button>
-          </form>
+              <button
+                className="cinema-button cinema-submit"
+                type="submit"
+                disabled={status === "sending" || status === "sent"}
+              >
+                <span>{status === "sending" ? "Siunčiama..." : status === "sent" ? "Užklausa pateikta" : "Pateikti užklausą"}</span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </form>
+          </div>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="editorial-footer-bar">
-          <a className="wordmark footer-wordmark" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
-            <strong>Stilloak</strong>
-            <span>Web Studio</span>
+      <footer className="cinema-footer">
+        <div className="cinema-wrap cinema-footer-bar">
+          <a className="cinema-brand" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
+            <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
+            Stilloak Web Studio
           </a>
-          <div className="editorial-footer-contact">
+          <div className="cinema-footer-contact">
             <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
               <Phone size={17} aria-hidden="true" /> {contactPhone}
             </a>
@@ -804,7 +800,7 @@ function App() {
               <Mail size={17} aria-hidden="true" /> {contactEmail}
             </a>
           </div>
-          <div className="editorial-social-links" aria-label="Stilloak Studio socialiniai tinklai">
+          <div className="cinema-footer-contact" aria-label="Stilloak Studio socialiniai tinklai">
             <a
               href={socialLinks[0].href}
               target="_blank"
@@ -825,7 +821,10 @@ function App() {
             </a>
           </div>
         </div>
-        <p className="editorial-copyright">© 2026 Stilloak Studio. Visos teisės saugomos.</p>
+        <nav className="cinema-wrap cinema-legal" aria-label="Teisinė informacija">
+          {legalLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+        </nav>
+        <p className="cinema-wrap cinema-copyright">© 2026 Stilloak Studio. Visos teisės saugomos.</p>
       </footer>
       <ServiceConsultant onSelect={selectService} />
     </div>

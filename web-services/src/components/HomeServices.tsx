@@ -28,9 +28,9 @@ export function IndustrySection({ onSelect }: Props) {
   const [selected, setSelected] = useState<(typeof industries)[number]>();
 
   return (
-    <section className="section industries-section" aria-labelledby="industries-title">
+    <section className="cinema-industries cinema-wrap" aria-labelledby="industries-title">
       <h2 id="industries-title">Svetainės pagal jūsų veiklą</h2>
-      <ul className="industry-choices">
+      <ul className="cinema-industry-choices">
         {industries.map((industry) => (
           <li key={industry.label}>
             <button type="button" aria-pressed={selected === industry} onClick={() => setSelected(industry)}>
@@ -42,13 +42,13 @@ export function IndustrySection({ onSelect }: Props) {
       </ul>
       <div aria-live="polite">
         {selected && (
-          <div className="industry-detail">
+          <div className="cinema-industry-detail">
             <p>{selected.description}</p>
-            <div className="industry-detail-actions">
-              {selected.label === "Grožio salonams" && <a className="offers-link" href="#portfolio">Žiūrėti salono svetainę</a>}
+            <div className="cinema-industry-actions">
+              {selected.label === "Grožio salonams" && <a className="cinema-text-link" href="#portfolio">Žiūrėti salono svetainę</a>}
               <button
                 type="button"
-                className="offers-link"
+                className="cinema-text-link"
                 onClick={() => onSelect({ service: selected.service, industry: selected.label })}
               >
                 Aptarti projektą <ArrowRight size={16} aria-hidden="true" />
@@ -63,36 +63,25 @@ export function IndustrySection({ onSelect }: Props) {
 
 export function ServicesSection() {
   return (
-    <div className="services-band">
-      <section id="paslaugos" className="section services-section" aria-labelledby="services-title">
-        <div className="section-intro services-intro" data-reveal>
-          <h2 id="services-title">Paslaugos ir kainos</h2>
-          <p>Kuriame modernias, greitas ir patikimas svetaines, pritaikytas jūsų verslo tikslams.</p>
-        </div>
-        <div id="kainos" className="service-pricing">
-          <ul className="services-list" aria-label="Paslaugos ir kainos">
+    <section id="paslaugos" className="cinema-paper" aria-labelledby="services-title">
+      <div className="cinema-wrap cinema-split">
+        <h2 id="services-title" data-reveal>Paslaugos ir kainos</h2>
+        <div id="kainos" className="cinema-pricing" data-reveal>
+          <ul aria-label="Paslaugos ir kainos">
             {webServiceOptions.map((id) => {
               const service = webServices[id];
 
               return (
                 <li key={id}>
-                  <span className="service-icon"><service.icon size={22} aria-hidden="true" /></span>
-                  <div className="service-content">
-                    <div className="service-heading">
-                      <h3>{service.title}</h3>
-                      <p className={id === "maintenance" ? "service-price service-price-monthly" : "service-price"}>
-                        {id !== "maintenance" && <span>nuo</span>} <strong>{service.price}</strong>
-                      </p>
-                    </div>
-                    <p className="service-description">{service.description}</p>
-                  </div>
+                  <service.icon size={20} aria-hidden="true" />
+                  <span>{service.title}</span>
+                  <strong>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
                 </li>
               );
             })}
           </ul>
-          <p className="service-price-note">Galutinę kūrimo kainą pateikiame įvertinę projekto apimtį ir funkcijas.</p>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,14 @@
-import { CalendarDays, LayoutDashboard, PanelsTopLeft, Settings2, ShoppingBag } from "lucide-react";
+import { CalendarDays, LayoutDashboard, PanelsTopLeft, RefreshCw, Settings2, ShoppingBag } from "lucide-react";
 import { maintenancePriceLabel, websiteScopes, type WebsiteScope } from "./pricing";
 
 export const webServices = {
+  refresh: {
+    name: "Esamų svetainių atnaujinimas",
+    title: "Esamų svetainių atnaujinimas",
+    description: "Atnaujiname dizainą, turinį ir funkcijas. Įvertiname svetainės greitį bei patogumą telefone.",
+    price: "199 €",
+    icon: RefreshCw
+  },
   website: {
     name: "Verslo svetainė",
     title: "Verslo svetainės",

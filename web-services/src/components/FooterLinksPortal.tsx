@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Facebook, Instagram } from "lucide-react";
+import { legalLinks } from "../data/siteContent";
 import { socialLinks } from "../data/socialLinks";
 
 const navigationLinks = [
@@ -8,14 +9,6 @@ const navigationLinks = [
   ["Kainos", "#kainos"],
   ["Procesas", "#procesas"],
   ["Kontaktai", "#kontaktai"]
-] as const;
-
-const legalLinks = [
-  ["Rekvizitai", "/web-services-details"],
-  ["Privatumo politika", "/web-services-privacy"],
-  ["Slapukų politika", "/cookie-policy"],
-  ["Paslaugų sąlygos", "/web-services-terms"],
-  ["Atsisakymas ir grąžinimai", "/web-services-refunds"]
 ] as const;
 
 export default function FooterLinksPortal() {

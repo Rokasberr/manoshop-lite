@@ -94,3 +94,11 @@ export const trustItems = [
   { label: "Greitas Vite pagrindas", icon: Workflow },
   { label: "Responsive dizainas", icon: MonitorSmartphone }
 ];
+
+export const legalLinks = [
+  ["Rekvizitai", "/web-services-details"],
+  ["Privatumo politika", "/web-services-privacy"],
+  ["Slapukų politika", "/cookie-policy"],
+  ["Paslaugų sąlygos", "/web-services-terms"],
+  ["Atsisakymas ir grąžinimai", "/web-services-refunds"]
+] as const;

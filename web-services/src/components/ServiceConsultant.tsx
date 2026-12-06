@@ -4,6 +4,7 @@ import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, t
 import "./service-consultant.css";
 
 const quickChoices = [
+  { service: "refresh", label: "Atnaujinimas", message: "Domina esamos svetainės atnaujinimas." },
   { service: "website", label: "Svetainė", message: "Domina verslo svetainės kūrimas." },
   { service: "booking", label: "Rezervacijos", message: "Domina vizitų rezervacija internetu." },
   { service: "shop", label: "El. parduotuvė", message: "Domina elektroninės parduotuvės kūrimas." }
@@ -14,7 +15,8 @@ function matchService(text: string): WebService | undefined {
   if (/rezerv|vizit|laisv.*laik|registracij/.test(request)) return "booking";
   if (/parduotuv|prek|krepšel|e[ .-]?komerc/.test(request)) return "shop";
   if (/saas|paskyr|skydel|klient.*zon/.test(request)) return "saas";
-  if (/priežiūr|atnaujin|gedim/.test(request)) return "maintenance";
+  if (/atnaujin|perdary|perkur|redizain/.test(request)) return "refresh";
+  if (/priežiūr|gedim/.test(request)) return "maintenance";
   if (/svetain|puslap|paslaug.*pristat/.test(request)) return "website";
 }
 
