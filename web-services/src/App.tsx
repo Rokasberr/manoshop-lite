@@ -18,6 +18,7 @@ import {
   X
 } from "lucide-react";
 import { legalLinks } from "./data/siteContent";
+import CookieConsentBanner from "./components/CookieConsentBanner";
 import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
@@ -621,7 +622,7 @@ function App() {
                 </div>
               )}
 
-              <div className="field-grid">
+              <div className="field-grid cinema-form-details">
                 <label>
                   <span>Vardas</span>
                   <input
@@ -636,6 +637,17 @@ function App() {
                   {errors.name ? <small className="field-error">{errors.name}</small> : null}
                 </label>
                 <label>
+                  <span>Telefonas</span>
+                  <input
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    placeholder="+370..."
+                    value={form.phone}
+                    onChange={(event) => updateForm("phone", event.target.value)}
+                  />
+                </label>
+                <label className="cinema-form-wide">
                   <span>El. paštas</span>
                   <input
                     type="email"
@@ -648,10 +660,7 @@ function App() {
                   />
                   {errors.email ? <small className="field-error">{errors.email}</small> : null}
                 </label>
-              </div>
-
-              <div className="field-grid">
-                <label>
+                <label className="cinema-form-wide">
                   <span>Įmonė</span>
                   <input
                     type="text"
@@ -660,17 +669,6 @@ function App() {
                     placeholder="Įmonės pavadinimas"
                     value={form.company}
                     onChange={(event) => updateForm("company", event.target.value)}
-                  />
-                </label>
-                <label>
-                  <span>Telefonas</span>
-                  <input
-                    type="tel"
-                    name="phone"
-                    autoComplete="tel"
-                    placeholder="+370..."
-                    value={form.phone}
-                    onChange={(event) => updateForm("phone", event.target.value)}
                   />
                 </label>
               </div>
@@ -800,7 +798,7 @@ function App() {
               <Mail size={17} aria-hidden="true" /> {contactEmail}
             </a>
           </div>
-          <div className="cinema-footer-contact" aria-label="Stilloak Studio socialiniai tinklai">
+          <nav className="cinema-footer-social" aria-label="Stilloak Studio socialiniai tinklai">
             <a
               href={socialLinks[0].href}
               target="_blank"
@@ -819,12 +817,15 @@ function App() {
             >
               <Instagram size={18} aria-hidden="true" /> Instagram
             </a>
-          </div>
+          </nav>
         </div>
         <nav className="cinema-wrap cinema-legal" aria-label="Teisinė informacija">
           {legalLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
         </nav>
-        <p className="cinema-wrap cinema-copyright">© 2026 Stilloak Studio. Visos teisės saugomos.</p>
+        <div className="cinema-wrap cinema-footer-meta">
+          <p>© 2026 Stilloak Studio. Visos teisės saugomos.</p>
+          <CookieConsentBanner inlineSettings />
+        </div>
       </footer>
       <ServiceConsultant onSelect={selectService} />
     </div>

@@ -26,7 +26,7 @@ function readConsent(): Consent | null {
   }
 }
 
-export default function CookieConsentBanner() {
+export default function CookieConsentBanner({ inlineSettings = false }: { inlineSettings?: boolean }) {
   const [savedConsent, setSavedConsent] = useState<Consent | null>(() => readConsent());
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [draft, setDraft] = useState<Consent>(() => readConsent() || DEFAULT_CONSENT);
@@ -96,7 +96,7 @@ export default function CookieConsentBanner() {
       ) : null}
 
       {savedConsent && !preferencesOpen ? (
-        <button className="cookie-reopen" type="button" onClick={openPreferences}>
+        <button className={inlineSettings ? "cookie-reopen cookie-reopen-inline" : "cookie-reopen"} type="button" onClick={openPreferences}>
           <Cookie size={14} /> Slapukų nustatymai
         </button>
       ) : null}
