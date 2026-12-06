@@ -19,6 +19,7 @@ import {
   WalletCards,
   X
 } from "lucide-react";
+import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
@@ -284,7 +285,7 @@ function App() {
     document.getElementById("contact-title")?.focus({ preventScroll: true });
   };
 
-  const selectService = ({ service, industry = "" }: ServiceSelection) => {
+  const selectService = ({ service, industry = "", message }: ServiceSelection) => {
     if (status === "sending") return;
 
     setForm((current) => ({
@@ -292,6 +293,7 @@ function App() {
       service,
       scope: initialFormState.scope,
       industry,
+      ...(message === undefined ? {} : { message: status === "sent" || !current.message.trim() ? message : `${current.message}\n\n${message}` }),
       maintenance: initialFormState.maintenance
     }));
     setErrors((current) => ({ ...current, service: undefined, budget: undefined }));
@@ -466,6 +468,7 @@ function App() {
           </section>
         </div>
 
+        <ServiceConsultant onSelect={selectService} />
         <IndustrySection onSelect={selectService} />
         <ServicesSection onSelect={selectService} />
 
