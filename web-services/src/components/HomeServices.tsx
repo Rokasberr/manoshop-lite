@@ -61,13 +61,13 @@ export function IndustrySection({ onSelect }: Props) {
   );
 }
 
-export function ServicesSection({ onSelect }: Props) {
+export function ServicesSection() {
   return (
     <div className="services-band">
       <section id="paslaugos" className="section services-section" aria-labelledby="services-title">
         <div className="section-intro services-intro" data-reveal>
           <h2 id="services-title">Paslaugos ir kainos</h2>
-          <p>Verslo svetainės, rezervacijos, el. prekyba ir klientų zonos.</p>
+          <p>Kuriame modernias, greitas ir patikimas svetaines, pritaikytas jūsų verslo tikslams.</p>
         </div>
         <div id="kainos" className="service-pricing">
           <ul className="services-list" aria-label="Paslaugos ir kainos">
@@ -86,14 +86,6 @@ export function ServicesSection({ onSelect }: Props) {
                     </div>
                     <p className="service-description">{service.description}</p>
                   </div>
-                  <button
-                    type="button"
-                    className="offers-link"
-                    aria-label={`Aptarti paslaugą „${service.name}“`}
-                    onClick={() => onSelect({ service: id })}
-                  >
-                    Aptarti <ArrowRight size={16} aria-hidden="true" />
-                  </button>
                 </li>
               );
             })}

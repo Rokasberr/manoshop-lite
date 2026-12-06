@@ -2,7 +2,6 @@ import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
-  Clock3,
   ExternalLink,
   Facebook,
   Globe2,
@@ -367,7 +366,7 @@ function App() {
 
   const navLinks = [
     ["Paslaugos", "#paslaugos"],
-    ["Pavyzdžiai", "#portfolio"],
+    ["Darbai", "#portfolio"],
     ["Kainos", "#kainos"],
     ["Procesas", "#procesas"],
     ["Kontaktai", "#kontaktai"]
@@ -398,12 +397,6 @@ function App() {
               {label}
             </a>
           ))}
-          <a className="nav-cta" href="#kontaktai" onClick={(event) => {
-            trackCta("navigation", "get_offer");
-            navigateToSection(event, "#kontaktai");
-          }}>
-            Gauti pasiūlymą <ArrowRight size={17} aria-hidden="true" />
-          </a>
         </nav>
       </header>
 
@@ -438,7 +431,6 @@ function App() {
           </section>
         </div>
 
-        <ServiceConsultant onSelect={selectService} />
         <section id="portfolio" className="section portfolio-section" aria-labelledby="portfolio-title">
           <div className="section-intro" data-reveal>
             <h2 id="portfolio-title">Atrinkti darbai</h2>
@@ -524,7 +516,7 @@ function App() {
         </section>
 
         <IndustrySection onSelect={selectService} />
-        <ServicesSection onSelect={selectService} />
+        <ServicesSection />
 
         <div className="editorial-process-band">
           <section id="procesas" className="section process-section" aria-labelledby="process-title">
@@ -533,9 +525,8 @@ function App() {
             </div>
 
             <div className="process-grid">
-              {processSteps.map((step, index) => (
+              {processSteps.map((step) => (
                 <article className="process-step" key={step.title} data-reveal>
-                  <div className="step-number">{index + 1}</div>
                   <div>
                     <h3>{step.title}</h3>
                     <p>{step.text}</p>
@@ -545,56 +536,6 @@ function App() {
             </div>
           </section>
         </div>
-
-        <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
-          <div className="client-experience-panel" data-reveal>
-            <div className="client-experience-copy">
-              <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
-              <h2 id="client-experience-title">Projekto eiga vienoje vietoje</h2>
-              <p>
-                Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
-                mokėjimai ar dokumentai jau paruošti.
-              </p>
-              <a className="button button-primary" href="#kontaktai" onClick={(event) => {
-                trackCta("client_portal", "start_project");
-                navigateToSection(event, "#kontaktai");
-              }}>
-                Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            </div>
-            <div className="client-experience-grid">
-              {clientExperience.map((item) => (
-                <article className="client-experience-card" key={item.title}>
-                  <span><item.icon size={21} aria-hidden="true" /></span>
-                  <div><h3>{item.title}</h3><p>{item.text}</p></div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section trust-section" aria-labelledby="trust-title">
-          <div className="trust-panel" data-reveal>
-            <div className="trust-heading">
-              <div>
-                <h2 id="trust-title">Kas įeina į svetainės paruošimą</h2>
-                <p>Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.</p>
-              </div>
-              <span>Stilloak Web standartas</span>
-            </div>
-            <div className="trust-grid">
-              {trustSignals.map((signal) => (
-                <article className="trust-item" key={signal.title} data-reveal>
-                  <span className="trust-item-icon">
-                    <signal.icon size={20} aria-hidden="true" />
-                  </span>
-                  <strong>{signal.title}</strong>
-                  <small>{signal.text}</small>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
 
         <section className="section faq-section" aria-labelledby="faq-title">
           <div className="section-intro compact-intro" data-reveal>
@@ -608,46 +549,64 @@ function App() {
               </details>
             ))}
           </div>
+          <details className="faq-item editorial-project-details">
+            <summary>Daugiau apie projekto eigą ir svetainės paruošimą<span aria-hidden="true">+</span></summary>
+              <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
+                <div className="client-experience-panel" data-reveal>
+                  <div className="client-experience-copy">
+                    <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
+                    <h2 id="client-experience-title">Projekto eiga vienoje vietoje</h2>
+                    <p>
+                      Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
+                      mokėjimai ar dokumentai jau paruošti.
+                    </p>
+                    <a className="button button-primary" href="#kontaktai" onClick={(event) => {
+                      trackCta("client_portal", "start_project");
+                      navigateToSection(event, "#kontaktai");
+                    }}>
+                      Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
+                    </a>
+                  </div>
+                  <div className="client-experience-grid">
+                    {clientExperience.map((item) => (
+                      <article className="client-experience-card" key={item.title}>
+                        <span><item.icon size={21} aria-hidden="true" /></span>
+                        <div><h3>{item.title}</h3><p>{item.text}</p></div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <section className="section trust-section" aria-labelledby="trust-title">
+                <div className="trust-panel" data-reveal>
+                  <div className="trust-heading">
+                    <div>
+                      <h2 id="trust-title">Kas įeina į svetainės paruošimą</h2>
+                      <p>Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.</p>
+                    </div>
+                    <span>Stilloak Web standartas</span>
+                  </div>
+                  <div className="trust-grid">
+                    {trustSignals.map((signal) => (
+                      <article className="trust-item" key={signal.title} data-reveal>
+                        <span className="trust-item-icon">
+                          <signal.icon size={20} aria-hidden="true" />
+                        </span>
+                        <strong>{signal.title}</strong>
+                        <small>{signal.text}</small>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+          </details>
         </section>
 
         <section id="kontaktai" className="section contact-panel" aria-labelledby="contact-title">
           <div className="contact-copy" data-reveal>
-            <span className="contact-kicker">Pradėkime bendradarbiauti</span>
-            <h2 id="contact-title" tabIndex={-1}>Aptarkime jūsų projektą.</h2>
-            <p>
-              Peržiūrėsime jūsų situaciją, patikslinsime tikslus ir pasiūlysime tinkamiausią projekto kryptį.
-              Pirmoji konsultacija nieko neįpareigoja.
-            </p>
-            <div className="response-time">
-              <Clock3 size={21} aria-hidden="true" />
-              <span>Atsakome per 24 val.</span>
-            </div>
-            <a className="contact-email" href={`mailto:${contactEmail}`} onClick={() => trackCta("contact", "email")}>
-              <Mail size={18} aria-hidden="true" /> {contactEmail}
-            </a>
-            <a className="contact-email" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
-              <Phone size={18} aria-hidden="true" /> {contactPhone}
-            </a>
-            <div className="contact-social-links" aria-label="Stilloak Studio socialiniai tinklai">
-              <a
-                href={socialLinks[0].href}
-                target="_blank"
-                rel="noreferrer noopener"
-                onClick={() => trackCta("contact", "facebook")}
-                aria-label="Stilloak Studio Facebook (atsidarys naujame lange)"
-              >
-                <Facebook size={18} aria-hidden="true" /> Facebook
-              </a>
-              <a
-                href={socialLinks[1].href}
-                target="_blank"
-                rel="noreferrer noopener"
-                onClick={() => trackCta("contact", "instagram")}
-                aria-label="Stilloak Studio Instagram (atsidarys naujame lange)"
-              >
-                <Instagram size={18} aria-hidden="true" /> Instagram
-              </a>
-            </div>
+            <h2 id="contact-title" tabIndex={-1}>Aptarkime jūsų projektą</h2>
+            <p>Papasakokite apie savo idėją. Padėsime išsirinkti funkcijas ir pasiūlysime sprendimą jūsų verslui.</p>
           </div>
 
           <form className="contact-form" onSubmit={submitLead} noValidate data-reveal>
@@ -777,7 +736,6 @@ function App() {
               <textarea
                 name="message"
                 rows={5}
-                placeholder={form.service === "maintenance" ? "Nurodykite svetainės adresą ir kokios pagalbos reikia." : "Trumpai papasakokite apie savo projektą ir tikslus."}
                 value={form.message}
                 onChange={(event) => updateForm("message", event.target.value)}
                 aria-invalid={Boolean(errors.message)}
@@ -833,24 +791,43 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <div className="footer-brand-block">
+        <div className="editorial-footer-bar">
           <a className="wordmark footer-wordmark" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
             <strong>Stilloak</strong>
             <span>Web Studio</span>
           </a>
-          <p>Svetainės, kurios padeda verslui atrodyti profesionaliai ir augti.</p>
+          <div className="editorial-footer-contact">
+            <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
+              <Phone size={17} aria-hidden="true" /> {contactPhone}
+            </a>
+            <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
+              <Mail size={17} aria-hidden="true" /> {contactEmail}
+            </a>
+          </div>
+          <div className="editorial-social-links" aria-label="Stilloak Studio socialiniai tinklai">
+            <a
+              href={socialLinks[0].href}
+              target="_blank"
+              rel="noreferrer noopener"
+              onClick={() => trackCta("footer", "facebook")}
+              aria-label="Stilloak Studio Facebook (atsidarys naujame lange)"
+            >
+              <Facebook size={18} aria-hidden="true" /> Facebook
+            </a>
+            <a
+              href={socialLinks[1].href}
+              target="_blank"
+              rel="noreferrer noopener"
+              onClick={() => trackCta("footer", "instagram")}
+              aria-label="Stilloak Studio Instagram (atsidarys naujame lange)"
+            >
+              <Instagram size={18} aria-hidden="true" /> Instagram
+            </a>
+          </div>
         </div>
-        <div>
-          <span className="footer-label">Kontaktai</span>
-          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
-          <br />
-          <a href={contactPhoneHref}>{contactPhone}</a>
-        </div>
-        <div>
-          <span className="footer-label">Stilloak Studio</span>
-          <p>© 2026 Stilloak Studio. Visos teisės saugomos.</p>
-        </div>
+        <p className="editorial-copyright">© 2026 Stilloak Studio. Visos teisės saugomos.</p>
       </footer>
+      <ServiceConsultant onSelect={selectService} />
     </div>
   );
 }

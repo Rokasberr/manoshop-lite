@@ -13,21 +13,21 @@ export const webServices = {
     name: "Rezervacijų sistema",
     title: "Rezervacijų sistemos",
     description: "Klientai pasirenka paslaugą bei laisvą laiką ir gauna vizito patvirtinimą. Jūs valdote rezervacijas viename kalendoriuje.",
-    price: "599 €",
+    price: "399 €",
     icon: CalendarDays
   },
   shop: {
     name: "El. parduotuvė",
     title: "El. parduotuvės",
     description: "Pirkėjai patogiai peržiūri prekes, jas įsideda į krepšelį ir atsiskaito internetu. Prekes bei užsakymus valdote vienoje vietoje.",
-    price: "1 300 €",
+    price: "800 €",
     icon: ShoppingBag
   },
   saas: {
     name: "SaaS arba klientų zona",
     title: "SaaS ir klientų zonos",
     description: "Kuriame klientų paskyras, valdymo skydelius ir integracijas pagal tai, kaip dirba jūsų komanda ir ko reikia klientams.",
-    price: "1 500 €",
+    price: "1 000 €",
     icon: LayoutDashboard
   },
   maintenance: {
