@@ -38,7 +38,6 @@ type FormState = {
   maintenance: boolean;
   budget: string;
   message: string;
-  consent: boolean;
   website: string;
 };
 
@@ -60,7 +59,6 @@ const initialFormState: FormState = {
   maintenance: false,
   budget: "",
   message: "",
-  consent: false,
   website: ""
 };
 
@@ -193,10 +191,6 @@ function validateForm(form: FormState): FormErrors {
 
   if (form.message.trim().length < 20) {
     errors.message = "Trumpai aprašykite projektą bent keliais sakiniais.";
-  }
-
-  if (!form.consent) {
-    errors.consent = "Reikalingas sutikimas susisiekti dėl užklausos.";
   }
 
   return errors;
@@ -519,6 +513,31 @@ function App() {
               />
             </div>
           </article>
+          <article className="project-showcase" data-reveal>
+            <div className="project-copy">
+              <span className="project-category">Finansų ir produktyvumo platforma</span>
+              <h3>Stilloak Studio</h3>
+              <p>Skaitmeninė platforma, kurioje vartotojai gali planuoti biudžetą, sekti taupymo tikslus ir valdyti savo paskyrą.</p>
+              <ul>
+                <li><Check size={17} aria-hidden="true" /> Asmeninė vartotojo paskyra</li>
+                <li><Check size={17} aria-hidden="true" /> Biudžeto ir taupymo įrankiai</li>
+              </ul>
+              <a className="button button-primary" href="https://stilloak-studio.com/"
+                target="_blank" rel="noopener noreferrer"
+                onClick={() => trackCta("portfolio", "open_stilloak_studio")}>
+                Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="project-screens">
+              <div className="project-desktop">
+                <div className="project-address" aria-hidden="true">stilloak-studio.com</div>
+                <img src="/stilloak-studio-desktop.webp" alt="„Stilloak Studio“ pradinis puslapis kompiuteryje"
+                  width="1440" height="900" loading="lazy" decoding="async" />
+              </div>
+              <img className="project-phone" src="/stilloak-studio-mobile.webp" alt="„Stilloak Studio“ pradinis puslapis telefone"
+                width="390" height="760" loading="lazy" decoding="async" />
+            </div>
+          </article>
         </section>
 
         <section id="procesas" className="section process-section" aria-labelledby="process-title">
@@ -792,19 +811,6 @@ function App() {
                 onChange={(event) => updateForm("website", event.target.value)}
               />
             </label>
-
-            <label className="consent-field">
-              <input
-                type="checkbox"
-                name="consent"
-                checked={form.consent}
-                onChange={(event) => updateForm("consent", event.target.checked)}
-                aria-invalid={Boolean(errors.consent)}
-              />
-              <span className="consent-check" aria-hidden="true" />
-              <span>Sutinku, kad Stilloak Web susisiektų dėl šios užklausos.</span>
-            </label>
-            {errors.consent ? <small className="field-error consent-error">{errors.consent}</small> : null}
 
             {status === "fallback" ? (
               <div className="form-notice" role="status">
