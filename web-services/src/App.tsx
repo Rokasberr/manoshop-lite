@@ -409,37 +409,13 @@ function App() {
 
       <main id="top">
         <div className="hero-stage">
-          <picture className="hero-background" aria-hidden="true">
-            <source media="(max-width: 760px)" srcSet="/stilloak-vilnius-hero-mobile.webp" />
-            <img src="/stilloak-vilnius-hero.webp" alt="" width="1672" height="941" fetchPriority="high" />
-          </picture>
-          <div className="hero-laptop-screen" aria-hidden="true">
-            {[
-              { layout: "desktop", viewBox: "0 0 1672 941", alignment: "xMaxYMid slice" },
-              { layout: "mobile", viewBox: "776 90 896 851", alignment: "xMidYMid slice" }
-            ].map(({ layout, viewBox, alignment }) => (
-              <svg key={layout} className={`hero-screen-${layout}`} viewBox={viewBox} preserveAspectRatio={alignment}>
-                <defs>
-                  <clipPath id={`laptop-display-${layout}`}>
-                    <polygon points="1290,502 1594,508 1561,748 1253,715" />
-                  </clipPath>
-                </defs>
-                <g clipPath={`url(#laptop-display-${layout})`}>
-                  <image
-                    href="/stilloak-auto-booking-screen.webp"
-                    x="1220"
-                    y="470"
-                    width="400"
-                    height="320"
-                  />
-                </g>
-              </svg>
-            ))}
+          <div className="hero-background" aria-hidden="true">
+            <img src="/stilloak-editorial-hero.webp" alt="" width="1536" height="1024" fetchPriority="high" />
           </div>
           <section className="hero section" aria-labelledby="hero-title">
             <div className="hero-copy-block">
               <h1 id="hero-title">
-                Svetainės, sukurtos <em>jūsų verslui.</em>
+                Svetainės, kurios dirba <em>jūsų verslui.</em>
               </h1>
               <p>
                 Kuriame svetaines, kuriose klientams lengva susipažinti su jūsų paslaugomis, rezervuoti laiką ar pateikti užklausą.
@@ -463,12 +439,9 @@ function App() {
         </div>
 
         <ServiceConsultant onSelect={selectService} />
-        <IndustrySection onSelect={selectService} />
-        <ServicesSection onSelect={selectService} />
-
         <section id="portfolio" className="section portfolio-section" aria-labelledby="portfolio-title">
           <div className="section-intro" data-reveal>
-            <h2 id="portfolio-title">Svetainių pavyzdžiai</h2>
+            <h2 id="portfolio-title">Atrinkti darbai</h2>
           </div>
           <article className="project-showcase" data-reveal>
             <div className="project-copy">
@@ -539,6 +512,9 @@ function App() {
             </div>
           </article>
         </section>
+
+        <IndustrySection onSelect={selectService} />
+        <ServicesSection onSelect={selectService} />
 
         <section id="procesas" className="section process-section" aria-labelledby="process-title">
           <div className="section-intro compact-intro process-intro" data-reveal>
