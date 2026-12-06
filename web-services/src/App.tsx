@@ -31,7 +31,6 @@ type FormState = {
   name: string;
   email: string;
   phone: string;
-  company: string;
   service: WebService | "";
   scope: WebsiteScope;
   industry: string;
@@ -52,7 +51,6 @@ const initialFormState: FormState = {
   name: "",
   email: "",
   phone: "",
-  company: "",
   service: "",
   scope: "start",
   industry: "",
@@ -274,7 +272,7 @@ function App() {
   const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
   const mailtoSubject = encodeURIComponent("Stilloak Web užklausa");
   const mailtoBody = encodeURIComponent(
-    `Sveiki,\n\n${requestMessage}\n\nVardas – ${form.name}\nEl. paštas – ${form.email}\nĮmonė – ${form.company || "-"}\nTelefonas – ${form.phone || "-"}${showBudget ? `\nBiudžetas – ${form.budget}` : ""}`
+    `Sveiki,\n\n${requestMessage}\n\nVardas – ${form.name}\nEl. paštas – ${form.email}\nTelefonas – ${form.phone || "-"}${showBudget ? `\nBiudžetas – ${form.budget}` : ""}`
   );
   const mailtoHref = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
@@ -387,7 +385,6 @@ function App() {
           name: form.name.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
-          company: form.company.trim() || null,
           packageId: form.packageId,
           budget: showBudget ? form.budget : "",
           message: requestMessage,
@@ -456,25 +453,14 @@ function App() {
             <h1 id="hero-title">Svetainės, kurios<br className="cinema-hero-break" /> augina jūsų verslą</h1>
             <p>Kuriame svetaines, rezervacijų sistemas ir el. parduotuves.</p>
             <div className="cinema-hero-actions">
-              <a className="cinema-button" href="#kontaktai" onClick={(event) => {
-                trackCta("hero", "order_website");
-                navigateToSection(event, "#kontaktai");
-              }}>
-                Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
-              </a>
               <a className="cinema-button cinema-button-outline" href={contactPhoneHref} onClick={() => trackCta("hero", "phone")}>
                 <Phone size={17} aria-hidden="true" />
                 <span>Skambinti <span className="cinema-hero-phone">{contactPhone}</span></span>
               </a>
             </div>
           </div>
-          <div className="cinema-laptop">
-            <div className="cinema-laptop-screen">
-              <img src="/stilloak-kino-screen.webp" alt="„Stilloak Studio“ taupymo ir biudžeto planavimo įrankių demonstracija"
-                width="1080" height="619" fetchPriority="high" />
-            </div>
-            <div className="cinema-laptop-base" aria-hidden="true" />
-          </div>
+          <img className="cinema-hero-art" src="/stilloak-kino-hero-art.webp" alt=""
+            width="1440" height="960" fetchPriority="high" />
         </section>
 
         <IndustrySection onSelect={selectService} />
@@ -494,9 +480,6 @@ function App() {
                       onClick={() => trackCta("portfolio", `open_${key}`)}>
                       Žiūrėti projektą <ExternalLink size={16} aria-hidden="true" />
                     </a>
-                    <button className="cinema-text-link cinema-project-inquire" type="button" onClick={() => selectService({ service })}>
-                      {service === "booking" ? "Aptarti rezervacijų sistemą" : "Aptarti klientų zoną"} <ArrowRight size={16} aria-hidden="true" />
-                    </button>
                   </div>
                 </div>
                 <div className="cinema-project-screens" data-reveal>
@@ -550,12 +533,6 @@ function App() {
                         Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
                         mokėjimai ar dokumentai jau paruošti.
                       </p>
-                      <a className="button button-primary" href="#kontaktai" onClick={(event) => {
-                        trackCta("client_portal", "start_project");
-                        navigateToSection(event, "#kontaktai");
-                      }}>
-                        Aptarti projektą <ArrowRight size={18} aria-hidden="true" />
-                      </a>
                     </div>
                     <div className="client-experience-grid">
                       {clientExperience.map((item) => (
@@ -660,20 +637,9 @@ function App() {
                   />
                   {errors.email ? <small className="field-error">{errors.email}</small> : null}
                 </label>
-                <label className="cinema-form-wide">
-                  <span>Įmonė</span>
-                  <input
-                    type="text"
-                    name="company"
-                    autoComplete="organization"
-                    placeholder="Įmonės pavadinimas"
-                    value={form.company}
-                    onChange={(event) => updateForm("company", event.target.value)}
-                  />
-                </label>
               </div>
 
-              <div className="field-grid">
+              <div className="field-grid cinema-form-options">
                 <label>
                   <span>Paslauga</span>
                   <select
@@ -785,46 +751,48 @@ function App() {
       </main>
 
       <footer className="cinema-footer">
-        <div className="cinema-wrap cinema-footer-bar">
-          <a className="cinema-brand" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
-            <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
-            Stilloak Web Studio
-          </a>
-          <div className="cinema-footer-contact">
-            <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
-              <Phone size={17} aria-hidden="true" /> {contactPhone}
+        <div className="cinema-wrap cinema-footer-layout">
+          <div className="cinema-footer-bar">
+            <a className="cinema-brand" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
+              <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
+              Stilloak Web Studio
             </a>
-            <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
-              <Mail size={17} aria-hidden="true" /> {contactEmail}
-            </a>
+            <div className="cinema-footer-contact">
+              <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
+                <Phone size={17} aria-hidden="true" /> {contactPhone}
+              </a>
+              <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
+                <Mail size={17} aria-hidden="true" /> {contactEmail}
+              </a>
+            </div>
+            <nav className="cinema-footer-social" aria-label="Stilloak Studio socialiniai tinklai">
+              <a
+                href={socialLinks[0].href}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => trackCta("footer", "facebook")}
+                aria-label="Stilloak Studio Facebook (atsidarys naujame lange)"
+              >
+                <Facebook size={18} aria-hidden="true" /> Facebook
+              </a>
+              <a
+                href={socialLinks[1].href}
+                target="_blank"
+                rel="noreferrer noopener"
+                onClick={() => trackCta("footer", "instagram")}
+                aria-label="Stilloak Studio Instagram (atsidarys naujame lange)"
+              >
+                <Instagram size={18} aria-hidden="true" /> Instagram
+              </a>
+            </nav>
           </div>
-          <nav className="cinema-footer-social" aria-label="Stilloak Studio socialiniai tinklai">
-            <a
-              href={socialLinks[0].href}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={() => trackCta("footer", "facebook")}
-              aria-label="Stilloak Studio Facebook (atsidarys naujame lange)"
-            >
-              <Facebook size={18} aria-hidden="true" /> Facebook
-            </a>
-            <a
-              href={socialLinks[1].href}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={() => trackCta("footer", "instagram")}
-              aria-label="Stilloak Studio Instagram (atsidarys naujame lange)"
-            >
-              <Instagram size={18} aria-hidden="true" /> Instagram
-            </a>
+          <nav className="cinema-legal" aria-label="Teisinė informacija">
+            {legalLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
           </nav>
-        </div>
-        <nav className="cinema-wrap cinema-legal" aria-label="Teisinė informacija">
-          {legalLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-        </nav>
-        <div className="cinema-wrap cinema-footer-meta">
-          <p>© 2026 Stilloak Studio. Visos teisės saugomos.</p>
-          <CookieConsentBanner inlineSettings />
+          <div className="cinema-footer-meta">
+            <p>© 2026 Stilloak Studio. Visos teisės saugomos.</p>
+            <CookieConsentBanner inlineSettings />
+          </div>
         </div>
       </footer>
       <ServiceConsultant onSelect={selectService} />

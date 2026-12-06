@@ -84,7 +84,7 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                 if (panel.current) panel.current.open = false;
                 onSelect({ service, message: result.message });
               }}>
-                Aptarti projektą <ArrowRight size={16} aria-hidden="true" />
+                Pildyti užklausą <ArrowRight size={16} aria-hidden="true" />
               </button>
             </>
           ) : result ? <p>Pasirinkite vieną iš pasiūlymų arba patikslinkite klausimą.</p> : null}

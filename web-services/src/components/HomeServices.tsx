@@ -51,7 +51,7 @@ export function IndustrySection({ onSelect }: Props) {
                 className="cinema-text-link"
                 onClick={() => onSelect({ service: selected.service, industry: selected.label })}
               >
-                Aptarti projektą <ArrowRight size={16} aria-hidden="true" />
+                Pildyti užklausą <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
