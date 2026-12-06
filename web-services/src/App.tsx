@@ -837,12 +837,6 @@ function App() {
               <span>{status === "sending" ? "Siunčiama..." : status === "sent" ? "Užklausa pateikta" : "Pateikti užklausą"}</span>
               <Send size={18} aria-hidden="true" />
             </button>
-
-            <p className="form-reassurance">Užklausa nieko nekainuoja ir neįpareigoja pirkti.</p>
-
-            <p className="privacy-note">
-              <ShieldCheck size={15} aria-hidden="true" /> Užklausos informacija siunčiama saugiai ir patenka į „Stilloak“ administravimo sistemą.
-            </p>
           </form>
         </section>
       </main>
