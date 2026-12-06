@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowRight, MessageCircle, X } from "lucide-react";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "../data/webServices";
 import "./service-consultant.css";
 
@@ -13,6 +13,7 @@ function matchService(text: string): WebService | undefined {
 }
 
 export default function ServiceConsultant({ onSelect }: { onSelect: (selection: ServiceSelection) => void }) {
+  const panel = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<{ service?: WebService; message: string; ai: boolean }>();
   const [busy, setBusy] = useState(false);
@@ -43,8 +44,12 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
   const service = result?.service;
   return (
     <section className="section service-consultant" aria-labelledby="consultant-title">
-      <details>
-        <summary id="consultant-title">Kokia svetainė man tiktų?</summary>
+      <details ref={panel}>
+        <summary id="consultant-title">
+          <MessageCircle className="consultant-open-icon" size={19} aria-hidden="true" />
+          <X className="consultant-close-icon" size={19} aria-hidden="true" />
+          Kokia svetainė man tiktų?
+        </summary>
         <form onSubmit={recommend}>
           <label htmlFor="consultant-message">Trumpai aprašykite, ką norite patobulinti savo versle.</label>
           <textarea id="consultant-message" value={text} onChange={event => { setText(event.target.value); setResult(undefined); }}
@@ -60,7 +65,10 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
               <h3>{webServices[service].name} · {getPriceLabel(service, "start")}</h3>
               <p>{webServices[service].description}</p>
               {service === "booking" && <a className="offers-link" href="#portfolio">Žiūrėti „Studio Mademoiselle“</a>}
-              <button type="button" className="offers-link" onClick={() => onSelect({ service, message: result.message })}>
+              <button type="button" className="offers-link" onClick={() => {
+                if (panel.current) panel.current.open = false;
+                onSelect({ service, message: result.message });
+              }}>
                 Aptarti projektą <ArrowRight size={16} aria-hidden="true" />
               </button>
             </>
