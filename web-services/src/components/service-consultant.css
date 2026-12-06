@@ -1,13 +1,48 @@
-.service-consultant { margin-block: 36px; }
-.service-consultant details {
-  max-width: 720px;
-  margin-inline: auto;
-  padding: clamp(16px, 3vw, 28px);
-  border-radius: 20px;
-  border: 1px solid #bec7b7;
-  background: #e8ebdf;
+.service-consultant {
+  position: fixed;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  z-index: 75;
+  width: min(390px, calc(100% - 32px));
+  margin: 0;
+  pointer-events: none;
 }
-.service-consultant summary { cursor: pointer; font-size: 1.15rem; font-weight: 750; }
+
+.service-consultant details { pointer-events: auto; }
+.service-consultant details:not([open]) { width: fit-content; margin-inline-start: auto; }
+.service-consultant details[open] {
+  max-height: min(620px, calc(100dvh - 130px));
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #bec7b7;
+  border-radius: 20px;
+  background: #e8ebdf;
+  box-shadow: 0 14px 36px #20160f36;
+}
+
+.service-consultant summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: #fffaf3;
+  background: #3a2a21;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 750;
+}
+
+.service-consultant summary::-webkit-details-marker { display: none; }
+.consultant-close-icon,
+.service-consultant details[open] .consultant-open-icon { display: none; }
+.service-consultant details[open] .consultant-close-icon { display: block; }
+
+@media (max-width: 480px) {
+  .service-consultant { inset-block-end: calc(56px + env(safe-area-inset-bottom)); }
+}
+
 .service-consultant form { display: grid; gap: 10px; margin-top: 16px; }
 .service-consultant textarea {
   width: 100%;
