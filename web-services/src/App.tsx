@@ -418,7 +418,7 @@ function App() {
                 Svetainės, kurios dirba <em>jūsų verslui.</em>
               </h1>
               <p>
-                Kuriame svetaines, kuriose klientams lengva susipažinti su jūsų paslaugomis, rezervuoti laiką ar pateikti užklausą.
+                Kuriame verslo svetaines, rezervacijų sistemas ir el. parduotuves. Jūsų klientai gali užsiregistruoti vizitui, apsipirkti arba pateikti užklausą.
               </p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#kontaktai" onClick={(event) => {
@@ -453,15 +453,20 @@ function App() {
                 <li><Check size={17} aria-hidden="true" /> Vizitų rezervacija internetu</li>
                 <li><Check size={17} aria-hidden="true" /> Patogi peržiūra telefone</li>
               </ul>
-              <a
-                className="button button-primary"
-                href={mademoiselleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackCta("portfolio", "open_mademoiselle")}
-              >
-                Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
-              </a>
+              <div className="project-actions">
+                <button className="button button-primary" type="button" onClick={() => selectService({ service: "booking" })}>
+                  Aptarti rezervacijų sistemą <ArrowRight size={17} aria-hidden="true" />
+                </button>
+                <a
+                  className="project-live-link"
+                  href={mademoiselleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackCta("portfolio", "open_mademoiselle")}
+                >
+                  Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
+                </a>
+              </div>
             </div>
             <div className="project-screens">
               <div className="project-desktop">
@@ -495,11 +500,16 @@ function App() {
                 <li><Check size={17} aria-hidden="true" /> Asmeninė vartotojo paskyra</li>
                 <li><Check size={17} aria-hidden="true" /> Biudžeto ir taupymo įrankiai</li>
               </ul>
-              <a className="button button-primary" href="https://stilloak-studio.com/"
-                target="_blank" rel="noopener noreferrer"
-                onClick={() => trackCta("portfolio", "open_stilloak_studio")}>
-                Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
-              </a>
+              <div className="project-actions">
+                <button className="button button-primary" type="button" onClick={() => selectService({ service: "saas" })}>
+                  Aptarti klientų zoną <ArrowRight size={17} aria-hidden="true" />
+                </button>
+                <a className="project-live-link" href="https://stilloak-studio.com/"
+                  target="_blank" rel="noopener noreferrer"
+                  onClick={() => trackCta("portfolio", "open_stilloak_studio")}>
+                  Atidaryti svetainę <ExternalLink size={17} aria-hidden="true" />
+                </a>
+              </div>
             </div>
             <div className="project-screens">
               <div className="project-desktop">
