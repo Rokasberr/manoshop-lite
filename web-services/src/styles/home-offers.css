@@ -224,6 +224,8 @@
   background: radial-gradient(ellipse at 92% 20%, #5b3e31, transparent 70%), #2e211d;
 }
 
+.project-showcase + .project-showcase { margin-top: 20px; }
+
 .project-category {
   color: #f0c9ad;
   font-size: .82rem;
