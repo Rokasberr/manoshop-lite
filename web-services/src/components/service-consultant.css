@@ -1,4 +1,4 @@
-.service-consultant {
+.section.service-consultant {
   position: fixed;
   inset-inline-end: max(16px, env(safe-area-inset-right));
   inset-block-end: max(16px, env(safe-area-inset-bottom));
@@ -40,7 +40,7 @@
 .service-consultant details[open] .consultant-close-icon { display: block; }
 
 @media (max-width: 480px) {
-  .service-consultant { inset-block-end: calc(56px + env(safe-area-inset-bottom)); }
+  .section.service-consultant { inset-block-end: calc(56px + env(safe-area-inset-bottom)); }
 }
 
 .service-consultant form { display: grid; gap: 7px; margin-top: 9px; }
