@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  ArrowDown, ArrowRight, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
+  ArrowRight, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
   Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
 import { webServices, webServiceOptions, type ProjectService, type ServiceSelection } from "../data/webServices";
@@ -66,12 +66,8 @@ export function ServicesSection({ onSelect }: Props) {
     <div className="services-band">
       <section id="paslaugos" className="section services-section" aria-labelledby="services-title">
         <div className="section-intro services-intro" data-reveal>
-          <span>Paslaugos</span>
-          <h2 id="services-title">Nuo svetainės iki <em>verslo sistemos.</em></h2>
-          <p>Kuriame svetaines, rezervacijų ir pardavimo sistemas bei klientų zonas. Po paleidimo galime pasirūpinti svetainės priežiūra.</p>
-          <a className="button button-primary" href="#kainos">
-            Peržiūrėti kainas <ArrowDown size={17} aria-hidden="true" />
-          </a>
+          <h2 id="services-title">Paslaugos ir kainos</h2>
+          <p>Verslo svetainės, rezervacijos, el. prekyba ir klientų zonos.</p>
         </div>
         <div id="kainos" className="service-pricing">
           <ul className="services-list" aria-label="Paslaugos ir kainos">
@@ -89,15 +85,15 @@ export function ServicesSection({ onSelect }: Props) {
                       </p>
                     </div>
                     <p className="service-description">{service.description}</p>
-                    <button
-                      type="button"
-                      className="offers-link"
-                      aria-label={`Aptarti paslaugą „${service.name}“`}
-                      onClick={() => onSelect({ service: id })}
-                    >
-                      Aptarti <ArrowRight size={16} aria-hidden="true" />
-                    </button>
                   </div>
+                  <button
+                    type="button"
+                    className="offers-link"
+                    aria-label={`Aptarti paslaugą „${service.name}“`}
+                    onClick={() => onSelect({ service: id })}
+                  >
+                    Aptarti <ArrowRight size={16} aria-hidden="true" />
+                  </button>
                 </li>
               );
             })}

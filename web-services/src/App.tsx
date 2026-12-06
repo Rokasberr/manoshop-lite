@@ -526,24 +526,25 @@ function App() {
         <IndustrySection onSelect={selectService} />
         <ServicesSection onSelect={selectService} />
 
-        <section id="procesas" className="section process-section" aria-labelledby="process-title">
-          <div className="section-intro compact-intro process-intro" data-reveal>
-            <span>Procesas</span>
-            <h2 id="process-title">Kaip viskas vyksta</h2>
-          </div>
+        <div className="editorial-process-band">
+          <section id="procesas" className="section process-section" aria-labelledby="process-title">
+            <div className="section-intro compact-intro process-intro" data-reveal>
+              <h2 id="process-title">Kaip viskas vyksta</h2>
+            </div>
 
-          <div className="process-grid">
-            {processSteps.map((step, index) => (
-              <article className="process-step" key={step.title} data-reveal>
-                <div className="step-number">{index + 1}</div>
-                <div>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+            <div className="process-grid">
+              {processSteps.map((step, index) => (
+                <article className="process-step" key={step.title} data-reveal>
+                  <div className="step-number">{index + 1}</div>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
 
         <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
           <div className="client-experience-panel" data-reveal>
@@ -597,9 +598,7 @@ function App() {
 
         <section className="section faq-section" aria-labelledby="faq-title">
           <div className="section-intro compact-intro" data-reveal>
-            <span>Dažniausi klausimai</span>
-            <h2 id="faq-title">Aiškūs atsakymai prieš pradedant.</h2>
-            <p>Trumpai apie pasiūlymą, darbų pradžią ir projekto valdymą.</p>
+            <h2 id="faq-title">Dažniausi klausimai</h2>
           </div>
           <div className="faq-list" data-reveal>
             {commonQuestions.map((item) => (
