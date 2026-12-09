@@ -395,33 +395,20 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 6px #281c14;
 }
-.cinema-comparison-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+.cinema-comparison-labels {
+  position: absolute;
+  inset-inline: var(--screen-start) calc(100% - var(--screen-start) - var(--screen-width));
+  inset-block-end: 4%;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 5px;
-  padding-inline: clamp(6px, 2vw, 14px);
-  border-top: 1px solid var(--cinema-line);
-  background: #151211;
-  color: var(--cinema-muted);
-  font-size: clamp(.67rem, 1.2vw, .86rem);
+  color: #fff3e3;
+  font-size: clamp(.62rem, 1vw, .8rem);
+  line-height: 1.2;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
 }
-.cinema-comparison-controls > span:last-child { text-align: right; }
-.cinema-comparison-controls button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 3px 4px;
-  border: 0;
-  background: transparent;
-  color: var(--cinema-gold);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
-.cinema-comparison-controls button:disabled { opacity: .6; cursor: default; }
 
 .cinema-paper { color: var(--cinema-light); background: var(--cinema-black); }
 .cinema-split {

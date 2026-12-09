@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { MoveHorizontal, Pause, Play } from "lucide-react";
+import { MoveHorizontal } from "lucide-react";
 
 const cycleDuration = 7600;
 const initialSplit = 50;
@@ -77,6 +77,8 @@ export default function ProjectComparison({ name, image }: { name: string; image
             </span>
             <input className="cinema-comparison-slider" type="range" min="0" max="100" step="1"
               value={split} aria-label="Senos ir naujos versijų palyginimo slankiklis"
+              aria-description="Tarpas pristabdo arba paleidžia automatinį palyginimą."
+              aria-keyshortcuts="Space"
               aria-valuetext={`Sena versija ${split} procentų, nauja versija ${100 - split} procentų`}
               onPointerDown={(event) => {
                 if (event.button !== 0 || !event.isPrimary) return;
@@ -90,6 +92,11 @@ export default function ProjectComparison({ name, image }: { name: string; image
                 if (event.currentTarget.hasPointerCapture(event.pointerId)) moveSlider(event);
               }}
               onKeyDown={(event) => {
+                if (event.key === " ") {
+                  event.preventDefault();
+                  if (!event.repeat) setPlaying((current) => !current);
+                  return;
+                }
                 if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)) {
                   setPlaying(false);
                 }
@@ -100,14 +107,12 @@ export default function ProjectComparison({ name, image }: { name: string; image
               }} />
           </>
         )}
-      </div>
-      <div className="cinema-comparison-controls">
-        <span>Sena versija</span>
-        <button type="button" disabled={!ready} onClick={() => setPlaying((current) => !current)}>
-          {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-          {playing ? "Pristabdyti" : "Paleisti"}
-        </button>
-        <span>Nauja versija</span>
+        {ready && (
+          <div className="cinema-comparison-labels">
+            <span>Sena versija</span>
+            <span>Nauja versija</span>
+          </div>
+        )}
       </div>
     </div>
   );
