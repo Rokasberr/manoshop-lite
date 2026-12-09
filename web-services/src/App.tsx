@@ -2,6 +2,8 @@ import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
   ExternalLink,
+  PanelsTopLeft,
+  RefreshCw,
   CalendarDays,
   Code2,
   CircleCheck,
@@ -151,6 +153,10 @@ const clientExperience = [
 ];
 
 const commonQuestions = [
+  {
+    question: "Ar galite atnaujinti jau veikiančią svetainę?",
+    answer: "Taip. Atsiųskite svetainės nuorodą. Įvertinsime jos dizainą, turinį ir funkcijas bei pasiūlysime atnaujinimo apimtį."
+  },
   {
     question: "Per kiek laiko sukuriama svetainė?",
     answer: "Terminą sutariame įvertinę puslapių skaičių, funkcijas ir turinio paruošimą. Planuojamą paleidimo datą nurodome pasiūlyme."
@@ -462,8 +468,8 @@ function App() {
               <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
                 Svetainių atnaujinimas nuo {webServices.refresh.price}
               </a>
-              <h1 id="hero-title">Svetainė, kuri palengvina kelią <span>iki užsakymo.</span></h1>
-              <p>Kuriame ir atnaujiname verslo svetaines, kad klientai galėtų lengvai pateikti užklausą, rezervuoti vizitą ar apsipirkti.</p>
+              <h1 id="hero-title">Svetainės, kuriose klientui <span>lengva užsisakyti.</span></h1>
+              <p>Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
                   trackCta("hero", "quote");
@@ -478,13 +484,13 @@ function App() {
                   Pamatyti darbus <ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
-              <small>Pasiūlymas pagal jūsų poreikius. Užklausa be įsipareigojimų.</small>
+              <small>Pateikite užklausą be įsipareigojimų.</small>
             </div>
             <figure className="cinema-hero-visual">
               <img className="cinema-hero-art" src="/stilloak-salon-hero.webp"
                 alt="Salono svetainės ir vizito rezervacijos pavyzdys telefone"
-                width="505" height="525" fetchPriority="high" />
-              <figcaption>Salono svetainės pavyzdys <span aria-hidden="true">·</span> Rezervacija internetu</figcaption>
+                width="790" height="760" fetchPriority="high" />
+              <figcaption><strong>Rezervacija internetu</strong><span>Salono svetainės dizaino pavyzdys</span></figcaption>
             </figure>
           </div>
         </section>
@@ -495,12 +501,33 @@ function App() {
           <li><strong>Nuo dizaino iki paleidimo</strong><small>Paruošiame svetainę ir prijungiame domeną</small></li>
         </ul>
 
+        <section className="cinema-wrap cinema-start" aria-labelledby="cinema-start-title">
+          <h2 id="cinema-start-title">Nuo ko pradedame?</h2>
+          <div className="cinema-start-grid">
+            <button type="button" className="cinema-start-card" onClick={() => selectService({ service: "refresh" })}>
+              <RefreshCw size={23} aria-hidden="true" />
+              <span className="cinema-start-copy">
+                <strong>Atnaujinti turimą svetainę</strong>
+                <span>Peržiūrėsime esamą svetainę ir pasiūlysime, ką atnaujinti, kad klientui būtų lengviau ja naudotis.</span>
+              </span>
+              <span className="cinema-start-price">Nuo {webServices.refresh.price}<ArrowRight size={17} aria-hidden="true" /></span>
+            </button>
+            <button type="button" className="cinema-start-card" onClick={() => selectService({ service: "website" })}>
+              <PanelsTopLeft size={23} aria-hidden="true" />
+              <span className="cinema-start-copy">
+                <strong>Sukurti naują svetainę</strong>
+                <span>Padėsime suplanuoti puslapius, pristatyti paslaugas ir įdiegti patogų būdą pateikti užklausą.</span>
+              </span>
+              <span className="cinema-start-price">Nuo {webServices.website.price}<ArrowRight size={17} aria-hidden="true" /></span>
+            </button>
+          </div>
+        </section>
+
         <IndustrySection onSelect={selectService} />
 
         <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
           <div className="cinema-wrap cinema-work-heading">
             <h2 id="portfolio-title">Atrinkti darbai</h2>
-            <p>Kaip atrodo klientų rezervacijos ir finansų valdymas mūsų projektuose.</p>
           </div>
           <div className="cinema-wrap cinema-work-grid">
             {projects.map(({ key, name, category, description, href, domain, service, image }) => (
@@ -514,7 +541,7 @@ function App() {
                       <a className="cinema-text-link" href={href} target="_blank" rel="noopener noreferrer"
                         aria-label={`Žiūrėti projektą „${name}“`}
                         onClick={() => trackCta("portfolio", `open_${key}`)}>
-                        Žiūrėti projektą <ExternalLink size={16} aria-hidden="true" />
+                        Atidaryti svetainę <ExternalLink size={16} aria-hidden="true" />
                       </a>
                     </div>
                   </div>
@@ -614,7 +641,7 @@ function App() {
           <div className="cinema-wrap cinema-split">
             <div className="cinema-contact-copy" data-reveal>
               <h2 id="contact-title" tabIndex={-1}>Ko reikia jūsų <span>svetainei?</span></h2>
-              <p>Parašykite, kuo užsiimate ir ką klientas turėtų galėti padaryti jūsų svetainėje. Jei jau turite svetainę, pridėkite nuorodą.</p>
+              <p>Trumpai aprašykite savo veiklą ir ko tikitės iš svetainės. Jei ją jau turite, pridėkite nuorodą.</p>
               <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
                 <Phone size={17} aria-hidden="true" /> Skambinti {contactPhone}
               </a>
