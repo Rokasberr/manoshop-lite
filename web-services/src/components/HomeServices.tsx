@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  ArrowRight, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
+  ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
   Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
 import { webServices, webServiceOptions, type ProjectService, type ServiceSelection } from "../data/webServices";
@@ -9,6 +9,7 @@ const industries = [
   { label: "Autoservisams", icon: Wrench, service: "booking", description: "Parodykite paslaugas ir leiskite vairuotojams rezervuoti apsilankymą internetu." },
   { label: "Grožio salonams", icon: Scissors, service: "booking", description: "Pateikite paslaugas ir kainas, o klientams leiskite pasirinkti specialistą ir laisvą vizito laiką." },
   { label: "Restoranams", icon: UtensilsCrossed, service: "booking", description: "Pateikite meniu, darbo laiką ir staliukų rezervaciją vienoje vietoje." },
+  { label: "Paslaugų verslui", icon: BriefcaseBusiness, service: "website", description: "Aiškiai pristatykite, ką siūlote, ir suteikite klientams patogų būdą pateikti užklausą." },
   { label: "Meistrams", icon: Hammer, service: "website", description: "Rodykite atliktus darbus, aptarnaujamą teritoriją ir priimkite užklausas dėl naujų darbų." },
   { label: "Statybininkams", icon: HardHat, service: "website", description: "Pristatykite paslaugas ir įgyvendintus objektus. Klientai galės pateikti užklausą dėl sąmatos." },
   { label: "Odontologams", icon: Smile, service: "booking", description: "Pristatykite specialistus ir paslaugas, o pacientams suteikite galimybę užsiregistruoti vizitui." },
@@ -30,16 +31,11 @@ export function IndustrySection({ onSelect }: Props) {
   return (
     <section className="cinema-industries cinema-wrap" aria-labelledby="industries-title">
       <h2 id="industries-title">Svetainės pagal jūsų veiklą</h2>
-      <ul className="cinema-industry-choices">
-        {industries.map((industry) => (
-          <li key={industry.label}>
-            <button type="button" aria-pressed={selected === industry} onClick={() => setSelected(industry)}>
-              <industry.icon size={18} aria-hidden="true" />
-              {industry.label}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <IndustryChoices choices={industries.slice(0, 4)} selected={selected} onChoose={setSelected} />
+      <details className="cinema-industry-more" open={selected && industries.indexOf(selected) >= 4 ? true : undefined}>
+        <summary>Daugiau veiklų</summary>
+        <IndustryChoices choices={industries.slice(4)} selected={selected} onChoose={setSelected} />
+      </details>
       <div aria-live="polite">
         {selected && (
           <div className="cinema-industry-detail">
@@ -61,10 +57,32 @@ export function IndustrySection({ onSelect }: Props) {
   );
 }
 
-export function ServicesSection() {
+type Industry = (typeof industries)[number];
+
+function IndustryChoices({ choices, selected, onChoose }: {
+  choices: Industry[];
+  selected: Industry | undefined;
+  onChoose: (industry: Industry) => void;
+}) {
+  return (
+    <ul className="cinema-industry-choices">
+      {choices.map((industry) => (
+        <li key={industry.label}>
+          <button type="button" aria-pressed={selected === industry} onClick={() => onChoose(industry)}>
+            <industry.icon size={23} aria-hidden="true" />
+            <span>{industry.label}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ServicesSection({ onSelect }: Props) {
   return (
     <section id="paslaugos" className="cinema-paper" aria-labelledby="services-title">
-      <div className="cinema-wrap cinema-split">
+      <div className="cinema-wrap cinema-section">
         <h2 id="services-title" data-reveal>Paslaugos ir kainos</h2>
         <div id="kainos" className="cinema-pricing" data-reveal>
           <ul aria-label="Paslaugos ir kainos">
@@ -73,9 +91,11 @@ export function ServicesSection() {
 
               return (
                 <li key={id}>
-                  <service.icon size={20} aria-hidden="true" />
-                  <span>{service.title}</span>
-                  <strong>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
+                  <button type="button" onClick={() => onSelect({ service: id })}>
+                    <service.icon size={26} aria-hidden="true" />
+                    <span>{service.title}</span>
+                    <strong>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
+                  </button>
                 </li>
               );
             })}

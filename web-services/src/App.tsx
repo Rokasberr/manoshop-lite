@@ -2,6 +2,11 @@ import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
   ExternalLink,
+  CalendarDays,
+  Code2,
+  CircleCheck,
+  MessageSquare,
+  Rocket,
   Facebook,
   Globe2,
   Headphones,
@@ -69,11 +74,11 @@ const leadEndpoint =
   import.meta.env.VITE_WEB_LEAD_ENDPOINT || (apiBaseUrl ? `${apiBaseUrl}/web-service-requests` : "");
 
 const processSteps = [
-  { title: "Aptarimas", text: "Išsiaiškiname jūsų tikslus ir poreikius." },
-  { title: "Planavimas", text: "Sutariame dėl funkcijų, apimties ir termino." },
-  { title: "Kūrimas", text: "Paruošiame dizainą ir įgyvendiname svetainę." },
-  { title: "Testavimas", text: "Patikriname svetainę įvairiuose įrenginiuose." },
-  { title: "Paleidimas", text: "Prijungiame domeną ir perduodame svetainę." }
+  { icon: MessageSquare, title: "Aptarimas", text: "Išsiaiškiname jūsų tikslus ir poreikius." },
+  { icon: CalendarDays, title: "Planavimas", text: "Sutariame dėl funkcijų, apimties ir termino." },
+  { icon: Code2, title: "Kūrimas", text: "Paruošiame dizainą ir įgyvendiname svetainę." },
+  { icon: CircleCheck, title: "Testavimas", text: "Patikriname svetainę įvairiuose įrenginiuose." },
+  { icon: Rocket, title: "Paleidimas", text: "Prijungiame domeną ir perduodame svetainę." }
 ];
 
 const projects = [
@@ -443,33 +448,58 @@ function App() {
             {navLinks.map(([label, href]) => (
               <a key={href} href={href} onClick={(event) => navigateToSection(event, href)}>{label}</a>
             ))}
+            <a className="cinema-nav-phone" href={contactPhoneHref} onClick={() => trackCta("header", "phone")}>
+              <Phone size={15} aria-hidden="true" /> {contactPhone}
+            </a>
           </nav>
         </div>
       </header>
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
-          <div className="cinema-hero-copy cinema-wrap">
-            <h1 id="hero-title">Svetainės, kurios<br className="cinema-hero-break" /> augina jūsų verslą</h1>
-            <p>Kuriame svetaines, rezervacijų sistemas ir el. parduotuves.</p>
-            <div className="cinema-hero-actions">
-              <a className="cinema-button cinema-button-outline" href={contactPhoneHref} onClick={() => trackCta("hero", "phone")}>
-                <Phone size={17} aria-hidden="true" />
-                <span>Skambinti <span className="cinema-hero-phone">{contactPhone}</span></span>
+          <div className="cinema-wrap cinema-hero-layout">
+            <div className="cinema-hero-copy">
+              <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
+                Svetainių atnaujinimas nuo {webServices.refresh.price}
               </a>
+              <h1 id="hero-title">Svetainės, kurios padeda klientams <span>jus pasirinkti.</span></h1>
+              <p>Kuriame ir atnaujiname svetaines, rezervacijų sistemas bei el. parduotuves.</p>
+              <div className="cinema-hero-actions">
+                <a className="cinema-button" href="#kontaktai" onClick={(event) => {
+                  trackCta("hero", "quote");
+                  navigateToSection(event, "#kontaktai");
+                }}>
+                  Sužinoti kainą <ArrowRight size={19} aria-hidden="true" />
+                </a>
+                <a className="cinema-text-link" href="#portfolio" onClick={(event) => {
+                  trackCta("hero", "portfolio");
+                  navigateToSection(event, "#portfolio");
+                }}>
+                  Peržiūrėti darbus <ArrowRight size={18} aria-hidden="true" />
+                </a>
+              </div>
+              <small>Užklausa be įsipareigojimų</small>
             </div>
+            <img className="cinema-hero-art" src="/stilloak-salon-hero.webp"
+              alt="Salono svetainės ir vizito rezervacijos pavyzdys telefone"
+              width="505" height="525" fetchPriority="high" />
           </div>
-          <img className="cinema-hero-art" src="/stilloak-kino-hero-art.webp" alt=""
-            width="1440" height="960" fetchPriority="high" />
         </section>
+
+        <ul className="cinema-wrap cinema-proof" aria-label="Patirtis ir bendradarbiavimas">
+          <li><span className="cinema-proof-number">1+</span><strong>metų patirtis</strong></li>
+          <li><strong>Aiški projekto kaina</strong><small>Suderiname prieš pradedant</small></li>
+          <li><strong>Nuo dizaino iki paleidimo</strong><small>Svetainė paruošta klientams</small></li>
+        </ul>
 
         <IndustrySection onSelect={selectService} />
 
         <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
           <div className="cinema-wrap cinema-work-heading"><h2 id="portfolio-title">Atrinkti darbai</h2></div>
+          <div className="cinema-wrap cinema-work-grid">
           {projects.map(({ key, name, category, description, href, domain, service, image }) => (
             <article key={key} className={`cinema-project cinema-project-${service}`}>
-              <div className="cinema-wrap cinema-project-layout">
+              <div className="cinema-project-layout">
                 <div className="cinema-project-copy" data-reveal>
                   <span className="cinema-project-category">{category}</span>
                   <h3>{name}</h3>
@@ -494,16 +524,18 @@ function App() {
               </div>
             </article>
           ))}
+          </div>
         </section>
 
-        <ServicesSection />
+        <ServicesSection onSelect={selectService} />
 
         <section id="procesas" className="cinema-process" aria-labelledby="process-title">
           <div className="cinema-wrap cinema-process-layout">
-            <h2 id="process-title" data-reveal>Procesas</h2>
+            <h2 id="process-title" data-reveal>Kaip dirbame</h2>
             <ol className="cinema-timeline" data-reveal>
               {processSteps.map((step) => (
                 <li key={step.title}>
+                  <span className="cinema-step-icon"><step.icon size={21} aria-hidden="true" /></span>
                   <h3>{step.title}</h3>
                   <p>{step.text}</p>
                 </li>
@@ -575,10 +607,10 @@ function App() {
         <section id="kontaktai" className="cinema-contact" aria-labelledby="contact-title">
           <div className="cinema-wrap cinema-split">
             <div className="cinema-contact-copy" data-reveal>
-              <h2 id="contact-title" tabIndex={-1}>Aptarkime jūsų projektą</h2>
-              <p>Papasakokite apie savo idėją. Padėsime išsirinkti funkcijas ir pasiūlysime sprendimą jūsų verslui.</p>
-              <a className="cinema-text-link" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
-                <Phone size={17} aria-hidden="true" /> {contactPhone}
+              <h2 id="contact-title" tabIndex={-1}>Papasakokite apie <span>savo projektą</span></h2>
+              <p>Aptarsime, ko reikia jūsų verslui, ir pateiksime pasiūlymą.</p>
+              <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
+                <Phone size={17} aria-hidden="true" /> Skambinti {contactPhone}
               </a>
             </div>
 
@@ -759,7 +791,7 @@ function App() {
             </a>
             <div className="cinema-footer-contact">
               <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
-                <Phone size={17} aria-hidden="true" /> {contactPhone}
+                <Phone size={17} aria-hidden="true" /> Skambinti {contactPhone}
               </a>
               <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
                 <Mail size={17} aria-hidden="true" /> {contactEmail}
