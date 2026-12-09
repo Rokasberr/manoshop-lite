@@ -337,6 +337,92 @@
   background: #1c1814;
 }
 .cinema-project-screens img { display: block; width: 100%; height: auto; }
+.cinema-comparison-stage {
+  --screen-start: 9.18%;
+  --screen-width: 61.85%;
+  --screen-top: 11%;
+  --screen-bottom: 31.9%;
+  --screen-split: calc(var(--screen-start) + var(--screen-width) * var(--comparison-fraction));
+  position: relative;
+  isolation: isolate;
+}
+.cinema-comparison-before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(var(--screen-top) calc(100% - var(--screen-split)) var(--screen-bottom) var(--screen-start));
+}
+.cinema-comparison-divider {
+  position: absolute;
+  z-index: 1;
+  inset-block: var(--screen-top) var(--screen-bottom);
+  left: var(--screen-split);
+  width: 2px;
+  transform: translateX(-50%);
+  background: #f7d8ac;
+  box-shadow: 0 0 0 1px #21170d83;
+  pointer-events: none;
+}
+.cinema-comparison-divider > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #fff1dc;
+  border-radius: 50%;
+  background: #efd1a5;
+  color: #281c14;
+  box-shadow: 0 2px 9px #0009;
+}
+.cinema-comparison-slider {
+  position: absolute;
+  z-index: 2;
+  left: var(--screen-start);
+  top: 39.55%;
+  width: var(--screen-width);
+  height: 44px;
+  margin: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.cinema-comparison-stage:has(.cinema-comparison-slider:focus-visible) .cinema-comparison-divider > span {
+  outline: 2px solid #fff4e1;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #281c14;
+}
+.cinema-comparison-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding-inline: clamp(6px, 2vw, 14px);
+  border-top: 1px solid var(--cinema-line);
+  background: #151211;
+  color: var(--cinema-muted);
+  font-size: clamp(.67rem, 1.2vw, .86rem);
+}
+.cinema-comparison-controls > span:last-child { text-align: right; }
+.cinema-comparison-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cinema-gold);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.cinema-comparison-controls button:disabled { opacity: .6; cursor: default; }
+
 .cinema-paper { color: var(--cinema-light); background: var(--cinema-black); }
 .cinema-split {
   display: grid;
