@@ -662,13 +662,17 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
   .cinema-process-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 600px) {
-  .cinema-hero-layout { min-height: auto; padding-block: 0 clamp(175px, 53vw, 280px); }
+@media (max-width: 700px) {
+  .cinema-hero { display: flex; flex-direction: column; }
+  .cinema-hero-layout { min-height: auto; padding-block: 0 18px; }
   .cinema-hero-copy { max-width: none; padding: 25px 0 0; }
   .cinema-hero h1 { font-size: clamp(2.4rem, 9.5vw, 3.7rem); }
-  .cinema-hero-backdrop { inset: auto 0 0; height: clamp(182px, 56vw, 305px); }
-  .cinema-hero-backdrop::after { background: linear-gradient(180deg, #11100f, transparent 29%, transparent 77%, #11100f); }
-  .cinema-hero-art { width: 140%; max-width: none; transform: translateX(-28.57%); object-position: 79% 63%; }
+  .cinema-hero-backdrop { position: static; order: 1; }
+  .cinema-hero-backdrop::after { content: none; }
+  .cinema-hero-art { width: 100%; height: auto; object-fit: contain; }
+}
+
+@media (max-width: 600px) {
   .cinema-pricing button { min-height: 196px; }
   .cinema-proof { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cinema-proof li { border-inline: 0; padding: 7px 0; }
