@@ -52,6 +52,8 @@ test("operations routes, encrypted backups, error alerts and legal pages stay wi
   const legal = readRepoFile("client", "src", "content", "infoPages.js");
   const clientRoutes = readRepoFile("client", "src", "App.jsx");
   const webFooter = readRepoFile("web-services", "src", "components", "FooterLinksPortal.tsx");
+  const webContent = readRepoFile("web-services", "src", "data", "siteContent.ts");
+  const webComparison = readRepoFile("web-services", "src", "components", "ProjectComparison.tsx");
   const proposal = readRepoFile("web-services", "src", "ProposalPage.tsx");
   const proposalEmail = readRepoFile("server", "services", "webServiceProposalEmailService.js");
   const requestEmail = readRepoFile("server", "services", "webServiceRequestEmailService.js");
@@ -78,8 +80,9 @@ test("operations routes, encrypted backups, error alerts and legal pages stay wi
   assert.doesNotMatch(legal, /VITE_WEB_SERVICE_BUSINESS_ADDRESS/);
   assert.doesNotMatch(legal, /VITE_WEB_SERVICE_ACTIVITY_CERTIFICATE_NUMBER/);
   assert.match(clientRoutes, /\/web-services-details/);
-  assert.match(webFooter, /Rekvizitai/);
-  assert.match(webFooter, /web-services-details/);
+  assert.match(webContent, /\["Rekvizitai", "\/web-services-details"\]/);
+  assert.match(webFooter, /legalLinks\.map/);
+  assert.match(webApp, /legalLinks\.map/);
   assert.match(proposal, /web-services-terms/);
   assert.match(proposalEmail, /buildWebServiceEmail/);
   assert.match(proposalEmail, /Peržiūrėti ir patvirtinti pasiūlymą/);
@@ -88,11 +91,12 @@ test("operations routes, encrypted backups, error alerts and legal pages stay wi
   assert.match(webIndex, /apple-touch-icon\.png/);
   assert.match(webIndex, /site\.webmanifest/);
   assert.match(webIndex, /icon-512\.png/);
-  assert.match(webIndex, /rel="preload" as="image"/);
+  assert.match(webIndex, /rel="preload" as="image" href="\/stilloak-hardware-hero\.webp"/);
   assert.match(webIndex, /MEwdzzI8EMGH3lIrv4y4UNIfhoKsz2vx89u7t82jzeM/);
   assert.match(webManifest, /"purpose": "any maskable"/);
-  assert.match(webApp, /loading=\{index === 0 \? "eager" : "lazy"\}/);
-  assert.match(webApp, /fetchPriority=\{index === 0 \? "high" : "low"\}/);
+  assert.match(webApp, /className="cinema-hero-art"[^>]+fetchPriority="high"/);
+  assert.match(webApp, /loading="lazy"/);
+  assert.match(webComparison, /loading="lazy"/);
   assert.doesNotMatch(webStyles, /fonts\.googleapis\.com/);
   assert.match(webMain, /lazy\(\(\) => import\("\.\/ProposalPage"\)\)/);
   assert.doesNotMatch(webMain, /import ProposalPage from/);
