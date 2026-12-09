@@ -4,7 +4,7 @@ import { MoveHorizontal, Pause, Play } from "lucide-react";
 const cycleDuration = 7600;
 const initialSplit = 50;
 
-export default function StudioComparison() {
+export default function ProjectComparison({ name, image }: { name: string; image: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const position = useRef(initialSplit);
   const [split, setSplit] = useState(initialSplit);
@@ -61,14 +61,14 @@ export default function StudioComparison() {
   }, [visible, ready, playing]);
 
   return (
-    <div className="cinema-comparison" role="group" aria-label="Palyginti „Stilloak Studio“ svetainės versijas">
+    <div className="cinema-comparison" role="group" aria-label={`Palyginti „${name}“ svetainės versijas`}>
       <div className="cinema-comparison-stage" ref={stage}
         style={{ "--comparison-fraction": split / 100 } as CSSProperties}>
-        <img src="/stilloak-studio-devices.webp"
-          alt="Nauja „Stilloak Studio“ svetainė kompiuterio ir telefono ekranuose"
+        <img src={`/${image}-devices.webp`}
+          alt={`Nauja „${name}“ svetainė kompiuterio ir telefono ekranuose`}
           width="1240" height="827" loading="lazy" decoding="async" />
-        <img className="cinema-comparison-before" src="/stilloak-studio-devices-before.webp"
-          alt="Ankstesnė „Stilloak Studio“ svetainė kompiuterio ekrane"
+        <img className="cinema-comparison-before" src={`/${image}-devices-before.webp`}
+          alt={`Ankstesnė „${name}“ svetainė kompiuterio ekrane`}
           width="1240" height="827" loading="lazy" decoding="async" onLoad={() => setReady(true)} />
         {ready && (
           <>

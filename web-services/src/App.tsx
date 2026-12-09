@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { legalLinks } from "./data/siteContent";
 import CookieConsentBanner from "./components/CookieConsentBanner";
-import StudioComparison from "./components/StudioComparison";
+import ProjectComparison from "./components/ProjectComparison";
 import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
@@ -520,12 +520,7 @@ function App() {
                     </div>
                   </div>
                   <div className="cinema-project-screens" data-reveal>
-                    {key === "stilloak_studio" ? (
-                      <StudioComparison />
-                    ) : (
-                      <img src={`/${image}-devices.webp`} alt={`„${name}“ svetainė nešiojamojo kompiuterio ir telefono ekranuose`}
-                        width="1240" height="827" loading="lazy" decoding="async" />
-                    )}
+                    <ProjectComparison name={name} image={image} />
                   </div>
                 </div>
               </article>
