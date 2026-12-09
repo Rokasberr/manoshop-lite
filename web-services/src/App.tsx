@@ -2,8 +2,6 @@ import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
   ExternalLink,
-  PanelsTopLeft,
-  RefreshCw,
   CalendarDays,
   Code2,
   CircleCheck,
@@ -90,7 +88,6 @@ const projects = [
     category: "Grožio studijos svetainė su rezervacijomis",
     description: "Klientai vienoje vietoje randa paslaugas, kainas ir laisvus laikus bei rezervuoja vizitą internetu.",
     href: mademoiselleUrl,
-    domain: "studiomademoiselle.com",
     service: "booking",
     image: "studiomademoiselle"
   },
@@ -100,7 +97,6 @@ const projects = [
     category: "Finansų ir produktyvumo platforma",
     description: "Vienoje paskyroje galima planuoti biudžetą, sekti išlaidas ir matyti, kiek liko iki taupymo tikslo.",
     href: "https://stilloak-studio.com/",
-    domain: "stilloak-studio.com",
     service: "saas",
     image: "stilloak-studio"
   }
@@ -463,6 +459,10 @@ function App() {
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
+          <div className="cinema-hero-backdrop" aria-hidden="true">
+            <img className="cinema-hero-art" src="/stilloak-hardware-hero.webp" alt=""
+              width="1280" height="853" fetchPriority="high" />
+          </div>
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
               <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
@@ -486,12 +486,7 @@ function App() {
               </div>
               <small>Pateikite užklausą be įsipareigojimų.</small>
             </div>
-            <figure className="cinema-hero-visual">
-              <img className="cinema-hero-art" src="/stilloak-salon-hero.webp"
-                alt="Salono svetainės ir vizito rezervacijos pavyzdys telefone"
-                width="790" height="760" fetchPriority="high" />
-              <figcaption><strong>Rezervacija internetu</strong><span>Salono svetainės dizaino pavyzdys</span></figcaption>
-            </figure>
+
           </div>
         </section>
 
@@ -501,28 +496,6 @@ function App() {
           <li><strong>Nuo dizaino iki paleidimo</strong><small>Paruošiame svetainę ir prijungiame domeną</small></li>
         </ul>
 
-        <section className="cinema-wrap cinema-start" aria-labelledby="cinema-start-title">
-          <h2 id="cinema-start-title">Nuo ko pradedame?</h2>
-          <div className="cinema-start-grid">
-            <button type="button" className="cinema-start-card" onClick={() => selectService({ service: "refresh" })}>
-              <RefreshCw size={23} aria-hidden="true" />
-              <span className="cinema-start-copy">
-                <strong>Atnaujinti turimą svetainę</strong>
-                <span>Peržiūrėsime esamą svetainę ir pasiūlysime, ką atnaujinti, kad klientui būtų lengviau ja naudotis.</span>
-              </span>
-              <span className="cinema-start-price">Nuo {webServices.refresh.price}<ArrowRight size={17} aria-hidden="true" /></span>
-            </button>
-            <button type="button" className="cinema-start-card" onClick={() => selectService({ service: "website" })}>
-              <PanelsTopLeft size={23} aria-hidden="true" />
-              <span className="cinema-start-copy">
-                <strong>Sukurti naują svetainę</strong>
-                <span>Padėsime suplanuoti puslapius, pristatyti paslaugas ir įdiegti patogų būdą pateikti užklausą.</span>
-              </span>
-              <span className="cinema-start-price">Nuo {webServices.website.price}<ArrowRight size={17} aria-hidden="true" /></span>
-            </button>
-          </div>
-        </section>
-
         <IndustrySection onSelect={selectService} />
 
         <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
@@ -530,7 +503,7 @@ function App() {
             <h2 id="portfolio-title">Atrinkti darbai</h2>
           </div>
           <div className="cinema-wrap cinema-work-grid">
-            {projects.map(({ key, name, category, description, href, domain, service, image }) => (
+            {projects.map(({ key, name, category, description, href, service, image }) => (
               <article key={key} className={`cinema-project cinema-project-${service}`}>
                 <div className="cinema-project-layout">
                   <div className="cinema-project-copy" data-reveal>
@@ -546,13 +519,8 @@ function App() {
                     </div>
                   </div>
                   <div className="cinema-project-screens" data-reveal>
-                    <div className="cinema-project-desktop">
-                      <div aria-hidden="true">{domain}</div>
-                      <img src={`/${image}-desktop.webp`} alt={`„${name}“ svetainės vaizdas kompiuteryje`}
-                        width="1440" height="900" loading="lazy" decoding="async" />
-                    </div>
-                    <img className="cinema-project-phone" src={`/${image}-mobile.webp`} alt={`„${name}“ svetainės vaizdas telefone`}
-                      width="390" height="760" loading="lazy" decoding="async" />
+                    <img src={`/${image}-devices.webp`} alt={`„${name}“ svetainė nešiojamojo kompiuterio ir telefono ekranuose`}
+                      width="1240" height="827" loading="lazy" decoding="async" />
                   </div>
                 </div>
               </article>
