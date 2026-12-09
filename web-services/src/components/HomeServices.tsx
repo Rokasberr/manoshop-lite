@@ -3,7 +3,7 @@ import {
   ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
   Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
-import { webServices, webServiceOptions, type ProjectService, type ServiceSelection } from "../data/webServices";
+import { webServices, webServiceOptions, type WebService, type ProjectService, type ServiceSelection } from "../data/webServices";
 
 const industries = [
   { label: "Autoservisams", icon: Wrench, service: "booking", description: "Parodykite paslaugas ir leiskite vairuotojams rezervuoti apsilankymą internetu." },
@@ -79,11 +79,23 @@ function IndustryChoices({ choices, selected, onChoose }: {
   );
 }
 
+const serviceBenefits = {
+  refresh: "Atnaujinkite dizainą ir palengvinkite naudojimą telefonu.",
+  website: "Pristatykite paslaugas ir rinkite klientų užklausas.",
+  booking: "Leiskite klientams patiems išsirinkti laisvą laiką.",
+  shop: "Priimkite užsakymus ir mokėjimus internetu.",
+  saas: "Suteikite klientams paskyras ir prieigą prie jų duomenų.",
+  maintenance: "Pasirūpinsime atnaujinimais ir smulkiais turinio pakeitimais."
+} satisfies Record<WebService, string>;
+
 export function ServicesSection({ onSelect }: Props) {
   return (
     <section id="paslaugos" className="cinema-paper" aria-labelledby="services-title">
       <div className="cinema-wrap cinema-section">
-        <h2 id="services-title" data-reveal>Paslaugos ir kainos</h2>
+        <div className="cinema-section-intro" data-reveal>
+          <h2 id="services-title">Paslaugos ir kainos</h2>
+          <p>Tikslią projekto kainą pateiksime įvertinę svetainės funkcijas ir darbų apimtį.</p>
+        </div>
         <div id="kainos" className="cinema-pricing" data-reveal>
           <ul aria-label="Paslaugos ir kainos">
             {webServiceOptions.map((id) => {
@@ -91,10 +103,15 @@ export function ServicesSection({ onSelect }: Props) {
 
               return (
                 <li key={id}>
-                  <button type="button" onClick={() => onSelect({ service: id })}>
-                    <service.icon size={26} aria-hidden="true" />
-                    <span>{service.title}</span>
-                    <strong>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
+                  <button type="button" aria-labelledby={`service-${id}-title service-${id}-price`}
+                    aria-describedby={`service-${id}-benefit`} onClick={() => onSelect({ service: id })}>
+                    <span className="cinema-service-icon"><service.icon size={22} aria-hidden="true" /></span>
+                    <span id={`service-${id}-title`} className="cinema-service-title">{service.title}</span>
+                    <span id={`service-${id}-benefit`} className="cinema-service-benefit">{serviceBenefits[id]}</span>
+                    <span className="cinema-service-footer">
+                      <strong id={`service-${id}-price`}>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
+                      <ArrowRight size={19} aria-hidden="true" />
+                    </span>
                   </button>
                 </li>
               );

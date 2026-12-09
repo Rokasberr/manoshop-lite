@@ -114,7 +114,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  min-height: clamp(480px, 45vw, 660px);
+  min-height: clamp(490px, 44vw, 655px);
 }
 .cinema-hero-copy { position: relative; z-index: 1; padding-block: 36px; }
 .cinema-hero-price {
@@ -128,7 +128,9 @@
 }
 .cinema-hero-price::before { content: ""; width: 30px; height: 1px; background: currentColor; }
 .cinema-hero h1 {
-  font-size: clamp(2.65rem, 5.2vw, 5.35rem);
+  font-size: clamp(2.65rem, 5.3vw, 5.55rem);
+  max-width: 13ch;
+  text-wrap: pretty;
   line-height: .99;
   letter-spacing: -.06em;
   font-weight: 640;
@@ -137,7 +139,7 @@
 .cinema-contact-copy h2 span { color: var(--cinema-gold); }
 .cinema-hero-copy > p {
   margin: 20px 0 0;
-  max-width: 39ch;
+  max-width: 46ch;
   color: var(--cinema-muted);
   font-size: clamp(1rem, 1.6vw, 1.2rem);
 }
@@ -179,6 +181,25 @@
   background: #121114d9;
   color: var(--cinema-light);
 }
+.cinema-hero-visual {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+.cinema-hero-visual figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--cinema-line);
+  border-radius: 6px;
+  background: #17120fee;
+  color: var(--cinema-light);
+  font-size: .79rem;
+  line-height: 1.4;
+}
+.cinema-hero-visual figcaption span { color: var(--cinema-gold); padding-inline: 3px; }
 .cinema-hero-art {
   display: block;
   width: calc(100% + var(--cinema-gutter));
@@ -281,7 +302,10 @@
 .cinema-text-link svg { flex: none; }
 
 .cinema-work { padding-bottom: clamp(30px, 5vw, 72px); }
-.cinema-work-heading { padding-block: 0 22px; }
+.cinema-work-heading { padding-block: 0 24px; }
+.cinema-work-heading p,
+.cinema-section-intro p { margin-top: 12px; color: var(--cinema-muted); max-width: 62ch; }
+.cinema-project-copy { padding-top: 10px; border-top: 1px solid var(--cinema-line); }
 .cinema-work-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -366,26 +390,48 @@
 }
 .cinema-pricing button {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 9px;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 11px;
   width: 100%;
   height: 100%;
-  min-height: 148px;
+  min-height: 216px;
   padding: clamp(12px, 2.2vw, 24px);
   border: 1px solid #bc966c8a;
   border-radius: 10px;
   color: var(--cinema-light);
-  background: #171412;
+  background: linear-gradient(150deg, #211912, #151311 67%);
   font: inherit;
   font-weight: 650;
   text-align: left;
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, filter 160ms ease;
 }
 .cinema-pricing button:hover { border-color: var(--cinema-gold); filter: brightness(1.13); }
 .cinema-pricing button svg,
 .cinema-pricing strong { color: var(--cinema-gold); }
 .cinema-pricing li:first-child button { background: linear-gradient(145deg, #f5d2a3, #cf9a58); color: #281b11; }
-.cinema-pricing li:first-child :is(strong, svg) { color: inherit; }
+.cinema-pricing li:first-child :is(strong, svg, .cinema-service-benefit) { color: inherit; }
+.cinema-service-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 9px;
+}
+.cinema-service-title { font-size: clamp(.98rem, 1.7vw, 1.37rem); line-height: 1.2; }
+.cinema-service-benefit { color: var(--cinema-muted); font-weight: 450; font-size: .89rem; line-height: 1.43; }
+.cinema-service-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
 
 
 .cinema-timeline {
@@ -647,6 +693,8 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
   .cinema-hero-copy { padding: 25px 0 0; }
   .cinema-hero h1 { font-size: clamp(2.4rem, 9.5vw, 3.7rem); }
   .cinema-hero-art { width: 100%; max-height: 365px; object-position: center 43%; }
+  .cinema-hero-visual figcaption { right: auto; left: 0; bottom: 10px; max-width: calc(100% - 48px); }
+  .cinema-pricing button { min-height: 196px; }
   .cinema-proof { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cinema-proof li { border-inline: 0; padding: 7px 0; }
   .cinema-proof li + li { border-top: 1px solid var(--cinema-line); }

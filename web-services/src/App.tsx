@@ -74,10 +74,10 @@ const leadEndpoint =
   import.meta.env.VITE_WEB_LEAD_ENDPOINT || (apiBaseUrl ? `${apiBaseUrl}/web-service-requests` : "");
 
 const processSteps = [
-  { icon: MessageSquare, title: "Aptarimas", text: "Išsiaiškiname jūsų tikslus ir poreikius." },
-  { icon: CalendarDays, title: "Planavimas", text: "Sutariame dėl funkcijų, apimties ir termino." },
-  { icon: Code2, title: "Kūrimas", text: "Paruošiame dizainą ir įgyvendiname svetainę." },
-  { icon: CircleCheck, title: "Testavimas", text: "Patikriname svetainę įvairiuose įrenginiuose." },
+  { icon: MessageSquare, title: "Aptarimas", text: "Išsiaiškiname, ką klientas turėtų galėti padaryti svetainėje." },
+  { icon: CalendarDays, title: "Planavimas", text: "Suderiname, ką sukursime, kiek tai kainuos ir kada galėsime paleisti." },
+  { icon: Code2, title: "Kūrimas", text: "Paruošiame dizainą ir sukuriame sutartas funkcijas." },
+  { icon: CircleCheck, title: "Testavimas", text: "Patikriname svarbiausius veiksmus telefone ir kompiuteryje." },
   { icon: Rocket, title: "Paleidimas", text: "Prijungiame domeną ir perduodame svetainę." }
 ];
 
@@ -86,7 +86,7 @@ const projects = [
     key: "mademoiselle",
     name: "Studio Mademoiselle",
     category: "Grožio studijos svetainė su rezervacijomis",
-    description: "Vaivos plaukų studijos klientai gali peržiūrėti paslaugas ir kainas bei rezervuoti vizitą internetu.",
+    description: "Klientai vienoje vietoje randa paslaugas, kainas ir laisvus laikus bei rezervuoja vizitą internetu.",
     href: mademoiselleUrl,
     domain: "studiomademoiselle.com",
     service: "booking",
@@ -96,7 +96,7 @@ const projects = [
     key: "stilloak_studio",
     name: "Stilloak Studio",
     category: "Finansų ir produktyvumo platforma",
-    description: "Platforma asmeniniam biudžetui planuoti, išlaidoms sekti ir taupymo tikslams valdyti.",
+    description: "Vienoje paskyroje galima planuoti biudžetą, sekti išlaidas ir matyti, kiek liko iki taupymo tikslo.",
     href: "https://stilloak-studio.com/",
     domain: "stilloak-studio.com",
     service: "saas",
@@ -462,68 +462,74 @@ function App() {
               <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
                 Svetainių atnaujinimas nuo {webServices.refresh.price}
               </a>
-              <h1 id="hero-title">Svetainės, kurios padeda klientams <span>jus pasirinkti.</span></h1>
-              <p>Kuriame ir atnaujiname svetaines, rezervacijų sistemas bei el. parduotuves.</p>
+              <h1 id="hero-title">Svetainė, kuri palengvina kelią <span>iki užsakymo.</span></h1>
+              <p>Kuriame ir atnaujiname verslo svetaines, kad klientai galėtų lengvai pateikti užklausą, rezervuoti vizitą ar apsipirkti.</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
                   trackCta("hero", "quote");
                   navigateToSection(event, "#kontaktai");
                 }}>
-                  Sužinoti kainą <ArrowRight size={19} aria-hidden="true" />
+                  Gauti pasiūlymą <ArrowRight size={19} aria-hidden="true" />
                 </a>
                 <a className="cinema-text-link" href="#portfolio" onClick={(event) => {
                   trackCta("hero", "portfolio");
                   navigateToSection(event, "#portfolio");
                 }}>
-                  Peržiūrėti darbus <ArrowRight size={18} aria-hidden="true" />
+                  Pamatyti darbus <ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
-              <small>Užklausa be įsipareigojimų</small>
+              <small>Pasiūlymas pagal jūsų poreikius. Užklausa be įsipareigojimų.</small>
             </div>
-            <img className="cinema-hero-art" src="/stilloak-salon-hero.webp"
-              alt="Salono svetainės ir vizito rezervacijos pavyzdys telefone"
-              width="505" height="525" fetchPriority="high" />
+            <figure className="cinema-hero-visual">
+              <img className="cinema-hero-art" src="/stilloak-salon-hero.webp"
+                alt="Salono svetainės ir vizito rezervacijos pavyzdys telefone"
+                width="505" height="525" fetchPriority="high" />
+              <figcaption>Salono svetainės pavyzdys <span aria-hidden="true">·</span> Rezervacija internetu</figcaption>
+            </figure>
           </div>
         </section>
 
         <ul className="cinema-wrap cinema-proof" aria-label="Patirtis ir bendradarbiavimas">
           <li><span className="cinema-proof-number">1+</span><strong>metų patirtis</strong></li>
-          <li><strong>Aiški projekto kaina</strong><small>Suderiname prieš pradedant</small></li>
-          <li><strong>Nuo dizaino iki paleidimo</strong><small>Svetainė paruošta klientams</small></li>
+          <li><strong>Aiški kaina iš anksto</strong><small>Suderiname darbus, kainą ir terminą</small></li>
+          <li><strong>Nuo dizaino iki paleidimo</strong><small>Paruošiame svetainę ir prijungiame domeną</small></li>
         </ul>
 
         <IndustrySection onSelect={selectService} />
 
         <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
-          <div className="cinema-wrap cinema-work-heading"><h2 id="portfolio-title">Atrinkti darbai</h2></div>
+          <div className="cinema-wrap cinema-work-heading">
+            <h2 id="portfolio-title">Atrinkti darbai</h2>
+            <p>Kaip atrodo klientų rezervacijos ir finansų valdymas mūsų projektuose.</p>
+          </div>
           <div className="cinema-wrap cinema-work-grid">
-          {projects.map(({ key, name, category, description, href, domain, service, image }) => (
-            <article key={key} className={`cinema-project cinema-project-${service}`}>
-              <div className="cinema-project-layout">
-                <div className="cinema-project-copy" data-reveal>
-                  <span className="cinema-project-category">{category}</span>
-                  <h3>{name}</h3>
-                  <p>{description}</p>
-                  <div className="cinema-project-actions">
-                    <a className="cinema-text-link" href={href} target="_blank" rel="noopener noreferrer"
-                      aria-label={`Žiūrėti projektą „${name}“`}
-                      onClick={() => trackCta("portfolio", `open_${key}`)}>
-                      Žiūrėti projektą <ExternalLink size={16} aria-hidden="true" />
-                    </a>
+            {projects.map(({ key, name, category, description, href, domain, service, image }) => (
+              <article key={key} className={`cinema-project cinema-project-${service}`}>
+                <div className="cinema-project-layout">
+                  <div className="cinema-project-copy" data-reveal>
+                    <span className="cinema-project-category">{category}</span>
+                    <h3>{name}</h3>
+                    <p>{description}</p>
+                    <div className="cinema-project-actions">
+                      <a className="cinema-text-link" href={href} target="_blank" rel="noopener noreferrer"
+                        aria-label={`Žiūrėti projektą „${name}“`}
+                        onClick={() => trackCta("portfolio", `open_${key}`)}>
+                        Žiūrėti projektą <ExternalLink size={16} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                  <div className="cinema-project-screens" data-reveal>
+                    <div className="cinema-project-desktop">
+                      <div aria-hidden="true">{domain}</div>
+                      <img src={`/${image}-desktop.webp`} alt={`„${name}“ svetainės vaizdas kompiuteryje`}
+                        width="1440" height="900" loading="lazy" decoding="async" />
+                    </div>
+                    <img className="cinema-project-phone" src={`/${image}-mobile.webp`} alt={`„${name}“ svetainės vaizdas telefone`}
+                      width="390" height="760" loading="lazy" decoding="async" />
                   </div>
                 </div>
-                <div className="cinema-project-screens" data-reveal>
-                  <div className="cinema-project-desktop">
-                    <div aria-hidden="true">{domain}</div>
-                    <img src={`/${image}-desktop.webp`} alt={`„${name}“ svetainės vaizdas kompiuteryje`}
-                      width="1440" height="900" loading="lazy" decoding="async" />
-                  </div>
-                  <img className="cinema-project-phone" src={`/${image}-mobile.webp`} alt={`„${name}“ svetainės vaizdas telefone`}
-                    width="390" height="760" loading="lazy" decoding="async" />
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
           </div>
         </section>
 
@@ -607,8 +613,8 @@ function App() {
         <section id="kontaktai" className="cinema-contact" aria-labelledby="contact-title">
           <div className="cinema-wrap cinema-split">
             <div className="cinema-contact-copy" data-reveal>
-              <h2 id="contact-title" tabIndex={-1}>Papasakokite apie <span>savo projektą</span></h2>
-              <p>Aptarsime, ko reikia jūsų verslui, ir pateiksime pasiūlymą.</p>
+              <h2 id="contact-title" tabIndex={-1}>Ko reikia jūsų <span>svetainei?</span></h2>
+              <p>Parašykite, kuo užsiimate ir ką klientas turėtų galėti padaryti jūsų svetainėje. Jei jau turite svetainę, pridėkite nuorodą.</p>
               <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
                 <Phone size={17} aria-hidden="true" /> Skambinti {contactPhone}
               </a>
