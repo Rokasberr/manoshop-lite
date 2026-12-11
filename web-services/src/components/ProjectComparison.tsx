@@ -1,3 +1,4 @@
+import { copy } from "../lib/language";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { MoveHorizontal } from "lucide-react";
 
@@ -61,14 +62,14 @@ export default function ProjectComparison({ name, image }: { name: string; image
   }, [visible, ready, playing]);
 
   return (
-    <div className="cinema-comparison" role="group" aria-label={`Palyginti „${name}“ svetainės versijas`}>
+    <div className="cinema-comparison" role="group" aria-label={copy(`Palyginti „${name}“ svetainės versijas`, `Compare versions of the ${name} website`)}>
       <div className="cinema-comparison-stage" ref={stage}
         style={{ "--comparison-fraction": split / 100 } as CSSProperties}>
         <img src={`/${image}-devices.webp`}
-          alt={`Nauja „${name}“ svetainė kompiuterio ir telefono ekranuose`}
+          alt={copy(`Nauja „${name}“ svetainė kompiuterio ir telefono ekranuose`, `New ${name} website on desktop and phone screens`)}
           width="1240" height="827" loading="lazy" decoding="async" />
         <img className="cinema-comparison-before" src={`/${image}-devices-before.webp`}
-          alt={`Ankstesnė „${name}“ svetainė kompiuterio ekrane`}
+          alt={copy(`Ankstesnė „${name}“ svetainė kompiuterio ekrane`, `Previous ${name} website on a desktop screen`)}
           width="1240" height="827" loading="lazy" decoding="async" onLoad={() => setReady(true)} />
         {ready && (
           <>
@@ -76,10 +77,10 @@ export default function ProjectComparison({ name, image }: { name: string; image
               <span><MoveHorizontal size={13} /></span>
             </span>
             <input className="cinema-comparison-slider" type="range" min="0" max="100" step="1"
-              value={split} aria-label="Senos ir naujos versijų palyginimo slankiklis"
-              aria-description="Tarpas pristabdo arba paleidžia automatinį palyginimą."
+              value={split} aria-label={copy("Senos ir naujos versijų palyginimo slankiklis", "Slider for comparing the previous and new designs")}
+              aria-description={copy("Tarpas pristabdo arba paleidžia automatinį palyginimą.", "Press Space to pause or resume the automatic comparison.")}
               aria-keyshortcuts="Space"
-              aria-valuetext={`Sena versija ${split} procentų, nauja versija ${100 - split} procentų`}
+              aria-valuetext={copy(`Sena versija ${split} procentų, nauja versija ${100 - split} procentų`, `Previous version ${split} percent, new version ${100 - split} percent`)}
               onPointerDown={(event) => {
                 if (event.button !== 0 || !event.isPrimary) return;
                 event.preventDefault();
@@ -109,8 +110,8 @@ export default function ProjectComparison({ name, image }: { name: string; image
         )}
         {ready && (
           <div className="cinema-comparison-labels">
-            <span>Sena versija</span>
-            <span>Nauja versija</span>
+            <span>{copy("Sena versija", "Previous design")}</span>
+            <span>{copy("Nauja versija", "New design")}</span>
           </div>
         )}
       </div>

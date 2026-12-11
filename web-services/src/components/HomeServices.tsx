@@ -1,3 +1,4 @@
+import { copy } from "../lib/language";
 import { useState } from "react";
 import {
   ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
@@ -6,21 +7,21 @@ import {
 import { webServices, webServiceOptions, type WebService, type ProjectService, type ServiceSelection } from "../data/webServices";
 
 const industries = [
-  { label: "Autoservisams", icon: Wrench, service: "booking", description: "Parodykite paslaugas ir leiskite vairuotojams rezervuoti apsilankymą internetu." },
-  { label: "Grožio salonams", icon: Scissors, service: "booking", description: "Pateikite paslaugas ir kainas, o klientams leiskite pasirinkti specialistą ir laisvą vizito laiką." },
-  { label: "Restoranams", icon: UtensilsCrossed, service: "booking", description: "Pateikite meniu, darbo laiką ir staliukų rezervaciją vienoje vietoje." },
-  { label: "Paslaugų verslui", icon: BriefcaseBusiness, service: "website", description: "Aiškiai pristatykite, ką siūlote, ir suteikite klientams patogų būdą pateikti užklausą." },
-  { label: "Meistrams", icon: Hammer, service: "website", description: "Rodykite atliktus darbus, aptarnaujamą teritoriją ir priimkite užklausas dėl naujų darbų." },
-  { label: "Statybininkams", icon: HardHat, service: "website", description: "Pristatykite paslaugas ir įgyvendintus objektus. Klientai galės pateikti užklausą dėl sąmatos." },
-  { label: "Odontologams", icon: Smile, service: "booking", description: "Pristatykite specialistus ir paslaugas, o pacientams suteikite galimybę užsiregistruoti vizitui." },
-  { label: "Veterinarams", icon: PawPrint, service: "booking", description: "Aiškiai pateikite klinikos paslaugas, darbo laiką ir registraciją vizitui." },
-  { label: "Kelionių organizatoriams", icon: Plane, service: "website", description: "Skelbkite kelionių maršrutus, datas ir kainas bei rinkite užklausas dėl vietų." },
-  { label: "Terasų meistrams", icon: Fence, service: "website", description: "Parodykite terasų pavyzdžius, medžiagas ir pasiūlykite užklausos formą sąmatai gauti." },
-  { label: "Advokatams", icon: Scale, service: "website", description: "Pristatykite praktikos sritis ir specialistus bei suteikite aiškų būdą susisiekti." },
-  { label: "Transporto įmonėms", icon: Truck, service: "website", description: "Aprašykite vežimo paslaugas ir priimkite užklausas su maršruto bei krovinio informacija." },
-  { label: "Buhalteriams", icon: Calculator, service: "website", description: "Paaiškinkite apskaitos paslaugas ir leiskite įmonėms pateikti užklausą dėl pasiūlymo." },
-  { label: "Sodyboms", icon: Trees, service: "booking", description: "Parodykite erdves, nakvynės galimybes ir klientams aktualias laisvas datas." },
-  { label: "Gėlių salonams", icon: Flower2, service: "shop", description: "Sukelkite puokščių katalogą ir priimkite užsakymus atsiėmimui arba pristatymui." }
+  { label: copy("Autoservisams", "Auto repair shops"), icon: Wrench, service: "booking", description: copy("Parodykite paslaugas ir leiskite vairuotojams rezervuoti apsilankymą internetu.", "Show your services and let drivers book online.") },
+  { label: copy("Grožio salonams", "Beauty salons"), icon: Scissors, service: "booking", description: copy("Pateikite paslaugas ir kainas, o klientams leiskite pasirinkti specialistą ir laisvą vizito laiką.", "List your services and prices and let clients choose a specialist and appointment time.") },
+  { label: copy("Restoranams", "Restaurants"), icon: UtensilsCrossed, service: "booking", description: copy("Pateikite meniu, darbo laiką ir staliukų rezervaciją vienoje vietoje.", "Put your menu, opening hours and table bookings in one place.") },
+  { label: copy("Paslaugų verslui", "Service businesses"), icon: BriefcaseBusiness, service: "website", description: copy("Aiškiai pristatykite, ką siūlote, ir suteikite klientams patogų būdą pateikti užklausą.", "Explain what you offer and make it easy for customers to enquire.") },
+  { label: copy("Meistrams", "Tradespeople"), icon: Hammer, service: "website", description: copy("Rodykite atliktus darbus, aptarnaujamą teritoriją ir priimkite užklausas dėl naujų darbų.", "Show your previous work and coverage area and receive enquiries about new jobs.") },
+  { label: copy("Statybininkams", "Construction firms"), icon: HardHat, service: "website", description: copy("Pristatykite paslaugas ir įgyvendintus objektus. Klientai galės pateikti užklausą dėl sąmatos.", "Present your services and completed projects and let customers request a quote.") },
+  { label: copy("Odontologams", "Dentists"), icon: Smile, service: "booking", description: copy("Pristatykite specialistus ir paslaugas, o pacientams suteikite galimybę užsiregistruoti vizitui.", "Introduce your specialists and services and let patients book an appointment.") },
+  { label: copy("Veterinarams", "Vets"), icon: PawPrint, service: "booking", description: copy("Aiškiai pateikite klinikos paslaugas, darbo laiką ir registraciją vizitui.", "Make it easy to find your clinic's services, opening hours and appointment booking.") },
+  { label: copy("Kelionių organizatoriams", "Tour operators"), icon: Plane, service: "website", description: copy("Skelbkite kelionių maršrutus, datas ir kainas bei rinkite užklausas dėl vietų.", "Publish itineraries, dates and prices and collect enquiries about availability.") },
+  { label: copy("Terasų meistrams", "Deck builders"), icon: Fence, service: "website", description: copy("Parodykite terasų pavyzdžius, medžiagas ir pasiūlykite užklausos formą sąmatai gauti.", "Show completed decks and material options and provide a quote request form.") },
+  { label: copy("Advokatams", "Law firms"), icon: Scale, service: "website", description: copy("Pristatykite praktikos sritis ir specialistus bei suteikite aiškų būdą susisiekti.", "Present your practice areas and team and give clients a clear way to get in touch.") },
+  { label: copy("Transporto įmonėms", "Transport companies"), icon: Truck, service: "website", description: copy("Aprašykite vežimo paslaugas ir priimkite užklausas su maršruto bei krovinio informacija.", "Describe your services and collect enquiries with route and cargo details.") },
+  { label: copy("Buhalteriams", "Accountants"), icon: Calculator, service: "website", description: copy("Paaiškinkite apskaitos paslaugas ir leiskite įmonėms pateikti užklausą dėl pasiūlymo.", "Explain your accounting services and let businesses request a quote.") },
+  { label: copy("Sodyboms", "Country retreats"), icon: Trees, service: "booking", description: copy("Parodykite erdves, nakvynės galimybes ir klientams aktualias laisvas datas.", "Show your venue, accommodation options and available dates.") },
+  { label: copy("Gėlių salonams", "Florists"), icon: Flower2, service: "shop", description: copy("Sukelkite puokščių katalogą ir priimkite užsakymus atsiėmimui arba pristatymui.", "Publish your bouquet catalogue and accept orders for pickup or delivery.") }
 ] satisfies { label: string; icon: typeof Wrench; service: ProjectService; description: string }[];
 
 type Props = { onSelect: (selection: ServiceSelection) => void };
@@ -30,10 +31,10 @@ export function IndustrySection({ onSelect }: Props) {
 
   return (
     <section className="cinema-industries cinema-wrap" aria-labelledby="industries-title">
-      <h2 id="industries-title">Svetainės pagal jūsų veiklą</h2>
+      <h2 id="industries-title">{copy("Svetainės pagal jūsų veiklą", "Websites by industry")}</h2>
       <IndustryChoices choices={industries.slice(0, 4)} selected={selected} onChoose={setSelected} />
       <details className="cinema-industry-more" open={selected && industries.indexOf(selected) >= 4 ? true : undefined}>
-        <summary>Daugiau veiklų</summary>
+        <summary>{copy("Daugiau veiklų", "More industries")}</summary>
         <IndustryChoices choices={industries.slice(4)} selected={selected} onChoose={setSelected} />
       </details>
       <div aria-live="polite">
@@ -41,13 +42,13 @@ export function IndustrySection({ onSelect }: Props) {
           <div className="cinema-industry-detail">
             <p>{selected.description}</p>
             <div className="cinema-industry-actions">
-              {selected.label === "Grožio salonams" && <a className="cinema-text-link" href="#portfolio">Žiūrėti salono svetainę</a>}
+              {selected.icon === Scissors && <a className="cinema-text-link" href="#portfolio">{copy("Žiūrėti salono svetainę", "View the salon website")}</a>}
               <button
                 type="button"
                 className="cinema-text-link"
                 onClick={() => onSelect({ service: selected.service, industry: selected.label })}
               >
-                Pildyti užklausą <ArrowRight size={16} aria-hidden="true" />
+                {copy("Pildyti užklausą ", "Send an enquiry ")}<ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -80,12 +81,12 @@ function IndustryChoices({ choices, selected, onChoose }: {
 }
 
 const serviceBenefits = {
-  refresh: "Atnaujinkite dizainą ir palengvinkite naudojimą telefonu.",
-  website: "Pristatykite paslaugas ir rinkite klientų užklausas.",
-  booking: "Leiskite klientams patiems išsirinkti laisvą laiką.",
-  shop: "Priimkite užsakymus ir mokėjimus internetu.",
-  saas: "Suteikite klientams paskyras ir prieigą prie jų duomenų.",
-  maintenance: "Pasirūpinsime atnaujinimais ir smulkiais turinio pakeitimais."
+  refresh: copy("Atnaujinkite dizainą ir palengvinkite naudojimą telefonu.", "Refresh your design and make your site easier to use on mobile."),
+  website: copy("Pristatykite paslaugas ir rinkite klientų užklausas.", "Present your services and collect customer enquiries."),
+  booking: copy("Leiskite klientams patiems išsirinkti laisvą laiką.", "Let customers pick an available time themselves."),
+  shop: copy("Priimkite užsakymus ir mokėjimus internetu.", "Accept orders and payments online."),
+  saas: copy("Suteikite klientams paskyras ir prieigą prie jų duomenų.", "Give customers accounts and access to their data."),
+  maintenance: copy("Pasirūpinsime atnaujinimais ir smulkiais turinio pakeitimais.", "We handle updates and small content changes.")
 } satisfies Record<WebService, string>;
 
 export function ServicesSection({ onSelect }: Props) {
@@ -93,11 +94,11 @@ export function ServicesSection({ onSelect }: Props) {
     <section id="paslaugos" className="cinema-paper" aria-labelledby="services-title">
       <div className="cinema-wrap cinema-section">
         <div className="cinema-section-intro" data-reveal>
-          <h2 id="services-title">Paslaugos ir kainos</h2>
-          <p>Tikslią projekto kainą pateiksime įvertinę svetainės funkcijas ir darbų apimtį.</p>
+          <h2 id="services-title">{copy("Paslaugos ir kainos", "Services and pricing")}</h2>
+          <p>{copy("Tikslią projekto kainą pateiksime įvertinę svetainės funkcijas ir darbų apimtį.", "We'll quote a price after reviewing the features and scope of your project.")}</p>
         </div>
         <div id="kainos" className="cinema-pricing" data-reveal>
-          <ul aria-label="Paslaugos ir kainos">
+          <ul aria-label={copy("Paslaugos ir kainos", "Services and pricing")}>
             {webServiceOptions.map((id) => {
               const service = webServices[id];
 

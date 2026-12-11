@@ -1,3 +1,4 @@
+import { copy, isEnglish, pagePath, setPageMetadata } from "./lib/language";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
@@ -24,13 +25,8 @@ import "./styles/detail-pages.css";
 import "./styles/home-offers.css";
 import "./styles/cinema-home.css";
 
-captureLeadAttribution();
-initializeAnalytics();
-installLeadTracking();
-installProposalTracking();
-
-const proposalMatch = window.location.pathname.match(/^\/pasiulymas\/([a-f0-9]{64})\/?$/i);
-const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
+const proposalMatch = pagePath.match(/^\/pasiulymas\/([a-f0-9]{64})\/?$/i);
+const normalizedPath = pagePath;
 const isHomePage = normalizedPath === "/";
 const projectPaths = new Set([
   "/projects/stilloak-studio",
@@ -47,6 +43,33 @@ const legalPaths = new Set([
   "/web-services-refunds"
 ]);
 const isLegalInfoPage = legalPaths.has(normalizedPath);
+
+if (isEnglish && proposalMatch) {
+  window.location.replace(`${pagePath}${window.location.search}${window.location.hash}`);
+}
+
+document.documentElement.lang = copy("lt", "en");
+if (isEnglish && !proposalMatch) {
+  document.head.querySelector('meta[property="og:locale"]')?.setAttribute("content", "en_GB");
+  document.head.querySelector('meta[property="og:image:alt"]')?.setAttribute("content", "Stilloak Web business websites");
+  setPageMetadata("Business Website Design & Development | Stilloak Web",
+    "Stilloak Web builds and redesigns business websites, online stores and booking systems. See our work, explore pricing and get a quote.");
+}
+
+if (isHomePage || isProjectPage || isBusinessDetailsPage || isLegalInfoPage) {
+  for (const [language, prefix] of [["lt", ""], ["en", "/en"], ["x-default", ""]]) {
+    const alternate = document.createElement("link");
+    alternate.rel = "alternate";
+    alternate.hreflang = language;
+    alternate.href = `https://web.stilloak-studio.com${prefix}${pagePath}`;
+    document.head.append(alternate);
+  }
+}
+
+captureLeadAttribution();
+initializeAnalytics();
+installLeadTracking();
+installProposalTracking();
 const ProposalPage = lazy(() => import("./ProposalPage"));
 const NotFoundPage = lazy(() => import("./NotFoundPage"));
 
