@@ -497,7 +497,7 @@ function App() {
         </section>
 
         <ul className="cinema-wrap cinema-proof" aria-label={copy("Patirtis ir bendradarbiavimas", "Experience and collaboration")}>
-          <li><span className="cinema-proof-number">1+</span><strong>{copy("metų patirtis", "years of experience")}</strong></li>
+          <li><span className="cinema-proof-number">3+</span><strong>{copy("metų patirtis", "years of experience")}</strong></li>
           <li><strong>{copy("Aiški kaina iš anksto", "Clear pricing upfront")}</strong><small>{copy("Suderiname darbus, kainą ir terminą", "We agree on the work, price and timeline")}</small></li>
           <li><strong>{copy("Nuo dizaino iki paleidimo", "From design to launch")}</strong><small>{copy("Paruošiame svetainę ir prijungiame domeną", "We build your website and connect your domain")}</small></li>
         </ul>
