@@ -353,3 +353,15 @@
   .consultant-welcome { padding-block-start: 0; }
   .service-consultant textarea { min-height: 42px; }
 }
+
+.consultant-project-questions {
+  margin-block: 14px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--consultant-border);
+}
+
+.consultant-card .consultant-project-questions p {
+  margin-bottom: 6px;
+  font-size: .79rem;
+  font-weight: 690;
+}

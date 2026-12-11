@@ -14,6 +14,12 @@ const quickChoices = [
   { service: "shop", label: "El. parduotuvė", message: "Domina elektroninės parduotuvės kūrimas." }
 ] as const;
 
+const projectQuestions = [
+  { label: "Nuo ko pradėti?", text: "Pagal mano projektą pasiūlyk pirmą etapą. Kurios funkcijos būtinos paleidimui, o kurias galėčiau pridėti vėliau?" },
+  { label: "Kaip tilpti į biudžetą?", text: "Kaip galėčiau sumažinti dabartinę projekto apimtį? Ką verta palikti pirmam etapui, kad būtų lengviau tilpti į biudžetą?" },
+  { label: "Ką paruošti paleidimui?", text: "Kokią informaciją, turinį ar prieigas turėčiau paruošti pasirinktam projektui prieš pradedant? Jei yra pageidaujama data, ką reikėtų pasiruošti pirmiausia?" }
+] as const;
+
 type ChatTurn = { question: string; reply: string };
 
 type ConsultationResult = Recommendation & {
@@ -57,13 +63,18 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
     panel.current.querySelector("summary")?.focus();
   }
 
-  async function recommend(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const message = text.trim();
+    void recommend(text);
+  }
+
+  async function recommend(question: string, keepProject = false) {
+    const message = question.trim();
     if (!message || busy) return;
 
-    const recommendation = getConsultation(message, result);
-    const messages = [...(result?.messages ?? []), message].slice(-3);
+    const recommendation = keepProject && result ? result : getConsultation(message, result);
+    const previousMessages = result?.messages ?? [];
+    const messages = keepProject ? previousMessages : [...previousMessages, message].slice(-3);
     const sameService = recommendation.service === result?.service;
     const consultation: ConsultationResult = {
       ...recommendation,
@@ -72,9 +83,10 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
       requirements: sameService ? result?.requirements ?? [] : [],
       budget: findProjectBudget(message) ?? result?.budget,
       deadline: result?.deadline,
-      turns: result?.turns ?? []
+      turns: result?.turns ?? [],
+      aiUnavailable: false
     };
-    setText("");
+    if (!keepProject) setText("");
     setResult(consultation);
     if (consultation.catalog) return;
 
@@ -87,7 +99,18 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
       const response = await fetch("/api/recommend-service", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: message, history }),
+        body: JSON.stringify({
+          text: message,
+          history,
+          project: {
+            service: consultation.service,
+            scope: consultation.service === "website" ? consultation.scope ?? "start" : undefined,
+            industry: consultation.industry?.label,
+            requirements: consultation.requirements.length ? consultation.requirements : undefined,
+            budget: consultation.budget,
+            deadline: consultation.deadline
+          }
+        }),
         signal: AbortSignal.timeout(11_500)
       });
       if (!response.ok) throw new Error("Consultant unavailable");
@@ -95,7 +118,7 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
       if (typeof data?.reply !== "string" || !data.reply.trim()) throw new Error("Consultant returned an empty reply");
       const aiService = webServiceOptions.find(id => id === data.service);
       // A quote the visitor has already customized stays selected during follow-up questions.
-      const service = result?.scope || result?.requirements.length
+      const service = keepProject || result?.scope || result?.requirements.length
         ? consultation.service ?? aiService
         : aiService ?? consultation.service;
       setResult({
@@ -260,6 +283,15 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                       onBudget={budget => setResult({ ...result, budget })}
                       onDeadline={deadline => setResult({ ...result, deadline })} />
                   )}
+                  <div className="consultant-project-questions">
+                    <p id="consultant-project-questions">Klauskite apie savo projektą</p>
+                    <div className="consultant-choices" role="group" aria-labelledby="consultant-project-questions">
+                      {projectQuestions.map(question => (
+                        <button key={question.label} type="button" disabled={busy}
+                          onClick={() => void recommend(question.text, true)}>{question.label}</button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="consultant-actions consultant-request">
                     <button type="button" className="button button-primary" disabled={busy} onClick={() => selectService(service, result)}>
                       Pildyti užklausą <ArrowRight size={16} aria-hidden="true" />
@@ -270,7 +302,7 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
               ) : result && !busy && !result.turns.length && !result.aiUnavailable ? <p role="status">Parašykite, kuo užsiimate ir ką klientai turėtų galėti padaryti jūsų svetainėje.</p> : null}
             </div>
           </div>
-          <form className="consultant-composer" onSubmit={recommend}>
+          <form className="consultant-composer" onSubmit={handleSubmit}>
             <textarea ref={input} id="consultant-message" value={text} onChange={event => setText(event.target.value)}
               aria-label="Jūsų klausimas" disabled={busy} maxLength={500} required rows={2}
               placeholder={latestMessage ? "Užduokite kitą klausimą…" : "Pvz., turiu saloną. Kaip klientai galėtų užsirašyti?"} />
