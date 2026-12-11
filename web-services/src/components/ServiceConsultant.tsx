@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowRight, ChevronDown, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { ArrowRight, Calculator, ChevronDown, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "../data/webServices";
 import { findProjectBudget, getConsultation, serviceDetails, serviceRequirements, type Recommendation } from "../data/consultation";
-import { formatEuro, getBudgetRange, websiteScopes, websiteScopeOptions } from "../data/pricing";
+import { formatEuro, getBudgetRange } from "../data/pricing";
 import stilloakLogo from "../assets/stilloak-logo.svg";
 import ConsultantProjectPlan from "./ConsultantProjectPlan";
 import "./service-consultant.css";
@@ -27,6 +27,8 @@ type ConsultationResult = Recommendation & {
   requirements: string[];
   budget?: number;
   deadline?: string;
+  maintenance?: boolean;
+  focusCalculator?: boolean;
   turns: ChatTurn[];
   aiUnavailable?: boolean;
 };
@@ -45,17 +47,19 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
   const catalog = result?.catalog ?? false;
   const latestMessage = result?.messages.at(-1);
   const replyText = result?.turns.at(-1)?.reply;
+  const focusCalculator = result?.focusCalculator;
 
   useEffect(() => {
     const area = scrollArea.current;
-    const target = latestReply.current ?? answer.current;
+    const calculator = focusCalculator ? area?.querySelector("#consultant-calculator") : null;
+    const target = calculator ?? latestReply.current ?? answer.current;
     if (!area || !target) return;
     if (latestMessage || service || catalog) {
       area.scrollTop += target.getBoundingClientRect().top - area.getBoundingClientRect().top - 14;
     } else {
       area.scrollTop = 0;
     }
-  }, [latestMessage, service, catalog, replyText]);
+  }, [latestMessage, service, catalog, replyText, focusCalculator]);
 
   function handlePanelKey(event: KeyboardEvent<HTMLDetailsElement>) {
     if (event.key !== "Escape" || !panel.current?.open) return;
@@ -83,6 +87,8 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
       requirements: sameService ? result?.requirements ?? [] : [],
       budget: findProjectBudget(message) ?? result?.budget,
       deadline: result?.deadline,
+      maintenance: result?.maintenance,
+      focusCalculator: false,
       turns: result?.turns ?? [],
       aiUnavailable: false
     };
@@ -108,7 +114,8 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
             industry: consultation.industry?.label,
             requirements: consultation.requirements.length ? consultation.requirements : undefined,
             budget: consultation.budget,
-            deadline: consultation.deadline
+            deadline: consultation.deadline,
+            maintenance: consultation.service !== "maintenance" && Boolean(consultation.maintenance)
           }
         }),
         signal: AbortSignal.timeout(11_500)
@@ -146,6 +153,21 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
     });
   }
 
+  function openCalculator() {
+    if (result?.service) {
+      const area = scrollArea.current;
+      const calculator = area?.querySelector("#consultant-calculator");
+      if (area && calculator) {
+        area.scrollTop += calculator.getBoundingClientRect().top - area.getBoundingClientRect().top - 14;
+      }
+    } else {
+      setResult({
+        service: "website", catalog: false, messages: result?.messages ?? [],
+        requirements: [], turns: result?.turns ?? [], focusCalculator: true
+      });
+    }
+  }
+
   function selectService(selection: WebService, consultation: ConsultationResult) {
     const budget = selection !== "maintenance" ? consultation.budget : undefined;
     const deadline = selection !== "maintenance" ? consultation.deadline : undefined;
@@ -154,11 +176,13 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
       budget !== undefined && `Didžiausias projekto biudžetas – ${formatEuro(budget)}.`,
       deadline && `Pageidaujamas paleidimas – ${deadline}.`
     ].filter(Boolean);
-    const message = [...consultation.messages, ...details].join("\n\n");
+    const message = [...consultation.messages, ...details].join("\n\n") ||
+      `Pasirinkta paslauga – ${webServices[selection].name}.`;
     if (panel.current) panel.current.open = false;
     onSelect({
       service: selection, scope: consultation.scope, industry: consultation.industry?.label,
-      budget: budget === undefined ? undefined : getBudgetRange(budget), message: message || undefined
+      budget: budget === undefined ? undefined : getBudgetRange(budget),
+      maintenance: selection !== "maintenance" && Boolean(consultation.maintenance), message
     });
   }
 
@@ -193,6 +217,9 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
               <button type="button" disabled={busy} aria-pressed={result?.catalog ?? false}
                 onClick={() => startConsultation("Visos kainos")}>
                 Visos kainos
+              </button>
+              <button type="button" disabled={busy} className="consultant-calc-shortcut" onClick={openCalculator}>
+                <Calculator size={15} aria-hidden="true" /> Skaičiuoklė
               </button>
             </div>
             <div ref={answer} className="consultant-result">
@@ -239,23 +266,10 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                 <div className="consultant-card">
                   <div className="consultant-card-heading">
                     <span className="consultant-service-icon">{ServiceIcon && <ServiceIcon size={20} aria-hidden="true" />}</span>
-                    <h3>{webServices[service].name} <span>{getPriceLabel(service, result.scope ?? "start")}</span></h3>
+                    <h3>{webServices[service].name}</h3>
                   </div>
                   {result.industry && <p><strong>{result.industry.label}.</strong> {result.industry.description}</p>}
                   <p>{webServices[service].description}</p>
-                  {service === "website" && (
-                    <fieldset className="consultant-scope" disabled={busy}>
-                      <legend>Kiek puslapių reikėtų?</legend>
-                      {websiteScopeOptions.map(scope => (
-                        <label key={scope}>
-                          <input type="radio" name="consultant-scope" checked={(result.scope ?? "start") === scope}
-                            onChange={() => setResult({ ...result, scope })} />
-                          <span>{websiteScopes[scope].name}</span>
-                          <strong>{getPriceLabel(service, scope)}</strong>
-                        </label>
-                      ))}
-                    </fieldset>
-                  )}
                   <p>{serviceDetails[service]}</p>
                   <fieldset className="consultant-requirements" disabled={busy}>
                     <legend>{serviceRequirements[service].question}</legend>
@@ -276,13 +290,15 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                       if (panel.current) panel.current.open = false;
                     }}>Žiūrėti „Studio Mademoiselle“</a>
                   )}
-                  {service !== "maintenance" && (
-                    <ConsultantProjectPlan service={service} scope={result.scope ?? "start"}
-                      budget={result.budget} deadline={result.deadline} disabled={busy}
-                      onScope={scope => setResult({ ...result, scope })}
-                      onBudget={budget => setResult({ ...result, budget })}
-                      onDeadline={deadline => setResult({ ...result, deadline })} />
-                  )}
+                  <ConsultantProjectPlan service={service} scope={result.scope ?? "start"}
+                    budget={result.budget} deadline={result.deadline} disabled={busy} maintenance={Boolean(result.maintenance)}
+                    onService={selection => setResult({
+                      ...result, service: selection, scope: undefined, requirements: [], focusCalculator: true
+                    })}
+                    onScope={scope => setResult({ ...result, scope })}
+                    onBudget={budget => setResult({ ...result, budget })}
+                    onDeadline={deadline => setResult({ ...result, deadline })}
+                    onMaintenance={maintenance => setResult({ ...result, maintenance })} />
                   <div className="consultant-project-questions">
                     <p id="consultant-project-questions">Klauskite apie savo projektą</p>
                     <div className="consultant-choices" role="group" aria-labelledby="consultant-project-questions">

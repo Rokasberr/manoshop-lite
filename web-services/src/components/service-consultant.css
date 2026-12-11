@@ -251,7 +251,6 @@
   margin-bottom: 10px;
 }
 .consultant-card-heading h3 { margin: 0; }
-.consultant-card-heading h3 span { display: block; margin-top: 4px; color: var(--consultant-accent); font-size: .84rem; }
 
 .consultant-service-icon {
   width: 42px;
@@ -268,38 +267,6 @@
 
 .consultant-card fieldset { min-inline-size: 0; margin: 12px 0; padding: 0; border: 0; font-size: .83rem; }
 .consultant-card legend { margin-bottom: 6px; padding: 0; font-weight: 690; }
-.consultant-scope label {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 7px;
-  min-height: 37px;
-  padding: 4px 6px;
-  border-top: 1px solid var(--consultant-border);
-  cursor: pointer;
-}
-.consultant-scope input { accent-color: var(--consultant-accent); }
-.consultant-scope strong { white-space: nowrap; color: var(--consultant-accent); }
-
-.consultant-plan-fields { display: grid; gap: 7px; }
-.consultant-plan-fields label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(114px, 42%); align-items: center; gap: 6px; font-size: .78rem; }
-
-.service-consultant :is(textarea, .consultant-plan-fields input) {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--consultant-border);
-  border-radius: 10px;
-  background: var(--consultant-depth);
-  color: var(--consultant-ink);
-  font: inherit;
-  font-size: 1rem;
-}
-.consultant-plan-fields input { min-height: 40px; }
-.service-consultant textarea { display: block; min-height: 60px; max-height: 116px; padding: 9px 11px; resize: vertical; line-height: 1.35; }
-.service-consultant textarea::placeholder { color: var(--consultant-muted); opacity: .8; }
-.service-consultant .consultant-card .consultant-budget-feedback p { margin-top: 8px; padding: 8px; border-left: 2px solid var(--consultant-accent); background: #ffffff08; }
 .consultant-request { margin-top: 10px; }
 
 .consultant-composer { display: grid; gap: 9px; padding: 12px 15px; border-top: 1px solid var(--consultant-border); background: #201a16; }
@@ -365,3 +332,65 @@
   font-size: .79rem;
   font-weight: 690;
 }
+
+.consultant-choices .consultant-calc-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--consultant-accent);
+}
+
+.consultant-card .consultant-plan {
+  margin-top: 18px;
+  padding: 0 11px 11px;
+  border: 1px solid var(--consultant-border);
+  border-radius: 12px;
+  background: #15121080;
+}
+
+.consultant-plan legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 5px;
+  color: var(--consultant-accent);
+}
+
+.consultant-plan-fields label:has(select) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.consultant-plan-fields select { padding-inline-end: 20px; font-size: .86rem; }
+
+.consultant-plan-fields .consultant-maintenance {
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 36px;
+  padding-inline: 2px;
+  cursor: pointer;
+}
+
+.consultant-maintenance input { width: 16px; height: 16px; margin: 0; accent-color: var(--consultant-accent); }
+
+.consultant-estimate {
+  margin-top: 10px;
+  padding: 9px;
+  border: 1px solid var(--consultant-border);
+  border-radius: 10px;
+  background: #2d2117;
+}
+
+.consultant-estimate dl { display: grid; gap: 7px; margin: 0; }
+.consultant-estimate dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.consultant-estimate dd { margin: 0; color: var(--consultant-accent); font-weight: 700; }
+.consultant-estimate-primary { font-weight: 700; }
+.consultant-estimate-primary dd { font-size: 1rem; }
+.consultant-estimate-over dd { color: #ffbaaa; }
+.service-consultant .consultant-estimate p { margin: 7px 0 0; color: var(--consultant-muted); font-size: .72rem; }
+.consultant-deadline { margin-top: 10px; }

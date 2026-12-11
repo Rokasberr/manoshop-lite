@@ -290,7 +290,7 @@ function App() {
     document.getElementById("contact-title")?.focus({ preventScroll: true });
   };
 
-  const selectService = ({ service, scope = initialFormState.scope, industry = "", budget, message }: ServiceSelection) => {
+  const selectService = ({ service, scope = initialFormState.scope, industry = "", budget, maintenance = false, message }: ServiceSelection) => {
     if (status === "sending") return;
 
     setForm((current) => ({
@@ -300,7 +300,7 @@ function App() {
       industry,
       ...(budget === undefined ? {} : { budget }),
       ...(message === undefined ? {} : { message: status === "sent" || !current.message.trim() ? message : `${current.message}\n\n${message}` }),
-      maintenance: initialFormState.maintenance
+      maintenance: service !== "maintenance" && maintenance
     }));
     setErrors((current) => ({ ...current, service: undefined, budget: undefined }));
     setStatus("idle");

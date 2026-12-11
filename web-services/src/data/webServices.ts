@@ -20,6 +20,7 @@ export type ServiceSelection = {
   service: WebService;
   scope?: WebsiteScope;
   budget?: string;
+  maintenance?: boolean;
   industry?: string;
   message?: string;
 };
