@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, MessageCircle, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { ArrowRight, ChevronDown, MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "../data/webServices";
 import { findProjectBudget, getConsultation, serviceDetails, serviceRequirements, type Recommendation } from "../data/consultation";
 import { formatEuro, getBudgetRange, websiteScopes, websiteScopeOptions } from "../data/pricing";
+import stilloakLogo from "../assets/stilloak-logo.svg";
 import ConsultantProjectPlan from "./ConsultantProjectPlan";
 import "./service-consultant.css";
 
@@ -27,26 +28,34 @@ type ConsultationResult = Recommendation & {
 export default function ServiceConsultant({ onSelect }: { onSelect: (selection: ServiceSelection) => void }) {
   const panel = useRef<HTMLDetailsElement>(null);
   const answer = useRef<HTMLDivElement>(null);
+  const scrollArea = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const latestReply = useRef<HTMLParagraphElement>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<ConsultationResult>();
   const [busy, setBusy] = useState(false);
   const service = result?.service;
+  const ServiceIcon = service ? webServices[service].icon : undefined;
   const catalog = result?.catalog ?? false;
   const latestMessage = result?.messages.at(-1);
   const replyText = result?.turns.at(-1)?.reply;
 
   useEffect(() => {
-    if (answer.current && panel.current && (latestMessage || service || catalog)) {
-      const reply = latestReply.current;
-      if (reply) {
-        panel.current.scrollTop += reply.getBoundingClientRect().top - panel.current.getBoundingClientRect().top - 12;
-      } else {
-        panel.current.scrollTop = answer.current.offsetTop - 12;
-      }
+    const area = scrollArea.current;
+    const target = latestReply.current ?? answer.current;
+    if (!area || !target) return;
+    if (latestMessage || service || catalog) {
+      area.scrollTop += target.getBoundingClientRect().top - area.getBoundingClientRect().top - 14;
+    } else {
+      area.scrollTop = 0;
     }
   }, [latestMessage, service, catalog, replyText]);
+
+  function handlePanelKey(event: KeyboardEvent<HTMLDetailsElement>) {
+    if (event.key !== "Escape" || !panel.current?.open) return;
+    panel.current.open = false;
+    panel.current.querySelector("summary")?.focus();
+  }
 
   async function recommend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -132,133 +141,151 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
 
   return (
     <section className="section service-consultant" aria-labelledby="consultant-title">
-      <details ref={panel}>
-        <summary id="consultant-title">
-          <MessageCircle className="consultant-open-icon" size={19} aria-hidden="true" />
-          <X className="consultant-close-icon" size={19} aria-hidden="true" />
-          <span>„Stilloak Web“ konsultantas</span>
+      <details ref={panel} className="consultant-panel" onKeyDown={handlePanelKey}>
+        <summary id="consultant-title" className="consultant-header">
+          <span className="consultant-launch-icon"><MessageCircle size={19} aria-hidden="true" /></span>
+          <img className="consultant-brand" src={stilloakLogo} alt="" width={42} height={42} />
+          <span className="consultant-header-text">
+            <strong>AI konsultantas</strong>
+            <span className="consultant-brand-name">Stilloak Web</span>
+          </span>
+          <span className="consultant-close"><X size={20} aria-hidden="true" /></span>
         </summary>
-        <div className="consultant-choices" role="group" aria-label="Greiti pasirinkimai">
-          {quickChoices.map(choice => (
-            <button type="button" key={choice.service} disabled={busy}
-              aria-pressed={result?.service === choice.service}
-              onClick={() => startConsultation(choice.message, choice.service)}>
-              {choice.label}
-            </button>
-          ))}
-          <button type="button" disabled={busy} aria-pressed={result?.catalog ?? false}
-            onClick={() => startConsultation("Visos kainos")}>
-            Visos kainos
-          </button>
-        </div>
-        <form onSubmit={recommend}>
-          <textarea ref={input} id="consultant-message" value={text} onChange={event => setText(event.target.value)}
-            aria-label="Jūsų klausimas" disabled={busy} maxLength={500} required rows={2}
-            placeholder={latestMessage ? "Užduokite kitą klausimą…" : "Pvz., turiu saloną. Kaip klientai galėtų užsirašyti?"} />
-          <div className="consultant-actions">
-            <button className="button button-primary" disabled={busy || !text.trim()}>
-              {busy ? "Ieškome sprendimo…" : latestMessage ? "Tęsti pokalbį" : "Klausti konsultanto"}
-            </button>
-            {result && <button type="button" className="offers-link" disabled={busy} onClick={() => {
-              setResult(undefined);
-              setText("");
-              input.current?.focus();
-            }}>Pradėti iš naujo</button>}
-          </div>
-        </form>
-        <div ref={answer} className="consultant-result">
-          <div className="consultant-status" role="status">
-            {busy ? "Ieškome sprendimo…" : service ? `Pasiūlymas: ${webServices[service].name}` : catalog ? "Rodomas paslaugų kainynas" : ""}
-          </div>
-          {!catalog && Boolean(result?.turns.length) && (
-            <details className="consultant-transcript" open>
-              <summary>Pokalbis</summary>
-              <ol aria-label="Pokalbio žinutės">
-                {result?.turns.map((turn, index) => (
-                  <li key={index}>
-                    <p className="consultant-visitor-message"><strong>Jūs</strong>{turn.question}</p>
-                    <p className="consultant-ai-message" ref={index === result.turns.length - 1 ? latestReply : undefined} aria-live={index === result.turns.length - 1 ? "polite" : "off"}>
-                      <strong>„Stilloak Web“ konsultantas</strong>{turn.reply}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-          {result?.aiUnavailable && (
-            <p className="consultant-fallback" role="status">
-              {service ? "AI atsakymas šiuo metu nepasiekiamas. Galite tęsti su žemiau pateiktu pasiūlymu."
-                : "AI atsakymas šiuo metu nepasiekiamas. Galite pasirinkti paslaugą iš kainyno arba pabandyti dar kartą."}
-            </p>
-          )}
-          {result?.catalog ? (
-            <>
-              <h3>Paslaugos ir kainos</h3>
-              <dl className="consultant-prices">
-                {webServiceOptions.map(id => (
-                  <div key={id}>
-                    <dt><button type="button" className="offers-link" onClick={() => {
-                      setResult({ service: id, catalog: false, messages: [], requirements: [], turns: [] });
-                    }}>{webServices[id].name}</button></dt>
-                    <dd>{getPriceLabel(id, "start")}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p>Tikslią projekto kainą pateikiame įvertinę darbų apimtį.</p>
-            </>
-          ) : service && result ? (
-            <>
-              <h3>{webServices[service].name} · {getPriceLabel(service, result.scope ?? "start")}</h3>
-              {result.industry && <p><strong>{result.industry.label}.</strong> {result.industry.description}</p>}
-              <p>{webServices[service].description}</p>
-              {service === "website" && (
-                <fieldset className="consultant-scope" disabled={busy}>
-                  <legend>Kiek puslapių reikėtų?</legend>
-                  {websiteScopeOptions.map(scope => (
-                    <label key={scope}>
-                      <input type="radio" name="consultant-scope" checked={(result.scope ?? "start") === scope}
-                        onChange={() => setResult({ ...result, scope })} />
-                      <span>{websiteScopes[scope].name}</span>
-                      <strong>{getPriceLabel(service, scope)}</strong>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-              <p>{serviceDetails[service]}</p>
-              <fieldset className="consultant-requirements" disabled={busy}>
-                <legend>{serviceRequirements[service].question}</legend>
-                <div className="consultant-choices">
-                  {serviceRequirements[service].options.map(option => (
-                    <button type="button" key={option} aria-pressed={result.requirements.includes(option)}
-                      onClick={() => setResult({
-                        ...result,
-                        requirements: result.requirements.includes(option)
-                          ? result.requirements.filter(item => item !== option)
-                          : [...result.requirements, option]
-                      })}>{option}</button>
-                  ))}
-                </div>
-              </fieldset>
-              {service === "booking" && (!result.industry || result.industry.id === "beauty") && (
-                <a className="offers-link" href="#portfolio" onClick={() => {
-                  if (panel.current) panel.current.open = false;
-                }}>Žiūrėti „Studio Mademoiselle“</a>
-              )}
-              {service !== "maintenance" && (
-                <ConsultantProjectPlan service={service} scope={result.scope ?? "start"}
-                  budget={result.budget} deadline={result.deadline} disabled={busy}
-                  onScope={scope => setResult({ ...result, scope })}
-                  onBudget={budget => setResult({ ...result, budget })}
-                  onDeadline={deadline => setResult({ ...result, deadline })} />
-              )}
-              <div className="consultant-actions consultant-request">
-                <button type="button" className="button button-primary" disabled={busy} onClick={() => selectService(service, result)}>
-                  Pildyti užklausą <ArrowRight size={16} aria-hidden="true" />
-                </button>
-                <button type="button" className="offers-link" disabled={busy} onClick={() => input.current?.focus()}>Papildyti klausimą</button>
+        <div className="consultant-layout">
+          <div className="consultant-scroll" ref={scrollArea}>
+            {!result && (
+              <div className="consultant-welcome">
+                <h3>Kokios svetainės jums reikia?</h3>
+                <p>Papasakokite apie savo veiklą. Pasiūlysiu tinkamas funkcijas ir parodysiu pradines kainas.</p>
               </div>
-            </>
-          ) : result && !busy && !result.turns.length && !result.aiUnavailable ? <p role="status">Parašykite, kuo užsiimate ir ką klientai turėtų galėti padaryti jūsų svetainėje.</p> : null}
+            )}
+            <div className="consultant-choices" role="group" aria-label="Greiti pasirinkimai">
+              {quickChoices.map(choice => (
+                <button type="button" key={choice.service} disabled={busy}
+                  aria-pressed={result?.service === choice.service}
+                  onClick={() => startConsultation(choice.message, choice.service)}>
+                  {choice.label}
+                </button>
+              ))}
+              <button type="button" disabled={busy} aria-pressed={result?.catalog ?? false}
+                onClick={() => startConsultation("Visos kainos")}>
+                Visos kainos
+              </button>
+            </div>
+            <div ref={answer} className="consultant-result">
+              <div className="consultant-status" role="status">
+                {busy ? "Ieškome sprendimo…" : service ? `Pasiūlymas: ${webServices[service].name}` : catalog ? "Rodomas paslaugų kainynas" : ""}
+              </div>
+              {!catalog && Boolean(result?.turns.length) && (
+                <details className="consultant-transcript" open>
+                  <summary>Pokalbis <ChevronDown size={16} aria-hidden="true" /></summary>
+                  <ol aria-label="Pokalbio žinutės">
+                    {result?.turns.map((turn, index) => (
+                      <li key={index}>
+                        <p className="consultant-visitor-message"><strong>Jūs</strong>{turn.question}</p>
+                        <p className="consultant-ai-message" ref={index === result.turns.length - 1 ? latestReply : undefined} aria-live={index === result.turns.length - 1 ? "polite" : "off"}>
+                          <strong>„Stilloak Web“ konsultantas</strong>{turn.reply}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+              {result?.aiUnavailable && (
+                <p className="consultant-fallback" role="status">
+                  {service ? "AI atsakymas šiuo metu nepasiekiamas. Galite tęsti su žemiau pateiktu pasiūlymu."
+                    : "AI atsakymas šiuo metu nepasiekiamas. Galite pasirinkti paslaugą iš kainyno arba pabandyti dar kartą."}
+                </p>
+              )}
+              {result?.catalog ? (
+                <div className="consultant-card">
+                  <h3>Paslaugos ir kainos</h3>
+                  <dl className="consultant-prices">
+                    {webServiceOptions.map(id => (
+                      <div key={id}>
+                        <dt><button type="button" className="offers-link" onClick={() => {
+                          setResult({ service: id, catalog: false, messages: [], requirements: [], turns: [] });
+                        }}>{webServices[id].name}</button></dt>
+                        <dd>{getPriceLabel(id, "start")}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p>Tikslią projekto kainą pateikiame įvertinę darbų apimtį.</p>
+                </div>
+              ) : service && result ? (
+                <div className="consultant-card">
+                  <div className="consultant-card-heading">
+                    <span className="consultant-service-icon">{ServiceIcon && <ServiceIcon size={20} aria-hidden="true" />}</span>
+                    <h3>{webServices[service].name} <span>{getPriceLabel(service, result.scope ?? "start")}</span></h3>
+                  </div>
+                  {result.industry && <p><strong>{result.industry.label}.</strong> {result.industry.description}</p>}
+                  <p>{webServices[service].description}</p>
+                  {service === "website" && (
+                    <fieldset className="consultant-scope" disabled={busy}>
+                      <legend>Kiek puslapių reikėtų?</legend>
+                      {websiteScopeOptions.map(scope => (
+                        <label key={scope}>
+                          <input type="radio" name="consultant-scope" checked={(result.scope ?? "start") === scope}
+                            onChange={() => setResult({ ...result, scope })} />
+                          <span>{websiteScopes[scope].name}</span>
+                          <strong>{getPriceLabel(service, scope)}</strong>
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                  <p>{serviceDetails[service]}</p>
+                  <fieldset className="consultant-requirements" disabled={busy}>
+                    <legend>{serviceRequirements[service].question}</legend>
+                    <div className="consultant-choices">
+                      {serviceRequirements[service].options.map(option => (
+                        <button type="button" key={option} aria-pressed={result.requirements.includes(option)}
+                          onClick={() => setResult({
+                            ...result,
+                            requirements: result.requirements.includes(option)
+                              ? result.requirements.filter(item => item !== option)
+                              : [...result.requirements, option]
+                          })}>{option}</button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {service === "booking" && (!result.industry || result.industry.id === "beauty") && (
+                    <a className="offers-link" href="#portfolio" onClick={() => {
+                      if (panel.current) panel.current.open = false;
+                    }}>Žiūrėti „Studio Mademoiselle“</a>
+                  )}
+                  {service !== "maintenance" && (
+                    <ConsultantProjectPlan service={service} scope={result.scope ?? "start"}
+                      budget={result.budget} deadline={result.deadline} disabled={busy}
+                      onScope={scope => setResult({ ...result, scope })}
+                      onBudget={budget => setResult({ ...result, budget })}
+                      onDeadline={deadline => setResult({ ...result, deadline })} />
+                  )}
+                  <div className="consultant-actions consultant-request">
+                    <button type="button" className="button button-primary" disabled={busy} onClick={() => selectService(service, result)}>
+                      Pildyti užklausą <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="offers-link" disabled={busy} onClick={() => input.current?.focus()}>Papildyti klausimą</button>
+                  </div>
+                </div>
+              ) : result && !busy && !result.turns.length && !result.aiUnavailable ? <p role="status">Parašykite, kuo užsiimate ir ką klientai turėtų galėti padaryti jūsų svetainėje.</p> : null}
+            </div>
+          </div>
+          <form className="consultant-composer" onSubmit={recommend}>
+            <textarea ref={input} id="consultant-message" value={text} onChange={event => setText(event.target.value)}
+              aria-label="Jūsų klausimas" disabled={busy} maxLength={500} required rows={2}
+              placeholder={latestMessage ? "Užduokite kitą klausimą…" : "Pvz., turiu saloną. Kaip klientai galėtų užsirašyti?"} />
+            <div className="consultant-actions">
+              <button className="button button-primary consultant-send" disabled={busy || !text.trim()}>
+                {busy ? "Ieškome sprendimo…" : latestMessage ? "Tęsti pokalbį" : "Klausti konsultanto"}
+                <Send size={15} aria-hidden="true" />
+              </button>
+              {result && <button type="button" className="offers-link" disabled={busy} onClick={() => {
+                setResult(undefined);
+                setText("");
+                input.current?.focus();
+              }}><RotateCcw size={14} aria-hidden="true" /> Pradėti iš naujo</button>}
+            </div>
+          </form>
         </div>
       </details>
     </section>

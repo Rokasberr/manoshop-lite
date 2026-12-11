@@ -689,13 +689,6 @@
 .cinema-footer .cookie-reopen-inline:hover { color: var(--cinema-gold); }
 
 .cinema-home .section.service-consultant { padding: 0; }
-.cinema-home .service-consultant details:not([open]) summary {
-  color: var(--cinema-ink);
-  background: var(--cinema-paper);
-  border: 1px solid var(--cinema-gold);
-}
-.cinema-home .service-consultant details[open] { color: var(--cinema-ink); }
-.cinema-home .service-consultant details[open] summary { min-height: 44px; }
 body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-consultant { visibility: hidden; }
 
 @media (min-width: 601px) and (max-width: 1280px) {
