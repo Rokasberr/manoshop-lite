@@ -45,6 +45,19 @@ function scopeForPages(pages: number): WebsiteScope {
   return "custom";
 }
 
+export function findProjectBudget(message: string) {
+  const request = message.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  const amount = request.match(/(?:biudzet[a-z]*|galiu skirti|skiriu|galiu isleisti)\s*(?:[:–-]\s*)?(?:iki\s+)?(\d{1,3}(?:[ .\u00a0\u202f]\d{3})+|\d+)(?![\d,.]|\s*puslap)/)?.[1] ??
+    request.match(/\biki\s+(\d{1,3}(?:[ .\u00a0\u202f]\d{3})+|\d+)\s*(?:€|eur)/)?.[1];
+  if (!amount) return undefined;
+  const budget = Number(amount.replace(/[^\d]/g, ""));
+  return validProjectBudget(budget);
+}
+
+export function validProjectBudget(value: number) {
+  return Number.isInteger(value) && value > 0 && value <= 999999 ? value : undefined;
+}
+
 export function getConsultation(message: string, previous?: Recommendation): Recommendation {
   const request = message.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
   const matchedIndustry = industryChoices.find(item => item.id !== "beauty" && item.match.test(request)) ??

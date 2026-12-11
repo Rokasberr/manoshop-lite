@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, MessageCircle, X } from "lucide-react";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "../data/webServices";
-import { getConsultation, serviceDetails, serviceRequirements, type Recommendation } from "../data/consultation";
-import { websiteScopes, websiteScopeOptions } from "../data/pricing";
+import { findProjectBudget, getConsultation, serviceDetails, serviceRequirements, type Recommendation } from "../data/consultation";
+import { formatEuro, getBudgetRange, websiteScopes, websiteScopeOptions } from "../data/pricing";
+import ConsultantProjectPlan from "./ConsultantProjectPlan";
 import "./service-consultant.css";
 
 const quickChoices = [
@@ -15,6 +16,8 @@ const quickChoices = [
 type ConsultationResult = Recommendation & {
   messages: string[];
   requirements: string[];
+  budget?: number;
+  deadline?: string;
 };
 
 export default function ServiceConsultant({ onSelect }: { onSelect: (selection: ServiceSelection) => void }) {
@@ -46,7 +49,9 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
       ...recommendation,
       messages,
       scope: recommendation.scope ?? (sameService ? result?.scope : undefined),
-      requirements: sameService ? result?.requirements ?? [] : []
+      requirements: sameService ? result?.requirements ?? [] : [],
+      budget: findProjectBudget(message) ?? result?.budget,
+      deadline: result?.deadline
     };
     setText("");
     setResult(consultation);
@@ -82,12 +87,19 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
   }
 
   function selectService(selection: WebService, consultation: ConsultationResult) {
-    const details = consultation.requirements.length
-      ? [`Papildomi poreikiai – ${consultation.requirements.join(", ")}.`]
-      : [];
+    const budget = selection !== "maintenance" ? consultation.budget : undefined;
+    const deadline = selection !== "maintenance" ? consultation.deadline : undefined;
+    const details = [
+      consultation.requirements.length > 0 && `Papildomi poreikiai – ${consultation.requirements.join(", ")}.`,
+      budget !== undefined && `Didžiausias projekto biudžetas – ${formatEuro(budget)}.`,
+      deadline && `Pageidaujamas paleidimas – ${deadline}.`
+    ].filter(Boolean);
     const message = [...consultation.messages, ...details].join("\n\n");
     if (panel.current) panel.current.open = false;
-    onSelect({ service: selection, scope: consultation.scope, industry: consultation.industry?.label, message: message || undefined });
+    onSelect({
+      service: selection, scope: consultation.scope, industry: consultation.industry?.label,
+      budget: budget === undefined ? undefined : getBudgetRange(budget), message: message || undefined
+    });
   }
 
   return (
@@ -182,6 +194,13 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                 <a className="offers-link" href="#portfolio" onClick={() => {
                   if (panel.current) panel.current.open = false;
                 }}>Žiūrėti „Studio Mademoiselle“</a>
+              )}
+              {service !== "maintenance" && (
+                <ConsultantProjectPlan service={service} scope={result.scope ?? "start"}
+                  budget={result.budget} deadline={result.deadline}
+                  onScope={scope => setResult({ ...result, scope })}
+                  onBudget={budget => setResult({ ...result, budget })}
+                  onDeadline={deadline => setResult({ ...result, deadline })} />
               )}
               <div className="consultant-actions consultant-request">
                 <button type="button" className="button button-primary" disabled={busy} onClick={() => selectService(service, result)}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { industries } from "../data/industries";
-import { webServices, webServiceOptions, type WebService, type ServiceSelection } from "../data/webServices";
+import { getPriceLabel, webServices, webServiceOptions, type WebService, type ServiceSelection } from "../data/webServices";
 
 type Props = { onSelect: (selection: ServiceSelection) => void };
 
@@ -89,7 +89,7 @@ export function ServicesSection({ onSelect }: Props) {
                     <span id={`service-${id}-title`} className="cinema-service-title">{service.title}</span>
                     <span id={`service-${id}-benefit`} className="cinema-service-benefit">{serviceBenefits[id]}</span>
                     <span className="cinema-service-footer">
-                      <strong id={`service-${id}-price`}>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
+                      <strong id={`service-${id}-price`}>{getPriceLabel(id, "start")}</strong>
                       <ArrowRight size={19} aria-hidden="true" />
                     </span>
                   </button>

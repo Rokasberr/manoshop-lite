@@ -167,3 +167,43 @@
 .consultant-scope input { accent-color: #415540; }
 .consultant-scope strong { white-space: nowrap; }
 .consultant-request { margin-top: 8px; }
+
+.consultant-plan-fields {
+  display: grid;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.consultant-plan-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 42%);
+  align-items: center;
+  gap: 6px;
+  font-size: .79rem;
+}
+
+.consultant-plan-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 7px;
+  border: 1px solid #bec7b7;
+  border-radius: 8px;
+  background: #fffdf6;
+  color: #3a2a21;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.consultant-budget-feedback p {
+  margin: 8px 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #edf0e7;
+}
+
+.consultant-plan .consultant-alternative {
+  text-align: start;
+  font-size: .8rem;
+}

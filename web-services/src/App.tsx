@@ -27,7 +27,7 @@ import CookieConsentBanner from "./components/CookieConsentBanner";
 import ProjectComparison from "./components/ProjectComparison";
 import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
-import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
+import { budgetOptions, maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
 import { trackAnalyticsEvent, trackGoogleAdsLead, trackMetaEvent } from "./lib/analytics";
@@ -324,7 +324,7 @@ function App() {
     document.getElementById("contact-title")?.focus({ preventScroll: true });
   };
 
-  const selectService = ({ service, scope = initialFormState.scope, industry = "", message }: ServiceSelection) => {
+  const selectService = ({ service, scope = initialFormState.scope, industry = "", budget, message }: ServiceSelection) => {
     if (status === "sending") return;
 
     setForm((current) => ({
@@ -332,6 +332,7 @@ function App() {
       service,
       scope: service === "website" ? scope : initialFormState.scope,
       industry,
+      ...(budget === undefined ? {} : { budget }),
       ...(message === undefined ? {} : { message: status === "sent" || !current.message.trim() ? message : `${current.message}\n\n${message}` }),
       maintenance: initialFormState.maintenance
     }));
@@ -467,7 +468,7 @@ function App() {
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
               <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
-                Svetainių atnaujinimas nuo {webServices.refresh.price}
+                Svetainių atnaujinimas {getPriceLabel("refresh", "start")}
               </a>
               <h1 id="hero-title">Svetainės, kuriose klientui <span>lengva užsisakyti.</span></h1>
               <p>Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.</p>
@@ -710,11 +711,7 @@ function App() {
                       aria-invalid={Boolean(errors.budget)}
                     >
                       <option value="">Pasirinkite biudžetą</option>
-                      <option value="Dar nežinau">Dar nežinau</option>
-                      <option value="Iki 1 000 €">Iki 1 000 €</option>
-                      <option value="1 000-2 500 €">1 000-2 500 €</option>
-                      <option value="2 500-5 000 €">2 500-5 000 €</option>
-                      <option value="5 000 €+">5 000 €+</option>
+                      {budgetOptions.map(option => <option key={option} value={option}>{option}</option>)}
                     </select>
                     {errors.budget ? <small className="field-error">{errors.budget}</small> : null}
                   </label>
