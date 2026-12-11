@@ -12,7 +12,7 @@ type Industry = (typeof industryChoices)[number];
 const specificNeeds: [WebService, RegExp][] = [
   ["refresh", /atnaujin|perdary|perkur|redizain|sena svetain|letai veik|redesign/],
   ["maintenance", /prieziur|gedim|technin.*palaik|maintenance/],
-  ["saas", /saas|paskyr|skydel|klient.*zon|savitarn|dashboard/],
+  ["saas", /saas|paskyr|skydel|klient.*zon|savitarn|prisijung|dashboard/],
   ["shop", /parduotuv|krepsel|e[ .-]?(komerc|commerce)|parduo.*prek|prekiu katalog/],
   ["booking", /rezerv|vizit|laisv.*laik|registracij|booking/]
 ];
