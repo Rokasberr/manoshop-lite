@@ -688,7 +688,7 @@
 }
 .cinema-footer .cookie-reopen-inline:hover { color: var(--cinema-gold); }
 
-.cinema-home .section.service-consultant { width: min(320px, calc(100% - 32px)); padding: 0; }
+.cinema-home .section.service-consultant { padding: 0; }
 .cinema-home .service-consultant details:not([open]) summary {
   color: var(--cinema-ink);
   background: var(--cinema-paper);

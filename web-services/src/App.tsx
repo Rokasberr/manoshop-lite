@@ -324,13 +324,13 @@ function App() {
     document.getElementById("contact-title")?.focus({ preventScroll: true });
   };
 
-  const selectService = ({ service, industry = "", message }: ServiceSelection) => {
+  const selectService = ({ service, scope = initialFormState.scope, industry = "", message }: ServiceSelection) => {
     if (status === "sending") return;
 
     setForm((current) => ({
       ...(status === "sent" ? initialFormState : current),
       service,
-      scope: initialFormState.scope,
+      scope: service === "website" ? scope : initialFormState.scope,
       industry,
       ...(message === undefined ? {} : { message: status === "sent" || !current.message.trim() ? message : `${current.message}\n\n${message}` }),
       maintenance: initialFormState.maintenance
@@ -338,7 +338,7 @@ function App() {
     setErrors((current) => ({ ...current, service: undefined, budget: undefined }));
     setStatus("idle");
     setRequestNumber("");
-    trackAnalyticsEvent("select_package", { package_id: service === "website" ? initialFormState.scope : "custom", service });
+    trackAnalyticsEvent("select_package", { package_id: service === "website" ? scope : "custom", service });
     goToContact();
   };
 

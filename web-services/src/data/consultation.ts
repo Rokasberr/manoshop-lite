@@ -1,4 +1,5 @@
 import { industries } from "./industries";
+import type { WebsiteScope } from "./pricing";
 import type { WebService } from "./webServices";
 
 const additionalIndustries = [
@@ -14,7 +15,7 @@ const specificNeeds: [WebService, RegExp][] = [
   ["maintenance", /prieziur|gedim|technin.*palaik|maintenance/],
   ["saas", /saas|paskyr|skydel|klient.*zon|savitarn|prisijung|dashboard/],
   ["shop", /parduotuv|krepsel|e[ .-]?(komerc|commerce)|parduo.*prek|prekiu katalog/],
-  ["booking", /rezerv|vizit|laisv.*laik|registracij|booking/]
+  ["booking", /rezerv|vizit|laisv.*laik|registracij|uzsiras|patog.*valand|booking/]
 ];
 
 export const serviceDetails = {
@@ -26,17 +27,41 @@ export const serviceDetails = {
   maintenance: "Sutarsime, kokius turinio ir techninius darbus įtraukti į mėnesinę priežiūrą."
 } satisfies Record<WebService, string>;
 
-export function getConsultation(message: string) {
+export const serviceRequirements = {
+  refresh: { question: "Ką svarbiausia atnaujinti?", options: ["Dizainą", "Patogumą telefone", "Svetainės greitį", "Turinį ir struktūrą"] },
+  website: { question: "Ko reikėtų svetainėje?", options: ["Paslaugų ir kainų", "Darbų galerijos", "Užklausos formos", "Kelių kalbų"] },
+  booking: { question: "Kaip turėtų veikti rezervacija?", options: ["Paslaugos ir laiko pasirinkimas", "Keli specialistai", "Esama rezervacijų sistema", "Avanso mokėjimai"] },
+  shop: { question: "Ko reikėtų el. parduotuvėje?", options: ["Mokėjimai internetu", "Prekių importas", "Pristatymo būdai", "Atsiėmimas vietoje"] },
+  saas: { question: "Kam būtų skirta sistema?", options: ["Klientų paskyros", "Komandos valdymo skydelis", "Ataskaitos", "Sistemų integracijos"] },
+  maintenance: { question: "Kokios priežiūros reikėtų?", options: ["Techniniai atnaujinimai", "Turinio pakeitimai", "Veikimo patikra"] }
+} as const satisfies Record<WebService, { question: string; options: readonly string[] }>;
+
+export type Recommendation = { industry?: Industry; service?: WebService; catalog: boolean; scope?: WebsiteScope };
+
+function scopeForPages(pages: number): WebsiteScope {
+  if (pages <= 3) return "start";
+  if (pages <= 7) return "business";
+  if (pages <= 15) return "pro";
+  return "custom";
+}
+
+export function getConsultation(message: string, previous?: Recommendation): Recommendation {
   const request = message.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-  const industry: Industry | undefined =
-    industryChoices.find(item => item.id !== "beauty" && item.match.test(request)) ??
+  const matchedIndustry = industryChoices.find(item => item.id !== "beauty" && item.match.test(request)) ??
     industryChoices.find(item => item.match.test(request));
+  const industry = matchedIndustry ?? previous?.industry;
   const explicitService = specificNeeds.find(([, match]) => match.test(request))?.[0];
   const wantsWebsite = /svetain|puslap|paslaug.*pristat|website|landing page/.test(request);
-  const wantsPrices = /kain|kiek kain|biudzet|ikain|price|cost/.test(request);
-  const wantsCatalog = /paslaug|ka siul|ka kuriat|kainorast|vis.*kain/.test(request);
-  const service = explicitService ?? industry?.service ?? (wantsWebsite ? "website" : undefined);
-  const catalog = !service && (wantsPrices || wantsCatalog);
+  const wantsNewWebsite = /nauj.*svetain|svetain.*nuo nulio|paprast.*svetain/.test(request);
+  const wantsPrices = /kain|biudzet|ikain|price|cost/.test(request);
+  const wantsCatalog = /paslaug|ka siul|ka kuriat|kainorast/.test(request);
+  const wantsAllPrices = /vis[a-z]* (jusu )?(kain|paslaug)|kainorast/.test(request);
+  const service = explicitService ?? (wantsNewWebsite ? "website" : undefined) ??
+    matchedIndustry?.service ?? previous?.service ?? (wantsWebsite ? "website" : undefined);
+  const catalog = wantsAllPrices || (!service && (wantsPrices || wantsCatalog));
 
-  return { industry, service, catalog };
+  const pageCount = Number(request.match(/\b(\d+)\s*puslap/)?.[1]);
+  const scope = service === "website" && pageCount > 0 ? scopeForPages(pageCount) : undefined;
+
+  return { industry, service: catalog ? undefined : service, catalog, scope };
 }

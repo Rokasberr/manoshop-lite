@@ -52,6 +52,7 @@ export const webServiceOptions = Object.keys(webServices) as WebService[];
 
 export type ServiceSelection = {
   service: WebService;
+  scope?: WebsiteScope;
   industry?: string;
   message?: string;
 };
