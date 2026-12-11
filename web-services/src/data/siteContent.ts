@@ -1,3 +1,4 @@
+import { copy } from "../lib/language";
 import {
   BadgeCheck,
   Brush,
@@ -48,7 +49,7 @@ export const processSteps = [
     text: "Išgryniname tikslą, auditoriją, pasiūlymą ir svarbiausią veiksmą, kurį turi atlikti lankytojas."
   },
   {
-    title: "Struktūra",
+    title: copy("Struktūra", "Structure"),
     text: "Sudedame puslapio logiką, turinio hierarchiją, paslaugų blokus ir konversijų kelius."
   },
   {
@@ -68,7 +69,7 @@ export const faqs = [
       "Paprastas landing page dažniausiai telpa į 1-3 savaites, o didesnė verslo svetainė arba parduotuvė priklauso nuo turinio, integracijų ir derinimo apimties."
   },
   {
-    question: "Ar galite atnaujinti jau veikiančią svetainę?",
+    question: copy("Ar galite atnaujinti jau veikiančią svetainę?", "Can you update an existing website?"),
     answer:
       "Taip. Galime pradėti nuo audito, sutvarkyti struktūrą, tekstus, vizualą, technines klaidas arba perkelti projektą į tvaresnį technologinį pagrindą."
   },
@@ -92,13 +93,13 @@ export const faqs = [
 export const trustItems = [
   { label: "Semantinis HTML", icon: BadgeCheck },
   { label: "Greitas Vite pagrindas", icon: Workflow },
-  { label: "Responsive dizainas", icon: MonitorSmartphone }
+  { label: copy("Responsive dizainas", "Responsive design"), icon: MonitorSmartphone }
 ];
 
 export const legalLinks = [
-  ["Rekvizitai", "/web-services-details"],
-  ["Privatumo politika", "/web-services-privacy"],
-  ["Slapukų politika", "/cookie-policy"],
-  ["Paslaugų sąlygos", "/web-services-terms"],
-  ["Atsisakymas ir grąžinimai", "/web-services-refunds"]
+  [copy("Rekvizitai", "Business details"), "/web-services-details"],
+  [copy("Privatumo politika", "Privacy policy"), "/web-services-privacy"],
+  [copy("Slapukų politika", "Cookie policy"), "/cookie-policy"],
+  [copy("Paslaugų sąlygos", "Terms of service"), "/web-services-terms"],
+  [copy("Atsisakymas ir grąžinimai", "Cancellation and refunds"), "/web-services-refunds"]
 ] as const;

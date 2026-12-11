@@ -798,3 +798,27 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
 }
 
 .cinema-home [data-reveal]:focus-within { opacity: 1; transform: none; transition: none; }
+
+.language-switch {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  color: inherit;
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.cinema-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  order: 1;
+  color: var(--cinema-light);
+}
+
+@media (max-width: 900px) {
+  .cinema-header-inner { gap: 8px; }
+}

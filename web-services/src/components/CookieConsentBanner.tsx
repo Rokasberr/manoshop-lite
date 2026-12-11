@@ -1,3 +1,4 @@
+import { copy, localPath } from "../lib/language";
 import { useEffect, useState } from "react";
 import { Check, Cookie, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import { CONSENT_EVENT } from "../lib/analytics";
@@ -71,24 +72,23 @@ export default function CookieConsentBanner({ inlineSettings = false }: { inline
     <>
       {!savedConsent && !preferencesOpen ? (
         <div className="cookie-banner-wrap">
-          <section className="cookie-banner" aria-label="Slapukų pasirinkimas">
+          <section className="cookie-banner" aria-label={copy("Slapukų pasirinkimas", "Cookie preferences")}>
             <div className="cookie-icon" aria-hidden="true"><Cookie size={22} /></div>
             <div className="cookie-copy">
-              <strong>Jūsų privatumas mums svarbus</strong>
+              <strong>{copy("Jūsų privatumas mums svarbus", "Your privacy matters")}</strong>
               <p>
-                Naudojame būtinus slapukus svetainės veikimui. Analitikos ir rinkodaros slapukai naudojami tik
-                gavus jūsų sutikimą. Daugiau informacijos rasite mūsų <a href="/cookie-policy">slapukų politikoje</a>.
+                {copy("Naudojame būtinus slapukus svetainės veikimui. Analitikos ir rinkodaros slapukai naudojami tik gavus jūsų sutikimą. Daugiau informacijos rasite mūsų ", "We use essential cookies to run the website. Analytics and marketing cookies are used only with your consent. Learn more in our ")}<a href={localPath("/cookie-policy")}>{copy("slapukų politikoje", "cookie policy")}</a>.
               </p>
             </div>
             <div className="cookie-actions">
               <button className="cookie-button cookie-button-ghost" type="button" onClick={rejectNonEssential}>
-                Tik būtini
+                {copy("Tik būtini", "Essential only")}
               </button>
               <button className="cookie-button cookie-button-ghost" type="button" onClick={openPreferences}>
-                <SlidersHorizontal size={15} /> Nustatymai
+                <SlidersHorizontal size={15} /> {copy("Nustatymai", "Settings")}
               </button>
               <button className="cookie-button cookie-button-primary" type="button" onClick={acceptAll}>
-                <Check size={15} /> Priimti visus
+                <Check size={15} /> {copy("Priimti visus", "Accept all")}
               </button>
             </div>
           </section>
@@ -97,7 +97,7 @@ export default function CookieConsentBanner({ inlineSettings = false }: { inline
 
       {savedConsent && !preferencesOpen ? (
         <button className={inlineSettings ? "cookie-reopen cookie-reopen-inline" : "cookie-reopen"} type="button" onClick={openPreferences}>
-          <Cookie size={14} /> Slapukų nustatymai
+          <Cookie size={14} /> {copy("Slapukų nustatymai", "Cookie settings")}
         </button>
       ) : null}
 
@@ -108,23 +108,23 @@ export default function CookieConsentBanner({ inlineSettings = false }: { inline
           <section className="cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-modal-title">
             <div className="cookie-modal-head">
               <div>
-                <span className="cookie-modal-kicker"><ShieldCheck size={14} /> Privatumo nustatymai</span>
-                <h2 id="cookie-modal-title">Pasirinkite slapukus</h2>
-                <p>Nebūtinas kategorijas galite įjungti arba išjungti bet kuriuo metu.</p>
+                <span className="cookie-modal-kicker"><ShieldCheck size={14} /> {copy("Privatumo nustatymai", "Privacy settings")}</span>
+                <h2 id="cookie-modal-title">{copy("Pasirinkite slapukus", "Choose your cookie preferences")}</h2>
+                <p>{copy("Nebūtinas kategorijas galite įjungti arba išjungti bet kuriuo metu.", "You can enable or disable optional categories at any time.")}</p>
               </div>
-              <button className="cookie-close" type="button" onClick={() => setPreferencesOpen(false)} aria-label="Uždaryti">
+              <button className="cookie-close" type="button" onClick={() => setPreferencesOpen(false)} aria-label={copy("Uždaryti", "Close")}>
                 <X size={18} />
               </button>
             </div>
 
             <div className="cookie-category-list">
               <div className="cookie-category">
-                <div><strong>Būtini</strong><p>Reikalingi pagrindiniam svetainės veikimui ir saugumui.</p></div>
-                <span className="cookie-always">Visada įjungti</span>
+                <div><strong>{copy("Būtini", "Essential")}</strong><p>{copy("Reikalingi pagrindiniam svetainės veikimui ir saugumui.", "Required for core website functionality and security.")}</p></div>
+                <span className="cookie-always">{copy("Visada įjungti", "Always on")}</span>
               </div>
 
               <div className="cookie-category">
-                <div><strong>Analitika</strong><p>Padeda suprasti, kaip lankytojai naudojasi svetaine ir ką galime pagerinti.</p></div>
+                <div><strong>{copy("Analitika", "Analytics")}</strong><p>{copy("Padeda suprasti, kaip lankytojai naudojasi svetaine ir ką galime pagerinti.", "Helps us understand how visitors use the site and what we can improve.")}</p></div>
                 <button
                   className={draft.analytics ? "cookie-toggle is-on" : "cookie-toggle"}
                   type="button"
@@ -134,7 +134,7 @@ export default function CookieConsentBanner({ inlineSettings = false }: { inline
               </div>
 
               <div className="cookie-category">
-                <div><strong>Rinkodara</strong><p>Skirta reklamos rezultatų matavimui ir aktualesnių kampanijų rodymui.</p></div>
+                <div><strong>{copy("Rinkodara", "Marketing")}</strong><p>{copy("Skirta reklamos rezultatų matavimui ir aktualesnių kampanijų rodymui.", "Measures ad results and helps us show more relevant campaigns.")}</p></div>
                 <button
                   className={draft.marketing ? "cookie-toggle is-on" : "cookie-toggle"}
                   type="button"
@@ -146,12 +146,12 @@ export default function CookieConsentBanner({ inlineSettings = false }: { inline
 
             <div className="cookie-modal-footer">
               <div className="cookie-policy-links">
-                <a href="/web-services-privacy">Privatumo politika</a>
-                <a href="/cookie-policy">Slapukų politika</a>
+                <a href={localPath("/web-services-privacy")}>{copy("Privatumo politika", "Privacy policy")}</a>
+                <a href={localPath("/cookie-policy")}>{copy("Slapukų politika", "Cookie policy")}</a>
               </div>
               <div className="cookie-actions">
-                <button className="cookie-button cookie-button-ghost" type="button" onClick={rejectNonEssential}>Tik būtini</button>
-                <button className="cookie-button cookie-button-primary" type="button" onClick={() => save(draft)}>Išsaugoti pasirinkimą</button>
+                <button className="cookie-button cookie-button-ghost" type="button" onClick={rejectNonEssential}>{copy("Tik būtini", "Essential only")}</button>
+                <button className="cookie-button cookie-button-primary" type="button" onClick={() => save(draft)}>{copy("Išsaugoti pasirinkimą", "Save preferences")}</button>
               </div>
             </div>
           </section>

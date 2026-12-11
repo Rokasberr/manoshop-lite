@@ -1,3 +1,5 @@
+import LanguageSwitch from "./components/LanguageSwitch";
+import { copy, localPath } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -75,19 +77,19 @@ const leadEndpoint =
   import.meta.env.VITE_WEB_LEAD_ENDPOINT || (apiBaseUrl ? `${apiBaseUrl}/web-service-requests` : "");
 
 const processSteps = [
-  { icon: MessageSquare, title: "Aptarimas", text: "Išsiaiškiname, ką klientas turėtų galėti padaryti svetainėje." },
-  { icon: CalendarDays, title: "Planavimas", text: "Suderiname, ką sukursime, kiek tai kainuos ir kada galėsime paleisti." },
-  { icon: Code2, title: "Kūrimas", text: "Paruošiame dizainą ir sukuriame sutartas funkcijas." },
-  { icon: CircleCheck, title: "Testavimas", text: "Patikriname svarbiausius veiksmus telefone ir kompiuteryje." },
-  { icon: Rocket, title: "Paleidimas", text: "Prijungiame domeną ir perduodame svetainę." }
+  { icon: MessageSquare, title: copy("Aptarimas", "Discovery"), text: copy("Išsiaiškiname, ką klientas turėtų galėti padaryti svetainėje.", "We find out what customers need to do on your website.") },
+  { icon: CalendarDays, title: copy("Planavimas", "Planning"), text: copy("Suderiname, ką sukursime, kiek tai kainuos ir kada galėsime paleisti.", "We agree on the scope, cost and launch date.") },
+  { icon: Code2, title: copy("Kūrimas", "Development"), text: copy("Paruošiame dizainą ir sukuriame sutartas funkcijas.", "We design the site and build the features we agreed on.") },
+  { icon: CircleCheck, title: copy("Testavimas", "Testing"), text: copy("Patikriname svarbiausius veiksmus telefone ir kompiuteryje.", "We test the main customer actions on mobile and desktop.") },
+  { icon: Rocket, title: copy("Paleidimas", "Launch"), text: copy("Prijungiame domeną ir perduodame svetainę.", "We connect your domain and hand over the website.") }
 ];
 
 const projects = [
   {
     key: "mademoiselle",
     name: "Studio Mademoiselle",
-    category: "Grožio studijos svetainė su rezervacijomis",
-    description: "Klientai vienoje vietoje randa paslaugas, kainas ir laisvus laikus bei rezervuoja vizitą internetu.",
+    category: copy("Grožio studijos svetainė su rezervacijomis", "Beauty studio website with online booking"),
+    description: copy("Klientai vienoje vietoje randa paslaugas, kainas ir laisvus laikus bei rezervuoja vizitą internetu.", "Customers can find services, prices and available times in one place and book online."),
     href: mademoiselleUrl,
     service: "booking",
     image: "studiomademoiselle"
@@ -95,8 +97,8 @@ const projects = [
   {
     key: "stilloak_studio",
     name: "Stilloak Studio",
-    category: "Finansų ir produktyvumo platforma",
-    description: "Vienoje paskyroje galima planuoti biudžetą, sekti išlaidas ir matyti, kiek liko iki taupymo tikslo.",
+    category: copy("Finansų ir produktyvumo platforma", "Finance and productivity platform"),
+    description: copy("Vienoje paskyroje galima planuoti biudžetą, sekti išlaidas ir matyti, kiek liko iki taupymo tikslo.", "Plan a budget, track spending and see progress toward savings goals in one account."),
     href: "https://stilloak-studio.com/",
     service: "saas",
     image: "stilloak-studio"
@@ -106,81 +108,81 @@ const projects = [
 const trustSignals = [
   {
     icon: ShieldCheck,
-    title: "Saugus ryšys",
-    text: "HTTPS ir saugus užklausų perdavimas."
+    title: copy("Saugus ryšys", "Secure connection"),
+    text: copy("HTTPS ir saugus užklausų perdavimas.", "HTTPS and secure enquiry submission.")
   },
   {
     icon: MonitorSmartphone,
-    title: "Responsive dizainas",
-    text: "Patogu telefone, planšetėje ir kompiuteryje."
+    title: copy("Responsive dizainas", "Responsive design"),
+    text: copy("Patogu telefone, planšetėje ir kompiuteryje.", "Easy to use on mobile, tablet and desktop.")
   },
   {
     icon: Sparkles,
-    title: "SEO pagrindai",
-    text: "Tvarkinga struktūra paieškos sistemoms."
+    title: copy("SEO pagrindai", "SEO basics"),
+    text: copy("Tvarkinga struktūra paieškos sistemoms.", "A clear structure for search engines.")
   },
   {
     icon: Globe2,
-    title: "Domeno prijungimas",
-    text: "Padedame paleisti svetainę jūsų domene."
+    title: copy("Domeno prijungimas", "Domain setup"),
+    text: copy("Padedame paleisti svetainę jūsų domene.", "We help launch the website on your domain.")
   },
   {
     icon: Headphones,
-    title: "Pagalba po paleidimo",
-    text: "Lieka aiškus kontaktas ir tolimesnė pagalba."
+    title: copy("Pagalba po paleidimo", "Post-launch support"),
+    text: copy("Lieka aiškus kontaktas ir tolimesnė pagalba.", "You have a point of contact for ongoing help.")
   }
 ];
 
 const clientExperience = [
   {
     icon: LayoutDashboard,
-    title: "Visa eiga vienoje vietoje",
-    text: "Per privačią nuorodą matysite projekto būseną, terminą ir darbų planą."
+    title: copy("Visa eiga vienoje vietoje", "Project progress in one place"),
+    text: copy("Per privačią nuorodą matysite projekto būseną, terminą ir darbų planą.", "A private link gives you access to your project status, deadline and work plan.")
   },
   {
     icon: WalletCards,
-    title: "Aiškūs mokėjimai",
-    text: "Galite mokėti visą sumą iškart arba pasirinkti avansą ir likutį. Sąskaitos pateikiamos vienoje vietoje."
+    title: copy("Aiškūs mokėjimai", "Clear payment options"),
+    text: copy("Galite mokėti visą sumą iškart arba pasirinkti avansą ir likutį. Sąskaitos pateikiamos vienoje vietoje.", "Pay in full or choose a deposit and balance. Your invoices are available in one place.")
   },
   {
     icon: ShieldCheck,
-    title: "Patvirtinimai ir pastabos",
-    text: "Prie kiekvieno darbo galėsite pateikti pastabą, prašyti pakeitimo arba patvirtinti rezultatą."
+    title: copy("Patvirtinimai ir pastabos", "Approvals and feedback"),
+    text: copy("Prie kiekvieno darbo galėsite pateikti pastabą, prašyti pakeitimo arba patvirtinti rezultatą.", "You can leave feedback, request a change or approve each deliverable.")
   }
 ];
 
 const commonQuestions = [
   {
-    question: "Ar galite atnaujinti jau veikiančią svetainę?",
-    answer: "Taip. Atsiųskite svetainės nuorodą. Įvertinsime jos dizainą, turinį ir funkcijas bei pasiūlysime atnaujinimo apimtį."
+    question: copy("Ar galite atnaujinti jau veikiančią svetainę?", "Can you update an existing website?"),
+    answer: copy("Taip. Atsiųskite svetainės nuorodą. Įvertinsime jos dizainą, turinį ir funkcijas bei pasiūlysime atnaujinimo apimtį.", "Yes. Send us the website link. We'll review the design, content and features and recommend the scope of the update.")
   },
   {
-    question: "Per kiek laiko sukuriama svetainė?",
-    answer: "Terminą sutariame įvertinę puslapių skaičių, funkcijas ir turinio paruošimą. Planuojamą paleidimo datą nurodome pasiūlyme."
+    question: copy("Per kiek laiko sukuriama svetainė?", "How long does it take to build a website?"),
+    answer: copy("Terminą sutariame įvertinę puslapių skaičių, funkcijas ir turinio paruošimą. Planuojamą paleidimo datą nurodome pasiūlyme.", "We agree on a timeline after reviewing the page count, features and content needs. Your proposal includes an estimated launch date.")
   },
   {
-    question: "Ar padedate paruošti tekstus ir nuotraukas?",
-    answer: "Galime padėti susidėlioti turinio struktūrą, suredaguoti tekstus ir atrinkti tinkamus vaizdus. Turinio paruošimo apimtį aptariame prieš pradėdami darbus."
+    question: copy("Ar padedate paruošti tekstus ir nuotraukas?", "Can you help with copy and images?"),
+    answer: copy("Galime padėti susidėlioti turinio struktūrą, suredaguoti tekstus ir atrinkti tinkamus vaizdus. Turinio paruošimo apimtį aptariame prieš pradėdami darbus.", "We can help structure the content, edit copy and select images. We agree on the scope before work begins.")
   },
   {
-    question: "Ką daryti, jei vėliau reikės papildomų funkcijų?",
-    answer: "Susisiekite su mumis. Įvertinsime, kaip naujas funkcijas įdiegti jūsų svetainėje, ir pateiksime atskirą pasiūlymą."
+    question: copy("Ką daryti, jei vėliau reikės papildomų funkcijų?", "What if I need more features later?"),
+    answer: copy("Susisiekite su mumis. Įvertinsime, kaip naujas funkcijas įdiegti jūsų svetainėje, ir pateiksime atskirą pasiūlymą.", "Get in touch. We'll review how the features fit into your site and send a separate proposal.")
   },
   {
-    question: "Ar užklausa mane įpareigoja pirkti?",
-    answer: "Ne. Pirmiausia peržiūrime poreikį ir pateikiame aiškų pasiūlymą su darbų apimtimi, terminu ir kaina."
+    question: copy("Ar užklausa mane įpareigoja pirkti?", "Am I committing to a purchase by sending an enquiry?"),
+    answer: copy("Ne. Pirmiausia peržiūrime poreikį ir pateikiame aiškų pasiūlymą su darbų apimtimi, terminu ir kaina.", "No. We review what you need and send a proposal with the scope, timeline and price.")
   },
   {
-    question: "Kada pradedami darbai?",
-    answer: "Darbai pradedami patvirtinus pasiūlymą ir gavus pasirinktą pirmą mokėjimą – visą sumą arba avansą. Tiksli pradžia ir terminas nurodomi pasiūlyme."
+    question: copy("Kada pradedami darbai?", "When does work begin?"),
+    answer: copy("Darbai pradedami patvirtinus pasiūlymą ir gavus pasirinktą pirmą mokėjimą – visą sumą arba avansą. Tiksli pradžia ir terminas nurodomi pasiūlyme.", "Work starts once you approve the proposal and we receive the first payment, whether that's the full amount or a deposit. The proposal specifies the start date and timeline.")
   },
   {
-    question: "Ar matysiu, kas jau atlikta?",
-    answer: "Taip. Po pasiūlymo patvirtinimo privati nuoroda tampa projekto puslapiu, kuriame matoma darbų eiga, mokėjimai ir dokumentai."
+    question: copy("Ar matysiu, kas jau atlikta?", "Can I see what's already done?"),
+    answer: copy("Taip. Po pasiūlymo patvirtinimo privati nuoroda tampa projekto puslapiu, kuriame matoma darbų eiga, mokėjimai ir dokumentai.", "Yes. Once you approve the proposal, your private link becomes a project page with progress, payments and documents.")
   },
   {
-    question: "Ar svetainė veiks telefone?",
-    answer: "Taip. Mobilus vaizdas, aiški navigacija ir patogūs kontaktų veiksmai yra bazinė kiekvieno projekto dalis."
+    question: copy("Ar svetainė veiks telefone?", "Will the website work on mobile?"),
+    answer: copy("Taip. Mobilus vaizdas, aiški navigacija ir patogūs kontaktų veiksmai yra bazinė kiekvieno projekto dalis.", "Yes. Mobile layouts, clear navigation and easy access to contact options come with every project.")
   }
 ];
 
@@ -200,27 +202,27 @@ function validateForm(form: FormState): FormErrors {
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (form.website.trim()) {
-    errors.website = "Forma negali būti pateikta.";
+    errors.website = copy("Forma negali būti pateikta.", "The form could not be submitted.");
   }
 
   if (form.name.trim().length < 2) {
-    errors.name = "Įrašykite vardą.";
+    errors.name = copy("Įrašykite vardą.", "Enter your name.");
   }
 
   if (!emailPattern.test(form.email.trim())) {
-    errors.email = "Įrašykite teisingą el. pašto adresą.";
+    errors.email = copy("Įrašykite teisingą el. pašto adresą.", "Enter a valid email address.");
   }
 
   if (!form.service) {
-    errors.service = "Pasirinkite paslaugą.";
+    errors.service = copy("Pasirinkite paslaugą.", "Choose a service.");
   }
 
   if (needsBudget(form) && !form.budget) {
-    errors.budget = "Pasirinkite orientacinį biudžetą.";
+    errors.budget = copy("Pasirinkite orientacinį biudžetą.", "Select an estimated budget.");
   }
 
   if (form.message.trim().length < 20) {
-    errors.message = "Trumpai aprašykite projektą bent keliais sakiniais.";
+    errors.message = copy("Trumpai aprašykite projektą bent keliais sakiniais.", "Describe your project in a few sentences.");
   }
 
   return errors;
@@ -271,16 +273,16 @@ function App() {
   const priceLabel = form.service ? getPriceLabel(form.service, form.scope) : "";
   const showBudget = needsBudget(form);
   const requestDetails = [
-    `Paslauga – ${serviceName}`,
-    form.industry && `Veikla – ${form.industry}`,
-    form.service === "website" && `Apimtis – ${websiteScopes[form.scope].name}`,
-    priceLabel && `${form.service === "maintenance" ? "Kaina" : "Orientacinė kaina"} – ${priceLabel}`,
-    form.maintenance && form.service !== "maintenance" && `Pageidaujama priežiūra – ${maintenancePriceLabel}`
+    copy(`Paslauga – ${serviceName}`, `Service – ${serviceName}`),
+    form.industry && copy(`Veikla – ${form.industry}`, `Industry – ${form.industry}`),
+    form.service === "website" && copy(`Apimtis – ${websiteScopes[form.scope].name}`, `Scope – ${websiteScopes[form.scope].name}`),
+    priceLabel && copy(`${form.service === "maintenance" ? "Kaina" : "Orientacinė kaina"} – ${priceLabel}`, `${form.service === "maintenance" ? "Price" : "Estimated price"} – ${priceLabel}`),
+    form.maintenance && form.service !== "maintenance" && copy(`Pageidaujama priežiūra – ${maintenancePriceLabel}`, `Requested maintenance – ${maintenancePriceLabel}`)
   ].filter(Boolean).join("\n");
   const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
-  const mailtoSubject = encodeURIComponent("Stilloak Web užklausa");
+  const mailtoSubject = encodeURIComponent(copy("Stilloak Web užklausa", "Stilloak Web enquiry"));
   const mailtoBody = encodeURIComponent(
-    `Sveiki,\n\n${requestMessage}\n\nVardas – ${form.name}\nEl. paštas – ${form.email}\nTelefonas – ${form.phone || "-"}${showBudget ? `\nBiudžetas – ${form.budget}` : ""}`
+    copy(`Sveiki,\n\n${requestMessage}\n\nVardas – ${form.name}\nEl. paštas – ${form.email}\nTelefonas – ${form.phone || "-"}${showBudget ? `\nBiudžetas – ${form.budget}` : ""}`, `Hello,\n\n${requestMessage}\n\nName – ${form.name}\nEmail – ${form.email}\nPhone – ${form.phone || "-"}${showBudget ? `\nBudget – ${form.budget}` : ""}`)
   );
   const mailtoHref = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
@@ -419,35 +421,38 @@ function App() {
   };
 
   const navLinks = [
-    ["Paslaugos", "#paslaugos"],
-    ["Darbai", "#portfolio"],
-    ["Procesas", "#procesas"],
-    ["Kainos", "#kainos"],
-    ["D.U.K.", "#duk"],
-    ["Kontaktai", "#kontaktai"]
+    [copy("Paslaugos", "Services"), "#paslaugos"],
+    [copy("Darbai", "Work"), "#portfolio"],
+    [copy("Procesas", "Process"), "#procesas"],
+    [copy("Kainos", "Pricing"), "#kainos"],
+    [copy("D.U.K.", "FAQ"), "#duk"],
+    [copy("Kontaktai", "Contact"), "#kontaktai"]
   ];
 
   return (
     <div className="cinema-home" id="top">
-      <a className="cinema-skip" href="#turinys">Pereiti prie turinio</a>
+      <a className="cinema-skip" href="#turinys">{copy("Pereiti prie turinio", "Skip to content")}</a>
       <header className="cinema-header">
         <div className="cinema-wrap cinema-header-inner">
-          <a className="cinema-brand" href="#top" aria-label="Stilloak Web pradžia" onClick={(event) => navigateToSection(event, "#top")}>
+          <a className="cinema-brand" href="#top" aria-label={copy("Stilloak Web pradžia", "Stilloak Web home")} onClick={(event) => navigateToSection(event, "#top")}>
             <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
             Stilloak Web Studio
           </a>
-          <button
-            id="cinema-menu-toggle"
-            className="cinema-menu-toggle"
-            type="button"
-            aria-label={menuOpen ? "Uždaryti navigaciją" : "Atidaryti navigaciją"}
-            aria-expanded={menuOpen}
-            aria-controls="primary-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={25} aria-hidden="true" /> : <Menu size={25} aria-hidden="true" />}
-          </button>
-          <nav id="primary-navigation" className="cinema-nav" data-open={menuOpen} aria-label="Pagrindinė navigacija">
+          <div className="cinema-header-actions">
+            <LanguageSwitch />
+            <button
+              id="cinema-menu-toggle"
+              className="cinema-menu-toggle"
+              type="button"
+              aria-label={menuOpen ? copy("Uždaryti navigaciją", "Close navigation") : copy("Atidaryti navigaciją", "Open navigation")}
+              aria-expanded={menuOpen}
+              aria-controls="primary-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={25} aria-hidden="true" /> : <Menu size={25} aria-hidden="true" />}
+            </button>
+          </div>
+          <nav id="primary-navigation" className="cinema-nav" data-open={menuOpen} aria-label={copy("Pagrindinė navigacija", "Main navigation")}>
             {navLinks.map(([label, href]) => (
               <a key={href} href={href} onClick={(event) => navigateToSection(event, href)}>{label}</a>
             ))}
@@ -467,41 +472,41 @@ function App() {
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
               <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
-                Svetainių atnaujinimas nuo {webServices.refresh.price}
+                {copy("Svetainių atnaujinimas nuo ", "Website redesigns from ")}{webServices.refresh.price}
               </a>
-              <h1 id="hero-title">Svetainės, kuriose klientui <span>lengva užsisakyti.</span></h1>
-              <p>Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.</p>
+              <h1 id="hero-title">{copy("Svetainės, kuriose klientui ", "Websites that make it easy ")}<span>{copy("lengva užsisakyti.", "to book or buy.")}</span></h1>
+              <p>{copy("Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.", "We build and redesign business websites. Your customers can enquire, book an appointment or shop right from their phone.")}</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
                   trackCta("hero", "quote");
                   navigateToSection(event, "#kontaktai");
                 }}>
-                  Gauti pasiūlymą <ArrowRight size={19} aria-hidden="true" />
+                  {copy("Gauti pasiūlymą ", "Get a quote ")}<ArrowRight size={19} aria-hidden="true" />
                 </a>
                 <a className="cinema-text-link" href="#portfolio" onClick={(event) => {
                   trackCta("hero", "portfolio");
                   navigateToSection(event, "#portfolio");
                 }}>
-                  Pamatyti darbus <ArrowRight size={18} aria-hidden="true" />
+                  {copy("Pamatyti darbus ", "See our work ")}<ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
-              <small>Pateikite užklausą be įsipareigojimų.</small>
+              <small>{copy("Pateikite užklausą be įsipareigojimų.", "Send an enquiry with no obligation.")}</small>
             </div>
 
           </div>
         </section>
 
-        <ul className="cinema-wrap cinema-proof" aria-label="Patirtis ir bendradarbiavimas">
-          <li><span className="cinema-proof-number">1+</span><strong>metų patirtis</strong></li>
-          <li><strong>Aiški kaina iš anksto</strong><small>Suderiname darbus, kainą ir terminą</small></li>
-          <li><strong>Nuo dizaino iki paleidimo</strong><small>Paruošiame svetainę ir prijungiame domeną</small></li>
+        <ul className="cinema-wrap cinema-proof" aria-label={copy("Patirtis ir bendradarbiavimas", "Experience and collaboration")}>
+          <li><span className="cinema-proof-number">1+</span><strong>{copy("metų patirtis", "years of experience")}</strong></li>
+          <li><strong>{copy("Aiški kaina iš anksto", "Clear pricing upfront")}</strong><small>{copy("Suderiname darbus, kainą ir terminą", "We agree on the work, price and timeline")}</small></li>
+          <li><strong>{copy("Nuo dizaino iki paleidimo", "From design to launch")}</strong><small>{copy("Paruošiame svetainę ir prijungiame domeną", "We build your website and connect your domain")}</small></li>
         </ul>
 
         <IndustrySection onSelect={selectService} />
 
         <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
           <div className="cinema-wrap cinema-work-heading">
-            <h2 id="portfolio-title">Atrinkti darbai</h2>
+            <h2 id="portfolio-title">{copy("Atrinkti darbai", "Selected work")}</h2>
           </div>
           <div className="cinema-wrap cinema-work-grid">
             {projects.map(({ key, name, category, description, href, service, image }) => (
@@ -513,9 +518,9 @@ function App() {
                     <p>{description}</p>
                     <div className="cinema-project-actions">
                       <a className="cinema-text-link" href={href} target="_blank" rel="noopener noreferrer"
-                        aria-label={`Žiūrėti projektą „${name}“`}
+                        aria-label={copy(`Žiūrėti projektą „${name}“`, `View the ${name} project`)}
                         onClick={() => trackCta("portfolio", `open_${key}`)}>
-                        Atidaryti svetainę <ExternalLink size={16} aria-hidden="true" />
+                        {copy("Atidaryti svetainę ", "Visit website ")}<ExternalLink size={16} aria-hidden="true" />
                       </a>
                     </div>
                   </div>
@@ -523,7 +528,7 @@ function App() {
                     {key === "stilloak_studio" ? (
                       <ProjectComparison name={name} image={image} />
                     ) : (
-                      <img src={`/${image}-devices.webp`} alt={`„${name}“ svetainė nešiojamojo kompiuterio ir telefono ekranuose`}
+                      <img src={`/${image}-devices.webp`} alt={copy(`„${name}“ svetainė nešiojamojo kompiuterio ir telefono ekranuose`, `${name} website on laptop and phone screens`)}
                         width="1240" height="827" loading="lazy" decoding="async" />
                     )}
                   </div>
@@ -537,7 +542,7 @@ function App() {
 
         <section id="procesas" className="cinema-process" aria-labelledby="process-title">
           <div className="cinema-wrap cinema-process-layout">
-            <h2 id="process-title" data-reveal>Kaip dirbame</h2>
+            <h2 id="process-title" data-reveal>{copy("Kaip dirbame", "How we work")}</h2>
             <ol className="cinema-timeline" data-reveal>
               {processSteps.map((step) => (
                 <li key={step.title}>
@@ -552,7 +557,7 @@ function App() {
 
         <section id="duk" className="cinema-paper" aria-labelledby="faq-title">
           <div className="cinema-wrap cinema-split">
-            <h2 id="faq-title" data-reveal>Dažniausi klausimai</h2>
+            <h2 id="faq-title" data-reveal>{copy("Dažniausi klausimai", "Frequently asked questions")}</h2>
             <div className="cinema-faq-list" data-reveal>
               {commonQuestions.map((item) => (
                 <details className="cinema-faq-item" key={item.question}>
@@ -561,15 +566,14 @@ function App() {
                 </details>
               ))}
               <details className="cinema-faq-item cinema-project-details" open={window.location.hash === "#kliento-zona" || undefined}>
-                <summary>Daugiau apie projekto eigą ir svetainės paruošimą<Plus size={18} aria-hidden="true" /></summary>
+                <summary>{copy("Daugiau apie projekto eigą ir svetainės paruošimą", "More about project delivery and website setup")}<Plus size={18} aria-hidden="true" /></summary>
                 <section id="kliento-zona" className="section client-experience-section" aria-labelledby="client-experience-title">
                   <div className="client-experience-panel" data-reveal>
                     <div className="client-experience-copy">
-                      <span className="section-eyebrow">Skaidrus bendradarbiavimas</span>
-                      <h2 id="client-experience-title">Projekto eiga vienoje vietoje</h2>
+                      <span className="section-eyebrow">{copy("Skaidrus bendradarbiavimas", "Clear collaboration")}</span>
+                      <h2 id="client-experience-title">{copy("Projekto eiga vienoje vietoje", "Track your project in one place")}</h2>
                       <p>
-                        Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie
-                        mokėjimai ar dokumentai jau paruošti.
+                        {copy("Gavę privatų projekto puslapį visada žinosite, kas vyksta dabar, ką reikia patvirtinti ir kokie mokėjimai ar dokumentai jau paruošti.", "Your private project page shows what's in progress, what needs your approval and which payments or documents are ready.")}
                       </p>
                     </div>
                     <div className="client-experience-grid">
@@ -587,10 +591,10 @@ function App() {
                   <div className="trust-panel" data-reveal>
                     <div className="trust-heading">
                       <div>
-                        <h2 id="trust-title">Kas įeina į svetainės paruošimą</h2>
-                        <p>Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.</p>
+                        <h2 id="trust-title">{copy("Kas įeina į svetainės paruošimą", "What's included in your website setup")}</h2>
+                        <p>{copy("Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.", "We take care of the technical setup and practical details so your business website is ready to use at launch.")}</p>
                       </div>
-                      <span>Stilloak Web standartas</span>
+                      <span>{copy("Stilloak Web standartas", "The Stilloak Web standard")}</span>
                     </div>
                     <div className="trust-grid">
                       {trustSignals.map((signal) => (
@@ -613,10 +617,10 @@ function App() {
         <section id="kontaktai" className="cinema-contact" aria-labelledby="contact-title">
           <div className="cinema-wrap cinema-split">
             <div className="cinema-contact-copy" data-reveal>
-              <h2 id="contact-title" tabIndex={-1}>Ko reikia jūsų <span>svetainei?</span></h2>
-              <p>Trumpai aprašykite savo veiklą ir ko tikitės iš svetainės. Jei ją jau turite, pridėkite nuorodą.</p>
+              <h2 id="contact-title" tabIndex={-1}>{copy("Ko reikia jūsų ", "What do you need from your ")}<span>{copy("svetainei?", "website?")}</span></h2>
+              <p>{copy("Trumpai aprašykite savo veiklą ir ko tikitės iš svetainės. Jei ją jau turite, pridėkite nuorodą.", "Tell us what your business does and what you want the website to do. Include a link if you already have one.")}</p>
               <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
-                <Phone size={17} aria-hidden="true" /> Skambinti {contactPhone}
+                <Phone size={17} aria-hidden="true" /> {copy("Skambinti ", "Call ")}{contactPhone}
               </a>
             </div>
 
@@ -624,7 +628,7 @@ function App() {
               {form.service ? (
                 <div className="selected-plan-summary">
                   <div>
-                    <span>Pasirinkta paslauga</span>
+                    <span>{copy("Pasirinkta paslauga", "Selected service")}</span>
                     <strong>{serviceName}</strong>
                   </div>
                   <b>{priceLabel}</b>
@@ -632,19 +636,19 @@ function App() {
               ) : null}
               {form.industry && (
                 <div className="form-industry">
-                  <span>Veikla · {form.industry}</span>
-                  <button type="button" className="offers-link" onClick={() => updateForm("industry", "")}>Pašalinti</button>
+                  <span>{copy("Veikla · ", "Industry · ")}{form.industry}</span>
+                  <button type="button" className="offers-link" onClick={() => updateForm("industry", "")}>{copy("Pašalinti", "Remove")}</button>
                 </div>
               )}
 
               <div className="field-grid cinema-form-details">
                 <label>
-                  <span>Vardas</span>
+                  <span>{copy("Vardas", "Name")}</span>
                   <input
                     type="text"
                     name="name"
                     autoComplete="name"
-                    placeholder="Jūsų vardas"
+                    placeholder={copy("Jūsų vardas", "Your name")}
                     value={form.name}
                     onChange={(event) => updateForm("name", event.target.value)}
                     aria-invalid={Boolean(errors.name)}
@@ -652,7 +656,7 @@ function App() {
                   {errors.name ? <small className="field-error">{errors.name}</small> : null}
                 </label>
                 <label>
-                  <span>Telefonas</span>
+                  <span>{copy("Telefonas", "Phone")}</span>
                   <input
                     type="tel"
                     name="phone"
@@ -663,12 +667,12 @@ function App() {
                   />
                 </label>
                 <label className="cinema-form-wide">
-                  <span>El. paštas</span>
+                  <span>{copy("El. paštas", "Email")}</span>
                   <input
                     type="email"
                     name="email"
                     autoComplete="email"
-                    placeholder="jusu@pastas.lt"
+                    placeholder={copy("jusu@pastas.lt", "you@example.com")}
                     value={form.email}
                     onChange={(event) => updateForm("email", event.target.value)}
                     aria-invalid={Boolean(errors.email)}
@@ -679,14 +683,14 @@ function App() {
 
               <div className="field-grid cinema-form-options">
                 <label>
-                  <span>Paslauga</span>
+                  <span>{copy("Paslauga", "Service")}</span>
                   <select
                     name="service"
                     value={form.service}
                     onChange={(event) => updateForm("service", event.target.value as FormState["service"])}
                     aria-invalid={Boolean(errors.service)}
                   >
-                    <option value="">Pasirinkite paslaugą</option>
+                    <option value="">{copy("Pasirinkite paslaugą", "Select a service")}</option>
                     {webServiceOptions.map((id) => <option key={id} value={id}>{webServices[id].name}</option>)}
                   </select>
                   {errors.service ? <small className="field-error">{errors.service}</small> : null}
@@ -694,7 +698,7 @@ function App() {
 
                 {form.service === "website" && (
                   <label>
-                    <span>Svetainės apimtis</span>
+                    <span>{copy("Svetainės apimtis", "Website scope")}</span>
                     <select name="scope" value={form.scope} onChange={(event) => updateForm("scope", event.target.value as WebsiteScope)}>
                       {websiteScopeOptions.map((id) => <option key={id} value={id}>{websiteScopes[id].name}</option>)}
                     </select>
@@ -702,16 +706,16 @@ function App() {
                 )}
                 {showBudget && (
                   <label>
-                    <span>Orientacinis biudžetas</span>
+                    <span>{copy("Orientacinis biudžetas", "Estimated budget")}</span>
                     <select
                       name="budget"
                       value={form.budget}
                       onChange={(event) => updateForm("budget", event.target.value)}
                       aria-invalid={Boolean(errors.budget)}
                     >
-                      <option value="">Pasirinkite biudžetą</option>
-                      <option value="Dar nežinau">Dar nežinau</option>
-                      <option value="Iki 1 000 €">Iki 1 000 €</option>
+                      <option value="">{copy("Pasirinkite biudžetą", "Select a budget")}</option>
+                      <option value="Dar nežinau">{copy("Dar nežinau", "Not sure yet")}</option>
+                      <option value="Iki 1 000 €">{copy("Iki 1 000 €", "Up to €1,000")}</option>
                       <option value="1 000-2 500 €">1 000-2 500 €</option>
                       <option value="2 500-5 000 €">2 500-5 000 €</option>
                       <option value="5 000 €+">5 000 €+</option>
@@ -724,12 +728,12 @@ function App() {
               {form.service && form.service !== "maintenance" && (
                 <label className="maintenance-option">
                   <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
-                  <span>Domina svetainės priežiūra už {maintenancePriceLabel}</span>
+                  <span>{copy("Domina svetainės priežiūra už ", "I'd like website maintenance for ")}{maintenancePriceLabel}</span>
                 </label>
               )}
 
               <label className="message-field">
-                <span>Projekto aprašymas</span>
+                <span>{copy("Projekto aprašymas", "Project description")}</span>
                 <textarea
                   name="message"
                   rows={5}
@@ -754,23 +758,23 @@ function App() {
 
               {status === "fallback" ? (
                 <div className="form-notice" role="status">
-                  Užklausą galite išsiųsti el. paštu
+                  {copy("Užklausą galite išsiųsti el. paštu", "You can send your enquiry by email")}
                   <a href={mailtoHref}> {contactEmail}</a>
                 </div>
               ) : null}
 
               {status === "sent" ? (
                 <div className="form-notice success" role="status">
-                  <span>Užklausa gauta{requestNumber ? `. Jūsų užklausos numeris ${requestNumber}.` : "."}</span>
+                  <span>{copy("Užklausa gauta", "Enquiry received")}{requestNumber ? copy(`. Jūsų užklausos numeris ${requestNumber}.`, `. Your enquiry number is ${requestNumber}.`) : "."}</span>
                   <button className="cinema-button cinema-button-outline" type="button" onClick={startNewOrder}>
-                    Pateikti naują užklausą
+                    {copy("Pateikti naują užklausą", "Send another enquiry")}
                   </button>
                 </div>
               ) : null}
 
               {status === "error" ? (
                 <div className="form-notice error" role="alert">
-                  Nepavyko išsiųsti užklausos. Parašykite el. paštu
+                  {copy("Nepavyko išsiųsti užklausos. Parašykite el. paštu", "We couldn't send your enquiry. Email us at")}
                   <a href={mailtoHref}> {contactEmail}</a>
                 </div>
               ) : null}
@@ -780,7 +784,7 @@ function App() {
                 type="submit"
                 disabled={status === "sending" || status === "sent"}
               >
-                <span>{status === "sending" ? "Siunčiama..." : status === "sent" ? "Užklausa pateikta" : "Pateikti užklausą"}</span>
+                <span>{status === "sending" ? copy("Siunčiama...", "Sending...") : status === "sent" ? copy("Užklausa pateikta", "Enquiry sent") : copy("Pateikti užklausą", "Send enquiry")}</span>
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
             </form>
@@ -797,19 +801,19 @@ function App() {
             </a>
             <div className="cinema-footer-contact">
               <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
-                <Phone size={17} aria-hidden="true" /> Skambinti {contactPhone}
+                <Phone size={17} aria-hidden="true" /> {copy("Skambinti ", "Call ")}{contactPhone}
               </a>
               <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
                 <Mail size={17} aria-hidden="true" /> {contactEmail}
               </a>
             </div>
-            <nav className="cinema-footer-social" aria-label="Stilloak Studio socialiniai tinklai">
+            <nav className="cinema-footer-social" aria-label={copy("Stilloak Studio socialiniai tinklai", "Stilloak Studio on social media")}>
               <a
                 href={socialLinks[0].href}
                 target="_blank"
                 rel="noreferrer noopener"
                 onClick={() => trackCta("footer", "facebook")}
-                aria-label="Stilloak Studio Facebook (atsidarys naujame lange)"
+                aria-label={copy("Stilloak Studio Facebook (atsidarys naujame lange)", "Stilloak Studio on Facebook (opens in a new tab)")}
               >
                 <Facebook size={18} aria-hidden="true" /> Facebook
               </a>
@@ -818,17 +822,17 @@ function App() {
                 target="_blank"
                 rel="noreferrer noopener"
                 onClick={() => trackCta("footer", "instagram")}
-                aria-label="Stilloak Studio Instagram (atsidarys naujame lange)"
+                aria-label={copy("Stilloak Studio Instagram (atsidarys naujame lange)", "Stilloak Studio on Instagram (opens in a new tab)")}
               >
                 <Instagram size={18} aria-hidden="true" /> Instagram
               </a>
             </nav>
           </div>
-          <nav className="cinema-legal" aria-label="Teisinė informacija">
-            {legalLinks.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          <nav className="cinema-legal" aria-label={copy("Teisinė informacija", "Legal information")}>
+            {legalLinks.map(([label, href]) => <a key={href} href={localPath(href)}>{label}</a>)}
           </nav>
           <div className="cinema-footer-meta">
-            <p>© 2026 Stilloak Studio. Visos teisės saugomos.</p>
+            <p>{copy("© 2026 Stilloak Studio. Visos teisės saugomos.", "© 2026 Stilloak Studio. All rights reserved.")}</p>
             <CookieConsentBanner inlineSettings />
           </div>
         </div>
