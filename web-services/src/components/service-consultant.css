@@ -106,3 +106,22 @@
 
 .consultant-choices button[aria-pressed="true"] { color: white; background: #415540; }
 .consultant-result p { font-size: .85rem; line-height: 1.4; }
+
+.consultant-prices {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0;
+  font-size: .82rem;
+}
+
+.consultant-prices > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.consultant-prices dt { min-width: 0; }
+.consultant-prices dt button { text-align: start; font-size: inherit; }
+.consultant-prices dd { margin: 0; white-space: nowrap; font-weight: 700; }
+.consultant-scope { margin: 8px 0; padding-inline-start: 18px; font-size: .85rem; }
