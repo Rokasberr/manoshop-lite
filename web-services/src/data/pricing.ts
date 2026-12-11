@@ -6,6 +6,13 @@ export const websiteScopes = serviceCatalog.websiteScopes;
 export type WebsiteScope = keyof typeof websiteScopes;
 export const websiteScopeOptions = Object.keys(websiteScopes) as WebsiteScope[];
 
+export function getAffordableWebsiteScope(budget: number) {
+  return [...websiteScopeOptions].reverse().find(option => {
+    const price = websiteScopes[option].startingPrice;
+    return price !== null && price <= budget;
+  });
+}
+
 const euroFormatter = new Intl.NumberFormat("lt-LT", { maximumFractionDigits: 2 });
 export const formatEuro = (amount: number) => `${euroFormatter.format(amount)} €`;
 

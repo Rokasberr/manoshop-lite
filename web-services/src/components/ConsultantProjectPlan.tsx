@@ -1,5 +1,5 @@
 import { Calculator } from "lucide-react";
-import { formatEuro, maintenancePriceLabel, websiteScopeOptions, websiteScopes, type WebsiteScope } from "../data/pricing";
+import { formatEuro, getAffordableWebsiteScope, maintenancePriceLabel, websiteScopeOptions, websiteScopes, type WebsiteScope } from "../data/pricing";
 import { getPriceLabel, getStartingPrice, webServices, webServiceOptions, type WebService } from "../data/webServices";
 import { validProjectBudget } from "../data/consultation";
 
@@ -24,11 +24,9 @@ export default function ConsultantProjectPlan({
   const project = service !== "maintenance";
   const startingPrice = getStartingPrice(service, scope);
   const balance = project && budget !== undefined && startingPrice !== null ? budget - startingPrice : undefined;
-  const alternative = balance !== undefined && balance < 0 && service === "website" && budget !== undefined
-    ? [...websiteScopeOptions].reverse().find(option => {
-        const price = websiteScopes[option].startingPrice;
-        return price !== null && price <= budget;
-      })
+  const alternative = service === "website" && budget !== undefined &&
+    (startingPrice === null || (balance !== undefined && balance < 0))
+    ? getAffordableWebsiteScope(budget)
     : undefined;
 
   return (
@@ -93,7 +91,11 @@ export default function ConsultantProjectPlan({
             </div>
           )}
         </dl>
-        {project && <p>Kaina orientacinė. Papildomas funkcijas įvertinsime atskirai.</p>}
+        {project && (
+          <p>{startingPrice === null
+            ? "Šios apimties kainą ir atitikimą biudžetui įvertinsime individualiai."
+            : "Kaina orientacinė. Papildomas funkcijas įvertinsime atskirai."}</p>
+        )}
       </div>
       {alternative && (
         <button type="button" className="offers-link consultant-alternative" onClick={() => onScope(alternative)}>

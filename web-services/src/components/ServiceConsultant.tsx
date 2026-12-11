@@ -3,6 +3,7 @@ import { ArrowRight, Calculator, ChevronDown, MessageCircle, RotateCcw, Send, X 
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "../data/webServices";
 import { findProjectBudget, getConsultation, serviceDetails, serviceRequirements, type Recommendation } from "../data/consultation";
 import { formatEuro, getBudgetRange } from "../data/pricing";
+import { getProjectQuestionFallback, projectQuestions, type ProjectQuestion } from "../data/projectQuestions";
 import stilloakLogo from "../assets/stilloak-logo.svg";
 import ConsultantProjectPlan from "./ConsultantProjectPlan";
 import "./service-consultant.css";
@@ -14,13 +15,7 @@ const quickChoices = [
   { service: "shop", label: "El. parduotuvė", message: "Domina elektroninės parduotuvės kūrimas." }
 ] as const;
 
-const projectQuestions = [
-  { label: "Nuo ko pradėti?", text: "Pagal mano projektą pasiūlyk pirmą etapą. Kurios funkcijos būtinos paleidimui, o kurias galėčiau pridėti vėliau?" },
-  { label: "Kaip tilpti į biudžetą?", text: "Kaip galėčiau sumažinti dabartinę projekto apimtį? Ką verta palikti pirmam etapui, kad būtų lengviau tilpti į biudžetą?" },
-  { label: "Ką paruošti paleidimui?", text: "Kokią informaciją, turinį ar prieigas turėčiau paruošti pasirinktam projektui prieš pradedant? Jei yra pageidaujama data, ką reikėtų pasiruošti pirmiausia?" }
-] as const;
-
-type ChatTurn = { question: string; reply: string };
+type ChatTurn = { question: string; reply: string; fallback?: boolean };
 
 type ConsultationResult = Recommendation & {
   messages: string[];
@@ -39,15 +34,21 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
   const scrollArea = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const latestReply = useRef<HTMLParagraphElement>(null);
+  const transcript = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<ConsultationResult>();
   const [busy, setBusy] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState<ProjectQuestion>();
   const service = result?.service;
   const ServiceIcon = service ? webServices[service].icon : undefined;
   const catalog = result?.catalog ?? false;
   const latestMessage = result?.messages.at(-1);
-  const replyText = result?.turns.at(-1)?.reply;
+  const latestTurn = result?.turns.at(-1);
   const focusCalculator = result?.focusCalculator;
+
+  useEffect(() => {
+    if (latestTurn && transcript.current) transcript.current.open = true;
+  }, [latestTurn]);
 
   useEffect(() => {
     const area = scrollArea.current;
@@ -59,7 +60,7 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
     } else {
       area.scrollTop = 0;
     }
-  }, [latestMessage, service, catalog, replyText, focusCalculator]);
+  }, [latestMessage, service, catalog, latestTurn, focusCalculator]);
 
   function handlePanelKey(event: KeyboardEvent<HTMLDetailsElement>) {
     if (event.key !== "Escape" || !panel.current?.open) return;
@@ -72,8 +73,9 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
     void recommend(text);
   }
 
-  async function recommend(question: string, keepProject = false) {
+  async function recommend(question: string, shortcut?: ProjectQuestion) {
     const message = question.trim();
+    const keepProject = Boolean(shortcut);
     if (!message || busy) return;
 
     const recommendation = keepProject && result ? result : getConsultation(message, result);
@@ -97,6 +99,7 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
     if (consultation.catalog) return;
 
     setBusy(true);
+    setPendingQuestion(shortcut);
     try {
       const history = consultation.turns.flatMap(turn => [
         { role: "user", content: turn.question },
@@ -133,11 +136,18 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
         service,
         scope: service === consultation.service ? consultation.scope : undefined,
         requirements: service === consultation.service ? consultation.requirements : [],
-        turns: [...consultation.turns, { question: message, reply: data.reply }].slice(-3)
+        turns: [...consultation.turns, { question: shortcut?.label ?? message, reply: data.reply }].slice(-3)
       });
     } catch {
-      setResult({ ...consultation, aiUnavailable: true });
+      if (shortcut && consultation.service) {
+        const reply = getProjectQuestionFallback(shortcut, { ...consultation, service: consultation.service });
+        const turn = { question: shortcut.label, reply, fallback: true };
+        setResult({ ...consultation, turns: [...consultation.turns, turn].slice(-3) });
+      } else {
+        setResult({ ...consultation, aiUnavailable: true });
+      }
     } finally {
+      setPendingQuestion(undefined);
       setBusy(false);
     }
   }
@@ -227,14 +237,14 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                 {busy ? "Ieškome sprendimo…" : service ? `Pasiūlymas: ${webServices[service].name}` : catalog ? "Rodomas paslaugų kainynas" : ""}
               </div>
               {!catalog && Boolean(result?.turns.length) && (
-                <details className="consultant-transcript" open>
+                <details ref={transcript} className="consultant-transcript" open>
                   <summary>Pokalbis <ChevronDown size={16} aria-hidden="true" /></summary>
                   <ol aria-label="Pokalbio žinutės">
                     {result?.turns.map((turn, index) => (
                       <li key={index}>
                         <p className="consultant-visitor-message"><strong>Jūs</strong>{turn.question}</p>
                         <p className="consultant-ai-message" ref={index === result.turns.length - 1 ? latestReply : undefined} aria-live={index === result.turns.length - 1 ? "polite" : "off"}>
-                          <strong>„Stilloak Web“ konsultantas</strong>{turn.reply}
+                          <strong>{turn.fallback ? "„Stilloak Web“ gairės" : "„Stilloak Web“ konsultantas"}</strong>{turn.reply}
                         </p>
                       </li>
                     ))}
@@ -303,8 +313,10 @@ export default function ServiceConsultant({ onSelect }: { onSelect: (selection: 
                     <p id="consultant-project-questions">Klauskite apie savo projektą</p>
                     <div className="consultant-choices" role="group" aria-labelledby="consultant-project-questions">
                       {projectQuestions.map(question => (
-                        <button key={question.label} type="button" disabled={busy}
-                          onClick={() => void recommend(question.text, true)}>{question.label}</button>
+                        <button key={question.id} type="button" disabled={busy} aria-busy={pendingQuestion?.id === question.id}
+                          onClick={() => void recommend(question.text, question)}>
+                          {pendingQuestion?.id === question.id ? "Ruošiamas atsakymas…" : question.label}
+                        </button>
                       ))}
                     </div>
                   </div>
