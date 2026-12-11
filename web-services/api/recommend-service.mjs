@@ -67,7 +67,27 @@ function readProject(value) {
   };
 }
 
-async function generateReply(req, messages) {
+function pricingContext(project) {
+  const { service, scope, budgetEUR } = project;
+  if (!service || service === "maintenance" || budgetEUR === undefined) return "";
+  const choice = service === "website" ? catalog.websiteScopes[scope ?? "start"] : catalog.services[service];
+  const price = choice.startingPrice;
+  if (price === null) return "The selected custom scope requires an individual quote. Do not claim it fits the budget.";
+  if (price <= budgetEUR) return `The selected option starts at ${price} EUR, within the ${budgetEUR} EUR budget before extra features.`;
+
+  const cheaper = service === "website"
+    ? Object.values(catalog.websiteScopes).reverse().find(option => option.startingPrice !== null && option.startingPrice <= budgetEUR)
+    : undefined;
+  return [
+    `The selected option starts at ${price} EUR and exceeds the ${budgetEUR} EUR budget by ${price - budgetEUR} EUR. For budget or first-phase questions, explicitly say that the selected option is over budget and never recommend it as the affordable version, even if features are removed.`,
+    cheaper
+      ? `Recommend the lower scope "${cheaper.name}" starting at ${cheaper.startingPrice} EUR as the first phase when asked to fit the budget. Suggest which content to keep within that page count and which features to add later.`
+      : "There is no lower listed option for that service within this budget. Do not invent a cheaper price."
+  ].join(" ");
+}
+
+async function generateReply(req, messages, project) {
+  const systemInstructions = [instructions, pricingContext(project)].filter(Boolean).join("\n\n");
   const key = process.env.OPENAI_API_KEY;
   const format = { name: "stilloak_consultation", strict: true, schema: responseSchema };
   const signal = AbortSignal.timeout(10_000);
@@ -80,7 +100,7 @@ async function generateReply(req, messages) {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
         store: false,
-        instructions,
+        instructions: systemInstructions,
         input: messages,
         max_output_tokens: 450,
         text: { format: { type: "json_schema", ...format } }
@@ -102,7 +122,7 @@ async function generateReply(req, messages) {
     signal,
     body: JSON.stringify({
       model: process.env.AI_GATEWAY_MODEL || "openai/gpt-4.1-mini",
-      messages: [{ role: "system", content: instructions }, ...messages],
+      messages: [{ role: "system", content: systemInstructions }, ...messages],
       max_tokens: 450,
       response_format: { type: "json_schema", json_schema: format }
     })
@@ -137,7 +157,7 @@ export default async function handler(req, res) {
     const content = Object.values(project).some(value => value !== undefined)
       ? JSON.stringify({ question: text.trim(), currentProject: project })
       : text.trim();
-    const response = await generateReply(req, [...history, { role: "user", content }]);
+    const response = await generateReply(req, [...history, { role: "user", content }], project);
     if (response.error === "configuration") return res.status(503).json({ reason: "configuration" });
     if (response.error === "provider") {
       console.warn("Stilloak consultant provider status", response.status);
