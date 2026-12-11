@@ -1,0 +1,91 @@
+{
+  "services": {
+    "refresh": {
+      "name": "Esamų svetainių atnaujinimas",
+      "title": "Esamų svetainių atnaujinimas",
+      "description": "Atnaujiname dizainą, turinį ir funkcijas. Įvertiname svetainės greitį bei patogumą telefone.",
+      "startingPrice": 199
+    },
+    "website": {
+      "name": "Verslo svetainė",
+      "title": "Verslo svetainės",
+      "description": "Pristatykite paslaugas ir atliktus darbus. Svetainę pritaikome telefonams, paruošiame paieškai ir įdiegiame užklausų formą."
+    },
+    "booking": {
+      "name": "Rezervacijų sistema",
+      "title": "Rezervacijų sistemos",
+      "description": "Klientai pasirenka paslaugą bei laisvą laiką ir gauna vizito patvirtinimą. Jūs valdote rezervacijas viename kalendoriuje.",
+      "startingPrice": 399
+    },
+    "shop": {
+      "name": "El. parduotuvė",
+      "title": "El. parduotuvės",
+      "description": "Pirkėjai patogiai peržiūri prekes, jas įsideda į krepšelį ir atsiskaito internetu. Prekes bei užsakymus valdote vienoje vietoje.",
+      "startingPrice": 800
+    },
+    "saas": {
+      "name": "SaaS arba klientų zona",
+      "title": "SaaS ir klientų zonos",
+      "description": "Kuriame klientų paskyras, valdymo skydelius ir integracijas pagal tai, kaip dirba jūsų komanda ir ko reikia klientams.",
+      "startingPrice": 1000
+    },
+    "maintenance": {
+      "name": "Svetainės priežiūra",
+      "title": "Svetainės priežiūra",
+      "description": "Po paleidimo tikriname svetainės veikimą, diegiame techninius atnaujinimus ir pagal susitarimą atliekame smulkius turinio pakeitimus.",
+      "startingPrice": 30
+    }
+  },
+  "websiteScopes": {
+    "start": {
+      "name": "Iki 3 puslapių",
+      "startingPrice": 299
+    },
+    "business": {
+      "name": "4–7 puslapiai",
+      "startingPrice": 599
+    },
+    "pro": {
+      "name": "8–15 puslapių",
+      "startingPrice": 999
+    },
+    "custom": {
+      "name": "Pagal poreikius",
+      "startingPrice": null
+    }
+  },
+  "faq": [
+    {
+      "question": "Ar galite atnaujinti jau veikiančią svetainę?",
+      "answer": "Taip. Atsiųskite svetainės nuorodą. Įvertinsime jos dizainą, turinį ir funkcijas bei pasiūlysime atnaujinimo apimtį."
+    },
+    {
+      "question": "Per kiek laiko sukuriama svetainė?",
+      "answer": "Terminą sutariame įvertinę puslapių skaičių, funkcijas ir turinio paruošimą. Planuojamą paleidimo datą nurodome pasiūlyme."
+    },
+    {
+      "question": "Ar padedate paruošti tekstus ir nuotraukas?",
+      "answer": "Galime padėti susidėlioti turinio struktūrą, suredaguoti tekstus ir atrinkti tinkamus vaizdus. Turinio paruošimo apimtį aptariame prieš pradėdami darbus."
+    },
+    {
+      "question": "Ką daryti, jei vėliau reikės papildomų funkcijų?",
+      "answer": "Susisiekite su mumis. Įvertinsime, kaip naujas funkcijas įdiegti jūsų svetainėje, ir pateiksime atskirą pasiūlymą."
+    },
+    {
+      "question": "Ar užklausa mane įpareigoja pirkti?",
+      "answer": "Ne. Pirmiausia peržiūrime poreikį ir pateikiame aiškų pasiūlymą su darbų apimtimi, terminu ir kaina."
+    },
+    {
+      "question": "Kada pradedami darbai?",
+      "answer": "Darbai pradedami patvirtinus pasiūlymą ir gavus pasirinktą pirmą mokėjimą – visą sumą arba avansą. Tiksli pradžia ir terminas nurodomi pasiūlyme."
+    },
+    {
+      "question": "Ar matysiu, kas jau atlikta?",
+      "answer": "Taip. Po pasiūlymo patvirtinimo privati nuoroda tampa projekto puslapiu, kuriame matoma darbų eiga, mokėjimai ir dokumentai."
+    },
+    {
+      "question": "Ar svetainė veiks telefone?",
+      "answer": "Taip. Mobilus vaizdas, aiški navigacija ir patogūs kontaktų veiksmai yra bazinė kiekvieno projekto dalis."
+    }
+  ]
+}

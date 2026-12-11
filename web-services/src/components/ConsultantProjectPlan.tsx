@@ -7,12 +7,13 @@ type Props = {
   scope: WebsiteScope;
   budget?: number;
   deadline?: string;
+  disabled?: boolean;
   onBudget: (budget?: number) => void;
   onDeadline: (deadline?: string) => void;
   onScope: (scope: WebsiteScope) => void;
 };
 
-export default function ConsultantProjectPlan({ service, scope, budget, deadline, onBudget, onDeadline, onScope }: Props) {
+export default function ConsultantProjectPlan({ service, scope, budget, deadline, disabled, onBudget, onDeadline, onScope }: Props) {
   const startingPrice = getStartingPrice(service, scope);
   const exceedsBudget = budget !== undefined && startingPrice !== null && budget < startingPrice;
   const alternative = exceedsBudget && service === "website"
@@ -23,7 +24,7 @@ export default function ConsultantProjectPlan({ service, scope, budget, deadline
     : undefined;
 
   return (
-    <fieldset className="consultant-plan">
+    <fieldset className="consultant-plan" disabled={disabled}>
       <legend>Biudžetas ir paleidimas</legend>
       <div className="consultant-plan-fields">
         <label>

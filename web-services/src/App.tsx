@@ -27,6 +27,7 @@ import CookieConsentBanner from "./components/CookieConsentBanner";
 import ProjectComparison from "./components/ProjectComparison";
 import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
+import serviceCatalog from "./data/serviceCatalog.json";
 import { budgetOptions, maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
@@ -146,41 +147,6 @@ const clientExperience = [
     icon: ShieldCheck,
     title: "Patvirtinimai ir pastabos",
     text: "Prie kiekvieno darbo galėsite pateikti pastabą, prašyti pakeitimo arba patvirtinti rezultatą."
-  }
-];
-
-const commonQuestions = [
-  {
-    question: "Ar galite atnaujinti jau veikiančią svetainę?",
-    answer: "Taip. Atsiųskite svetainės nuorodą. Įvertinsime jos dizainą, turinį ir funkcijas bei pasiūlysime atnaujinimo apimtį."
-  },
-  {
-    question: "Per kiek laiko sukuriama svetainė?",
-    answer: "Terminą sutariame įvertinę puslapių skaičių, funkcijas ir turinio paruošimą. Planuojamą paleidimo datą nurodome pasiūlyme."
-  },
-  {
-    question: "Ar padedate paruošti tekstus ir nuotraukas?",
-    answer: "Galime padėti susidėlioti turinio struktūrą, suredaguoti tekstus ir atrinkti tinkamus vaizdus. Turinio paruošimo apimtį aptariame prieš pradėdami darbus."
-  },
-  {
-    question: "Ką daryti, jei vėliau reikės papildomų funkcijų?",
-    answer: "Susisiekite su mumis. Įvertinsime, kaip naujas funkcijas įdiegti jūsų svetainėje, ir pateiksime atskirą pasiūlymą."
-  },
-  {
-    question: "Ar užklausa mane įpareigoja pirkti?",
-    answer: "Ne. Pirmiausia peržiūrime poreikį ir pateikiame aiškų pasiūlymą su darbų apimtimi, terminu ir kaina."
-  },
-  {
-    question: "Kada pradedami darbai?",
-    answer: "Darbai pradedami patvirtinus pasiūlymą ir gavus pasirinktą pirmą mokėjimą – visą sumą arba avansą. Tiksli pradžia ir terminas nurodomi pasiūlyme."
-  },
-  {
-    question: "Ar matysiu, kas jau atlikta?",
-    answer: "Taip. Po pasiūlymo patvirtinimo privati nuoroda tampa projekto puslapiu, kuriame matoma darbų eiga, mokėjimai ir dokumentai."
-  },
-  {
-    question: "Ar svetainė veiks telefone?",
-    answer: "Taip. Mobilus vaizdas, aiški navigacija ir patogūs kontaktų veiksmai yra bazinė kiekvieno projekto dalis."
   }
 ];
 
@@ -555,7 +521,7 @@ function App() {
           <div className="cinema-wrap cinema-split">
             <h2 id="faq-title" data-reveal>Dažniausi klausimai</h2>
             <div className="cinema-faq-list" data-reveal>
-              {commonQuestions.map((item) => (
+              {serviceCatalog.faq.map((item) => (
                 <details className="cinema-faq-item" key={item.question}>
                   <summary>{item.question}<Plus size={18} aria-hidden="true" /></summary>
                   <p>{item.answer}</p>

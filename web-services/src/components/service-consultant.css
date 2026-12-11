@@ -207,3 +207,57 @@
   text-align: start;
   font-size: .8rem;
 }
+
+.service-consultant .consultant-transcript[open],
+.service-consultant .consultant-transcript:not([open]) {
+  width: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.service-consultant .consultant-transcript[open] summary,
+.service-consultant .consultant-transcript:not([open]) summary {
+  justify-content: flex-start;
+  width: auto;
+  min-height: 34px;
+  padding: 0;
+  color: #3a2a21;
+  background: transparent;
+  box-shadow: none;
+}
+
+.consultant-transcript ol {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.consultant-transcript li {
+  display: grid;
+  gap: 5px;
+}
+
+.consultant-transcript p {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.consultant-transcript strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: .73rem;
+}
+
+.consultant-visitor-message { background: #e7ece1; }
+.consultant-ai-message { background: #f0e7dc; }
+.consultant-fallback { color: #594637; }
