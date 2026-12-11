@@ -49,8 +49,11 @@
 }
 
 .consultant-panel:not([open]) .consultant-header {
-  min-height: 52px;
-  padding: 6px 16px 6px 7px;
+  position: relative;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 1px solid #e6b277;
   border-radius: 999px;
   color: #281a10;
@@ -58,6 +61,15 @@
   box-shadow: 0 7px 26px #07050480, 0 2px 18px #edbe802c;
 }
 .consultant-panel:not([open]) .consultant-header:hover { background: #ffe0b3; }
+
+.consultant-panel:not([open]) .consultant-header-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .consultant-launch-icon,
 .consultant-close,
 .consultant-service-icon {
@@ -68,11 +80,7 @@
 }
 
 .consultant-launch-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  color: var(--consultant-accent);
-  background: #35251a;
+  color: #35251a;
 }
 
 .consultant-panel[open] .consultant-header {
