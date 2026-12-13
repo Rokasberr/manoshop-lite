@@ -55,7 +55,7 @@ const getActiveModuleLabel = (pathname) => {
 const getNavLinkClassName = ({ isActive }) =>
   `inline-flex min-h-[3rem] shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-strong))] lg:w-full lg:justify-start ${
     isActive
-      ? "bg-[rgb(var(--accent-strong))] text-white shadow-[0_12px_28px_rgba(29,84,67,0.18)]"
+      ? "bg-[rgb(var(--accent-strong))] text-white dark:text-[#14150d] shadow-[0_12px_28px_rgba(29,84,67,0.18)]"
       : "text-muted hover:bg-[rgb(var(--surface-soft))] hover:text-[rgb(var(--text))]"
   }`;
 

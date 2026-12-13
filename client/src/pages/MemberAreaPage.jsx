@@ -168,7 +168,7 @@ const PreviewSwitch = ({ currentPlanId, selectedPlanId, onChange }) => {
                 type="button"
                 onClick={() => onChange(option.id)}
                 className={`min-w-0 rounded-lg border px-4 py-3 text-left transition duration-200 hover:-translate-y-0.5 ${
-                  isSelected ? "bg-[rgb(var(--accent-strong))] text-white" : "bg-white text-[rgb(var(--text))]"
+                  isSelected ? "bg-[rgb(var(--accent-strong))] text-white dark:text-[#14150d]" : "bg-[rgb(var(--surface))] text-[rgb(var(--text))]"
                 }`}
                 style={{
                   borderColor: isSelected ? "rgb(var(--accent))" : "rgb(var(--line) / 0.82)",
@@ -209,7 +209,7 @@ const DashboardNavContent = ({ activeSection, onChange, access }) => {
               type="button"
               onClick={() => onChange(section.id)}
               className={`inline-flex min-h-[3rem] min-w-[9rem] max-w-[12rem] shrink-0 items-center gap-2 rounded-lg px-3.5 text-left text-sm font-semibold transition ${
-                isActive ? "bg-[rgb(var(--accent-strong))] text-white" : "text-muted hover:bg-[rgb(var(--surface-soft))]"
+                isActive ? "bg-[rgb(var(--accent-strong))] text-white dark:text-[#14150d]" : "text-muted hover:bg-[rgb(var(--surface-soft))]"
               }`}
             >
               <Icon className="shrink-0" size={16} />
@@ -237,7 +237,7 @@ const DashboardNavContent = ({ activeSection, onChange, access }) => {
                 onClick={() => onChange(section.id)}
                 className={`flex min-h-[3rem] w-full items-center justify-between rounded-lg px-3 text-left text-sm font-semibold transition ${
                   isActive
-                    ? "bg-[rgb(var(--accent-strong))] text-white shadow-[0_12px_28px_rgba(29,84,67,0.18)]"
+                    ? "bg-[rgb(var(--accent-strong))] text-white dark:text-[#14150d] shadow-[0_12px_28px_rgba(29,84,67,0.18)]"
                     : "text-muted hover:bg-[rgb(var(--surface-soft))] hover:text-[rgb(var(--text))]"
                 }`}
               >

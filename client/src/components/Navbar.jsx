@@ -51,7 +51,7 @@ const Navbar = () => {
                   className="hidden rounded-lg px-2.5 py-1 text-[10px] font-semibold uppercase xl:inline-flex"
                   style={{
                     border: "1px solid rgb(var(--line) / 0.85)",
-                    backgroundColor: "rgb(255 255 255 / 0.62)",
+                    backgroundColor: "rgb(var(--surface-soft) / 0.85)",
                     color: "rgb(var(--accent-strong))",
                   }}
                 >

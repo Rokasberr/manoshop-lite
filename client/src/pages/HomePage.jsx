@@ -1,17 +1,24 @@
-import { ArrowRight, CheckCircle2, FileSpreadsheet, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, FileSpreadsheet, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import MembershipPricingShowcase from "../components/MembershipPricingShowcase";
 import Seo from "../components/Seo";
 import { getLocalizedDigitalProducts } from "../constants/digitalProducts";
-import { getLocalizedSubscriptionPlans } from "../constants/subscriptionPlans";
 import { useLanguage } from "../context/LanguageContext";
+
+const collageScreens = [
+  "/stilloak/collection/budget-clarity.svg",
+  "/story/members-dashboard-preview.svg",
+  "/stilloak/collection/goal-pace.svg",
+  "/stilloak/collection/recurring-flow.svg",
+  "/story/member-summary-email-preview.svg",
+  "/stilloak/collection/monthly-rhythm.svg",
+];
 
 const HomePage = () => {
   const { language, t } = useLanguage();
   const copy = t("home");
   const products = getLocalizedDigitalProducts(language).slice(0, 3);
-  const plans = getLocalizedSubscriptionPlans(language);
 
   return (
     <div className="space-y-8 pb-8">
@@ -28,56 +35,42 @@ const HomePage = () => {
         }}
       />
 
-      <section className="marketing-dark relative isolate overflow-hidden rounded-lg px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_16%_10%,rgba(226,202,145,0.18),transparent_28%),radial-gradient(circle_at_84%_18%,rgba(164,220,190,0.14),transparent_32%)]" />
-        <div className="relative z-10 grid gap-8 lg:grid-cols-[1fr_0.78fr] lg:items-center">
-          <div>
-            <span className="hero-chip">{copy.heroEyebrow}</span>
-            <h1 className="mt-6 max-w-4xl font-display text-4xl font-bold leading-tight sm:text-6xl lg:text-7xl">
-              {copy.heroTitle}
-            </h1>
-            <p className="mt-6 max-w-3xl text-base leading-8 text-white/76 sm:text-lg">
-              {copy.heroSubtitle}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link to="/digital-products" className="button-primary min-h-[52px] gap-2">
-                {copy.primaryCta}
-                <ArrowRight size={16} />
-              </Link>
-              <Link to="/pricing" className="hero-outline-button min-h-[52px] gap-2">
-                {copy.secondaryCta}
-                <Sparkles size={16} />
-              </Link>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-2">
-              {copy.trustRow.map((item) => (
-                <span key={item} className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/8 px-3 py-2 text-xs font-semibold text-white/78">
-                  <ShieldCheck size={14} className="text-[rgb(var(--accent-strong))]" />
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-white/10 bg-white/[0.07] p-4 shadow-2xl shadow-black/20">
-            <div className="rounded-lg bg-[rgb(248_250_246/0.96)] p-4 text-[rgb(var(--text))]">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(var(--accent-strong))]">
-                {copy.heroCardEyebrow}
-              </p>
-              <div className="mt-5 grid gap-3">
-                {copy.heroCards.map((card) => (
-                  <div key={card.title} className="rounded-lg border border-[rgb(var(--line))] bg-white px-4 py-4 shadow-sm">
-                    <p className="font-display text-xl font-bold">{card.title}</p>
-                    <p className="mt-2 text-sm leading-6 text-muted">{card.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+      <section className="studio-hero marketing-dark relative isolate overflow-hidden">
+        <div className="studio-collage" aria-hidden="true">
+          <div className="studio-collage-grid">
+            {collageScreens.map((screen) => (
+              <img key={screen} src={screen} alt="" draggable="false" />
+            ))}
           </div>
         </div>
-      </section>
 
-      <MembershipPricingShowcase headingLevel="h2" />
+        <div className="studio-hero-copy relative z-10">
+          <p className="studio-kicker"><span /> Stilloak Studio</p>
+          <h1 className="studio-hero-title mt-5 font-display font-bold">
+            {copy.heroTitle}<span>.</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-7 text-white/80 sm:text-lg">
+            {copy.heroSubtitle}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/digital-products" className="button-primary min-h-[50px] gap-3">
+              {copy.primaryCta}
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+            <Link to="/pricing" className="hero-outline-button min-h-[50px]">
+              {copy.secondaryCta}
+            </Link>
+          </div>
+          <ul className="mt-7 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-white/72">
+            {copy.trustRow.slice(0, 3).map((item) => (
+              <li key={item} className="flex items-center gap-1.5">
+                <ShieldCheck size={14} className="studio-highlight" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className="public-section">
         <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center">
@@ -120,15 +113,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        {plans.map((plan) => (
-          <article key={plan.id} className="rounded-lg border border-[rgb(var(--line))] bg-[rgb(var(--surface))] p-5 shadow-[0_18px_54px_rgba(31,26,23,0.08)]">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[rgb(var(--accent-strong))]">{plan.badge}</p>
-            <h2 className="mt-3 font-display text-2xl font-bold">{plan.name}</h2>
-            <p className="mt-2 text-sm leading-7 text-muted">{plan.description}</p>
-          </article>
-        ))}
-      </section>
+      <MembershipPricingShowcase headingLevel="h2" />
 
       <section className="grid gap-5 lg:grid-cols-[0.78fr_1.22fr]">
         <div className="rounded-lg border border-[rgb(var(--line))] bg-[rgb(var(--surface))] p-6 shadow-[0_20px_70px_rgba(31,26,23,0.08)]">

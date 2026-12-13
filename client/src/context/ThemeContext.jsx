@@ -7,10 +7,10 @@ const storageKey = "manoshop_theme";
 
 const getInitialTheme = () => {
   if (typeof window === "undefined" || !hasCookieConsent("functional")) {
-    return "light";
+    return "dark";
   }
 
-  return localStorage.getItem(storageKey) || "light";
+  return localStorage.getItem(storageKey) === "light" ? "light" : "dark";
 };
 
 export const ThemeProvider = ({ children }) => {

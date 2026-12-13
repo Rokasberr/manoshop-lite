@@ -157,7 +157,7 @@ const ProductPage = () => {
           <span className="rounded-lg bg-black/70 px-3 py-1 text-xs font-semibold text-white">
             {product.category}
           </span>
-          <span className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-[rgb(var(--text))]">
+          <span className="rounded-lg bg-[rgb(var(--surface))] px-3 py-1 text-xs font-semibold text-[rgb(var(--text))]">
             {isDigital ? "Skaitmeninis resursas" : "Fizinis produktas"}
           </span>
           {product.featured && (
