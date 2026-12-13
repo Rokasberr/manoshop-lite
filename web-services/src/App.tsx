@@ -539,8 +539,8 @@ function App() {
                     </div>
                   </div>
                   <div className="cinema-project-screens" data-reveal>
-                    {key === "stilloak_studio" ? (
-                      <ProjectComparison name={name} image={image} />
+                    {key === "stilloak_studio" || key === "mademoiselle" ? (
+                      <ProjectComparison name={name} image={image} fullFrame={key === "mademoiselle"} />
                     ) : (
                       <img src={`/${image}-devices.webp`} alt={copy(`„${name}“ svetainė nešiojamojo kompiuterio ir telefono ekranuose`, `${name} website on laptop and phone screens`)}
                         width="1240" height="827" loading="lazy" decoding="async" />

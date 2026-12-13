@@ -356,6 +356,14 @@
   position: relative;
   isolation: isolate;
 }
+.cinema-comparison-stage-full {
+  --screen-start: 0%;
+  --screen-width: 100%;
+  --screen-top: 0%;
+  --screen-bottom: 0%;
+  border-radius: 8px;
+  overflow: hidden;
+}
 .cinema-comparison-before {
   position: absolute;
   inset: 0;
@@ -418,6 +426,14 @@
   line-height: 1.2;
   text-shadow: 0 1px 5px #000;
   pointer-events: none;
+}
+
+.cinema-comparison-stage-full .cinema-comparison-slider { top: 50%; }
+.cinema-comparison-stage-full .cinema-comparison-labels { inset-inline: 10px; }
+.cinema-comparison-stage-full .cinema-comparison-labels span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #281c14e0;
 }
 
 .cinema-paper { color: var(--cinema-light); background: var(--cinema-black); }
