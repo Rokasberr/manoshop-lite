@@ -352,9 +352,26 @@
   --screen-width: 61.85%;
   --screen-top: 11%;
   --screen-bottom: 31.9%;
-  --screen-split: calc(var(--screen-start) + var(--screen-width) * var(--comparison-fraction));
   position: relative;
   isolation: isolate;
+}
+.cinema-comparison-screen-phone {
+  --screen-start: 80.56%;
+  --screen-width: 14.92%;
+  --screen-top: 29.62%;
+  --screen-bottom: 20.44%;
+  --screen-center: 54.59%;
+}
+.cinema-comparison-screen-phone .cinema-comparison-divider > span {
+  width: 20px;
+  height: 20px;
+}
+.cinema-comparison-screen-phone .cinema-comparison-divider svg {
+  width: 11px;
+  height: 11px;
+}
+.cinema-comparison-before, .cinema-comparison-divider {
+  --screen-split: calc(var(--screen-start) + var(--screen-width) * var(--comparison-fraction));
 }
 .cinema-comparison-before {
   position: absolute;
@@ -391,7 +408,7 @@
   position: absolute;
   z-index: 2;
   left: var(--screen-start);
-  top: 39.55%;
+  top: var(--screen-center, 39.55%);
   width: var(--screen-width);
   height: 44px;
   margin: 0;
