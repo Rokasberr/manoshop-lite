@@ -5,7 +5,7 @@ import { MoveHorizontal } from "lucide-react";
 const cycleDuration = 7600;
 const initialSplit = 50;
 
-export default function ProjectComparison({ name, image }: { name: string; image: string }) {
+export default function ProjectComparison({ name, image, fullFrame = false }: { name: string; image: string; fullFrame?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const position = useRef(initialSplit);
   const [split, setSplit] = useState(initialSplit);
@@ -63,13 +63,13 @@ export default function ProjectComparison({ name, image }: { name: string; image
 
   return (
     <div className="cinema-comparison" role="group" aria-label={copy(`Palyginti „${name}“ svetainės versijas`, `Compare versions of the ${name} website`)}>
-      <div className="cinema-comparison-stage" ref={stage}
+      <div className={fullFrame ? "cinema-comparison-stage cinema-comparison-stage-full" : "cinema-comparison-stage"} ref={stage}
         style={{ "--comparison-fraction": split / 100 } as CSSProperties}>
         <img src={`/${image}-devices.webp`}
-          alt={copy(`Nauja „${name}“ svetainė kompiuterio ir telefono ekranuose`, `New ${name} website on desktop and phone screens`)}
+          alt={copy(`Nauja „${name}“ svetainės versija`, `New ${name} website design`)}
           width="1240" height="827" loading="lazy" decoding="async" />
         <img className="cinema-comparison-before" src={`/${image}-devices-before.webp`}
-          alt={copy(`Ankstesnė „${name}“ svetainė kompiuterio ekrane`, `Previous ${name} website on a desktop screen`)}
+          alt={copy(`Ankstesnė „${name}“ svetainės versija`, `Previous ${name} website design`)}
           width="1240" height="827" loading="lazy" decoding="async" onLoad={() => setReady(true)} />
         {ready && (
           <>
