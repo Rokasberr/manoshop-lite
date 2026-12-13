@@ -111,16 +111,33 @@
   overflow: hidden;
   background: #11100f;
 }
-.cinema-hero-backdrop,
-.cinema-hero-backdrop::after {
+.cinema-hero-backdrop {
   position: absolute;
   inset: 0;
-}
-.cinema-hero-backdrop::after {
-  content: "";
+  pointer-events: none;
   background:
-    linear-gradient(90deg, #11100f 3%, #11100ff2 29%, #11100f75 53%, transparent 76%),
-    linear-gradient(0deg, #11100f, transparent 22%);
+    linear-gradient(90deg, #11100f 6%, #11100f 31%, #11100f20 76%),
+    radial-gradient(ellipse at 86% 27%, #754a30 0%, #3b251a 49%, #17110e 78%, #11100f 100%);
+}
+.cinema-hero-cloud {
+  position: absolute;
+  inset: 1% 0 0 47%;
+  perspective: 1000px;
+}
+.cinema-hero-card {
+  position: absolute;
+  aspect-ratio: 20 / 13;
+  border-radius: 3px;
+  outline: 1px solid #e6b99044;
+  background: #291c16 url("/stilloak-hero-designs.webp") no-repeat;
+  background-size: 500% 300%;
+  box-shadow: 5px 16px 27px #100905a6;
+  transform: translate(-50%, -50%) rotateY(var(--card-yaw)) rotateZ(var(--card-roll));
+}
+@keyframes cinema-hero-card-drift {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% + 28px)) rotateY(calc(var(--card-yaw) + 15deg)) rotateZ(var(--card-roll)); }
+  20% { opacity: 1; }
+  55% { transform: translate(-50%, calc(-50% + var(--card-drift))) rotateY(calc(var(--card-yaw) - 13deg)) rotateZ(var(--card-roll)); }
 }
 .cinema-hero-layout {
   position: relative;
@@ -193,13 +210,6 @@
   border-color: #e4c49a78;
   background: #121114d9;
   color: var(--cinema-light);
-}
-.cinema-hero-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 54%;
 }
 .cinema-proof {
   display: grid;
@@ -740,9 +750,13 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
   .cinema-hero-layout { min-height: auto; padding-block: 0 18px; }
   .cinema-hero-copy { max-width: none; padding: 25px 0 0; }
   .cinema-hero h1 { font-size: clamp(2.4rem, 9.5vw, 3.7rem); }
-  .cinema-hero-backdrop { position: static; order: 1; }
-  .cinema-hero-backdrop::after { content: none; }
-  .cinema-hero-art { width: 100%; height: auto; object-fit: contain; }
+  .cinema-hero-backdrop {
+    position: relative;
+    order: 1;
+    min-height: clamp(245px, 78vw, 440px);
+    background: radial-gradient(ellipse at 56% 44%, #62402c, #11100f 76%);
+  }
+  .cinema-hero-cloud { inset: 0 0 0 0; }
 }
 
 @media (max-width: 600px) {
@@ -784,9 +798,8 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cinema-hero-copy,
-  .cinema-hero-art { animation: cinema-enter 650ms ease-out both; }
-  .cinema-hero-art { animation-delay: 90ms; }
+  .cinema-hero-copy { animation: cinema-enter 650ms ease-out both; }
+  .cinema-hero-card { animation: cinema-hero-card-drift 4.5s cubic-bezier(.22, .61, .36, 1) both; }
   @keyframes cinema-enter {
     from { opacity: 0; transform: translateY(11px); }
     to { opacity: 1; transform: none; }
