@@ -282,12 +282,13 @@ function App() {
   const serviceName = form.service ? webServices[form.service].name : "";
   const priceLabel = form.service ? getPriceLabel(form.service, form.scope) : "";
   const showBudget = needsBudget(form);
+  const offersMaintenance = form.service && !["maintenance", "advertising", "design"].includes(form.service);
   const requestDetails = [
     copy(`Paslauga – ${serviceName}`, `Service – ${serviceName}`),
     form.industry && copy(`Veikla – ${form.industry}`, `Industry – ${form.industry}`),
     form.service === "website" && copy(`Apimtis – ${websiteScopes[form.scope].name}`, `Scope – ${websiteScopes[form.scope].name}`),
     priceLabel && copy(`${form.service === "maintenance" ? "Kaina" : "Orientacinė kaina"} – ${priceLabel}`, `${form.service === "maintenance" ? "Price" : "Estimated price"} – ${priceLabel}`),
-    form.maintenance && form.service !== "maintenance" && copy(`Pageidaujama priežiūra – ${maintenancePriceLabel}`, `Requested maintenance – ${maintenancePriceLabel}`)
+    form.maintenance && offersMaintenance && copy(`Pageidaujama priežiūra – ${maintenancePriceLabel}`, `Requested maintenance – ${maintenancePriceLabel}`)
   ].filter(Boolean).join("\n");
   const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
   const mailtoSubject = encodeURIComponent(copy("Stilloak Web užklausa", "Stilloak Web enquiry"));
@@ -481,17 +482,12 @@ function App() {
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
-          <div className="cinema-hero-backdrop" aria-hidden="true">
-            <img className="cinema-hero-art" src="/stilloak-hardware-hero.webp"
-              srcSet="/stilloak-hardware-hero.webp 1280w, /stilloak-hardware-hero-2560.webp 2560w, /stilloak-hardware-hero-3840.webp 3840w"
-              sizes="100vw" alt="" width="1280" height="853" fetchPriority="high" />
-          </div>
           <div className="cinema-wrap cinema-hero-layout">
+            <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
+              {copy("Svetainių atnaujinimas nuo ", "Website redesigns from ")}{webServices.refresh.price}
+            </a>
+            <h1 id="hero-title">{copy("Verslo svetainės, ", "Business websites ")}<span>{copy("kurios pritraukia klientus.", "that bring in customers.")}</span></h1>
             <div className="cinema-hero-copy">
-              <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
-                {copy("Svetainių atnaujinimas nuo ", "Website redesigns from ")}{webServices.refresh.price}
-              </a>
-              <h1 id="hero-title">{copy("Svetainės, kuriose klientui ", "Websites that make it easy ")}<span>{copy("lengva užsisakyti.", "to book or buy.")}</span></h1>
               <p>{copy("Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.", "We build and redesign business websites. Your customers can enquire, book an appointment or shop right from their phone.")}</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
@@ -507,9 +503,12 @@ function App() {
                   {copy("Pamatyti darbus ", "See our work ")}<ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
-              <small>{copy("Pateikite užklausą be įsipareigojimų.", "Send an enquiry with no obligation.")}</small>
             </div>
-
+          </div>
+          <div className="cinema-wrap cinema-hero-backdrop" aria-hidden="true">
+            <img className="cinema-hero-art" src="/stilloak-hardware-hero.webp"
+              srcSet="/stilloak-hardware-hero.webp 1280w, /stilloak-hardware-hero-2560.webp 2560w, /stilloak-hardware-hero-3840.webp 3840w"
+              sizes="100vw" alt="" width="1280" height="853" fetchPriority="high" />
           </div>
         </section>
 
@@ -634,7 +633,7 @@ function App() {
         <section id="kontaktai" className="cinema-contact" aria-labelledby="contact-title">
           <div className="cinema-wrap cinema-split">
             <div className="cinema-contact-copy" data-reveal>
-              <h2 id="contact-title" tabIndex={-1}>{copy("Ko reikia jūsų ", "What do you need from your ")}<span>{copy("svetainei?", "website?")}</span></h2>
+              <h2 id="contact-title" tabIndex={-1}>{copy("Kuo galime ", "How can we ")}<span>{copy("padėti?", "help?")}</span></h2>
               <p>{copy("Trumpai aprašykite savo veiklą ir ko tikitės iš svetainės. Jei ją jau turite, pridėkite nuorodą.", "Tell us what your business does and what you want the website to do. Include a link if you already have one.")}</p>
               <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
                 <Phone size={17} aria-hidden="true" /> {contactPhone}
@@ -742,7 +741,7 @@ function App() {
                 )}
               </div>
 
-              {form.service && form.service !== "maintenance" && (
+              {offersMaintenance && (
                 <label className="maintenance-option">
                   <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
                   <span>{copy("Domina svetainės priežiūra už ", "I'd like website maintenance for ")}{maintenancePriceLabel}</span>
