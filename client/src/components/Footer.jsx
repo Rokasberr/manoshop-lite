@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useCookieConsent } from "../context/CookieConsentContext";
 import { useLanguage } from "../context/LanguageContext";
 
-const Footer = () => {
+const Footer = ({ showCallToAction = true }) => {
   const { t } = useLanguage();
   const { openPreferences } = useCookieConsent();
   const copy = t("footer");
@@ -39,24 +39,26 @@ const Footer = () => {
 
   return (
     <footer className="surface-dark mx-4 mb-6 mt-8 max-w-7xl px-5 py-8 sm:mx-6 sm:px-8 lg:mx-auto lg:px-10">
-      <div className="border-b border-white/10 pb-8">
-        <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase" style={{ color: "rgb(var(--accent-strong))" }}>
-              {copy.ctaEyebrow}
-            </p>
-            <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold sm:text-4xl">{copy.ctaTitle}</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/66">
-              {copy.ctaText}
-            </p>
+      {showCallToAction && (
+        <div className="border-b border-white/10 pb-8">
+          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase" style={{ color: "rgb(var(--accent-strong))" }}>
+                {copy.ctaEyebrow}
+              </p>
+              <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold sm:text-4xl">{copy.ctaTitle}</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-white/66">
+                {copy.ctaText}
+              </p>
+            </div>
+            <Link to="/pricing" className="button-primary">
+              {copy.ctaButton}
+            </Link>
           </div>
-          <Link to="/pricing" className="button-primary">
-            {copy.ctaButton}
-          </Link>
         </div>
-      </div>
+      )}
 
-      <div className="mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.85fr_0.85fr_1.1fr]">
+      <div className={`grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.85fr_0.85fr_1.1fr] ${showCallToAction ? "mt-9" : ""}`}>
         <div>
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-[0_12px_28px_rgba(26,79,64,0.18)]">

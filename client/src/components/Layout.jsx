@@ -7,10 +7,13 @@ import NavigationEffects from "./NavigationEffects";
 
 const Layout = () => {
   const { pathname } = useLocation();
+  const isHome = pathname === "/";
   const isSavingsStudioWorkspace = pathname === "/members/savings-studio";
   const isBusinessWorkspace = pathname === "/business" || pathname.startsWith("/business/");
   const isWideWorkspace = isSavingsStudioWorkspace || isBusinessWorkspace;
-  const mainContainerClassName = isWideWorkspace
+  const mainContainerClassName = isHome
+    ? "mx-auto w-full max-w-[1680px] px-3 pt-3 sm:px-6 lg:px-8"
+    : isWideWorkspace
     ? "mx-auto w-full max-w-[1800px] px-4 pb-16 pt-6 sm:px-6 lg:px-8 2xl:px-10"
     : "mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8";
 
@@ -31,7 +34,7 @@ const Layout = () => {
         <Outlet />
       </main>
 
-      <Footer />
+      <Footer showCallToAction={!isHome} />
       <CookieConsentBanner />
     </div>
   );
