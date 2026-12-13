@@ -11,7 +11,7 @@ const collageScreens = [
   "/story/members-dashboard-preview.svg",
   "/stilloak/collection/goal-pace.svg",
   "/stilloak/collection/recurring-flow.svg",
-  "/story/member-summary-email-preview.svg",
+  "/stilloak/collection/private-archive.svg",
   "/stilloak/collection/monthly-rhythm.svg",
 ];
 
