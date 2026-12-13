@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, BellRing, Check, ChevronRight, CircleCheck, Clock3, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, BarChart3, BellRing, Check, CircleCheck, Clock3, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/Logo";
@@ -12,6 +12,15 @@ const premiumFeatures = ["30/60/90 Day Reset", "Unlimited habits", "Advanced pro
 
 export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [completedTasks, setCompletedTasks] = useState(["Wake up", "Water", "Brush teeth"]);
+  const progress = Math.round(completedTasks.length / routine.length * 100);
+
+  function toggleTask(task: string) {
+    setCompletedTasks((current) => current.includes(task)
+      ? current.filter((item) => item !== task)
+      : [...current, task]);
+  }
+
   return (
     <div className="marketing-page">
       <header className="marketing-header">
@@ -34,15 +43,27 @@ export function LandingPage() {
             <p className="eyebrow"><span /> 30 days. One clearer system.</p>
             <h1>Reset your life<br />in <em>30 days.</em></h1>
             <p className="hero-lead">Stop scrolling. Start living. Build a routine that fits your real schedule, reduce the habits that drain you, and see honest progress every day.</p>
-            <div className="hero-actions"><Link className="button button-primary button-large" to="/signup">Start Your Reset <ArrowRight size={18} /></Link><a className="button button-ghost button-large" href="#preview">See how it works</a></div>
+            <div className="hero-actions"><Link className="button button-primary button-large" to="/signup">Start Your Reset <ArrowRight size={18} /></Link><a className="button button-ghost button-large" href="#preview">Try the live demo</a></div>
             <div className="hero-proof"><span><Check size={15} /> Free 7 Day Reset</span><span><Check size={15} /> No card required</span><span><Check size={15} /> Not another streak trap</span></div>
           </div>
           <div className="hero-product" id="preview">
             <div className="product-glow" />
             <div className="phone-card">
-              <div className="phone-top"><div><small>MONDAY · DAY 08</small><strong>Today</strong></div><ProgressRing value={68} size={66} /></div>
+              <div className="phone-top"><div><small>INTERACTIVE DEMO · DAY 08</small><strong>Today</strong></div><div role="status" aria-label="Demo routine progress"><ProgressRing value={progress} size={66} /></div></div>
               <div className="focus-strip"><small>DAILY FOCUS</small><p>Protect your attention.</p></div>
-              <div className="phone-list">{routine.map(([time, task], index) => <div key={task} className={index < 3 ? "complete" : ""}><button aria-label={`${task} demo checkbox`}>{index < 3 && <Check size={14} />}</button><time>{time}</time><span>{task}</span></div>)}</div>
+              <p className="demo-instructions" id="demo-instructions">Mark a task to see your progress update.</p>
+              <div className="phone-list" aria-describedby="demo-instructions">
+                {routine.map(([time, task]) => {
+                  const isComplete = completedTasks.includes(task);
+                  return (
+                    <button className={isComplete ? "complete" : ""} type="button" key={task} aria-pressed={isComplete} onClick={() => toggleTask(task)}>
+                      <span className="demo-check" aria-hidden="true">{isComplete && <Check size={14} />}</span>
+                      <time>{time}</time>
+                      <span className="demo-task">{task}</span>
+                    </button>
+                  );
+                })}
+              </div>
               <div className="phone-stats"><div><span className="status-dot" />No-scroll<strong>2h 14m</strong></div><div><span className="status-dot amber" />Cigarettes<strong>4 / 7</strong></div></div>
             </div>
             <div className="floating-note note-one"><CircleCheck size={18} /><span><strong>6 day streak</strong><small>Quiet consistency.</small></span></div>
@@ -66,7 +87,7 @@ export function LandingPage() {
             <div><p className="eyebrow">YOUR DAILY OPERATING SYSTEM</p><h2>One screen.<br />The next right action.</h2><p>Today keeps your routine, goals, and reset focus together. Nothing is buried in charts when you need to act.</p><ul className="tick-list"><li><Check />Exact time or flexible routine</li><li><Check />Done, Skip, and private notes</li><li><Check />Habits and core routine in one flow</li></ul></div>
             <div className="dashboard-preview">
               <header><div><small>TODAY · DAY 08</small><h3>Good morning, Alex.</h3></div><ProgressRing value={68} /></header>
-              <div className="preview-columns"><div><p className="preview-label">MORNING</p>{routine.slice(0,4).map(([time, task], index) => <div className="mini-task" key={task}><span className={index < 3 ? "checked" : ""}>{index < 3 && <Check size={12} />}</span><time>{time}</time><b>{task}</b></div>)}</div><aside><small>DAY 08 FOCUS</small><strong>Protect your attention.</strong><p>Keep your phone outside reach for one focused block.</p><button>View challenge <ChevronRight size={15} /></button></aside></div>
+              <div className="preview-columns"><div><p className="preview-label">MORNING</p>{routine.slice(0,4).map(([time, task], index) => <div className="mini-task" key={task}><span className={index < 3 ? "checked" : ""}>{index < 3 && <Check size={12} />}</span><time>{time}</time><b>{task}</b></div>)}</div><aside><small>DAY 08 FOCUS</small><strong>Protect your attention.</strong><p>Keep your phone outside reach for one focused block.</p></aside></div>
             </div>
           </div>
         </section>
@@ -81,7 +102,7 @@ export function LandingPage() {
         </section>
 
         <section className="email-section section-block">
-          <div className="section-shell email-grid"><div><p className="eyebrow">MORNING RESET EMAIL</p><h2>Your day, already decided.</h2><p>Wake up to one clean plan: routine, habits, targets, focus, movement, reading, and a useful podcast.</p><div className="email-points"><span><Check />Arrives at your chosen time</span><span><Check />Personalized to your reset</span><span><Check />Opens straight into Today</span></div></div><div className="email-card"><header><Logo /><span>07:30</span></header><small>YOUR RESET PLAN · DAY 08</small><h3>Protect your attention.</h3><p>Good morning. Keep today simple and complete the next useful action.</p><div><span>Wake time</span><b>08:00</b></div><div><span>Screen target</span><b>3h 00m</b></div><div><span>Reading</span><b>20 min</b></div><button>OPEN TODAY'S PLAN</button></div></div>
+          <div className="section-shell email-grid"><div><p className="eyebrow">MORNING RESET EMAIL</p><h2>Your day, already decided.</h2><p>Wake up to one clean plan: routine, habits, targets, focus, movement, reading, and a useful podcast.</p><div className="email-points"><span><Check />Arrives at your chosen time</span><span><Check />Personalized to your reset</span><span><Check />Opens straight into Today</span></div></div><div className="email-card"><header><Logo /><span>07:30</span></header><small>SAMPLE EMAIL · DAY 08</small><h3>Protect your attention.</h3><p>Good morning. Keep today simple and complete the next useful action.</p><div><span>Wake time</span><b>08:00</b></div><div><span>Screen target</span><b>3h 00m</b></div><div><span>Reading</span><b>20 min</b></div></div></div>
         </section>
 
         <section className="section-shell section-block pricing-section" id="pricing">
