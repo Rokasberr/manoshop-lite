@@ -1,8 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCookieConsent } from "../context/CookieConsentContext";
 import { useLanguage } from "../context/LanguageContext";
 
-const Footer = ({ showCallToAction = true }) => {
+const Footer = () => {
+  const { pathname } = useLocation();
+  const showCallToAction = pathname !== "/";
   const { t } = useLanguage();
   const { openPreferences } = useCookieConsent();
   const copy = t("footer");

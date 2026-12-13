@@ -11,11 +11,11 @@ const Layout = () => {
   const isSavingsStudioWorkspace = pathname === "/members/savings-studio";
   const isBusinessWorkspace = pathname === "/business" || pathname.startsWith("/business/");
   const isWideWorkspace = isSavingsStudioWorkspace || isBusinessWorkspace;
-  const mainContainerClassName = isHome
-    ? "mx-auto w-full max-w-[1680px] px-3 pt-3 sm:px-6 lg:px-8"
-    : isWideWorkspace
+  const mainContainerClassName = isWideWorkspace
     ? "mx-auto w-full max-w-[1800px] px-4 pb-16 pt-6 sm:px-6 lg:px-8 2xl:px-10"
-    : "mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8";
+    : isHome
+      ? "mx-auto w-full max-w-[1680px] px-3 pt-3 sm:px-6 lg:px-8"
+      : "mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8";
 
   return (
     <div className="app-surface relative min-h-screen overflow-x-hidden">
@@ -34,7 +34,7 @@ const Layout = () => {
         <Outlet />
       </main>
 
-      <Footer showCallToAction={!isHome} />
+      <Footer />
       <CookieConsentBanner />
     </div>
   );
