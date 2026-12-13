@@ -1,6 +1,7 @@
 import LanguageSwitch from "./components/LanguageSwitch";
 import { copy, localPath } from "./lib/language";
-import { FormEvent, MouseEvent, useEffect, useState } from "react";
+import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
+import { preconnect } from "react-dom";
 import {
   ArrowRight,
   ExternalLink,
@@ -32,8 +33,9 @@ import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
-import { trackAnalyticsEvent, trackGoogleAdsLead, trackMetaEvent } from "./lib/analytics";
+import { trackAnalyticsEvent } from "./lib/analytics";
 import { getLeadAttribution } from "./lib/leadAttribution";
+import { trackConfirmedLead } from "./lib/leadTracking";
 
 type FormState = {
   name: string;
@@ -52,7 +54,6 @@ type FormErrors = Partial<Record<keyof FormState, string>>;
 
 type LeadResponse = {
   requestNumber?: string;
-  message?: string;
 };
 
 const initialFormState: FormState = {
@@ -234,6 +235,15 @@ function App() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
   const [requestNumber, setRequestNumber] = useState("");
+  const submissionPending = useRef(false);
+
+  useEffect(() => {
+    if (!leadEndpoint) return;
+    const apiOrigin = new URL(leadEndpoint, window.location.href).origin;
+    if (apiOrigin !== window.location.origin) {
+      preconnect(apiOrigin, { crossOrigin: "anonymous" });
+    }
+  }, []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -368,7 +378,7 @@ function App() {
 
   const submitLead = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (status === "sending" || status === "sent") return;
+    if (submissionPending.current || status === "sent") return;
     const nextErrors = validateForm(form);
     setErrors(nextErrors);
 
@@ -384,8 +394,12 @@ function App() {
       return;
     }
 
+    submissionPending.current = true;
     setStatus("sending");
     setRequestNumber("");
+
+    const attribution = getLeadAttribution();
+    let confirmedRequestNumber: string;
 
     try {
       const response = await fetch(leadEndpoint, {
@@ -399,25 +413,27 @@ function App() {
           budget: showBudget ? form.budget : "",
           message: requestMessage,
           website: form.website,
-          attribution: getLeadAttribution()
+          attribution
         })
       });
 
-      const data = (await response.json().catch(() => ({}))) as LeadResponse;
+      if (!response.ok) throw new Error("Lead endpoint returned an error");
 
-      if (!response.ok) {
-        throw new Error(data.message || "Lead endpoint returned an error");
+      const data = (await response.json()) as LeadResponse;
+      if (typeof data.requestNumber !== "string" || !data.requestNumber.trim()) {
+        throw new Error("Lead endpoint did not return a request number");
       }
-
-      const metaLeadParameters = { content_name: "web_service_request", package_id: form.packageId };
-      trackMetaEvent("Lead", metaLeadParameters);
-      trackMetaEvent("Contact", metaLeadParameters);
-      trackGoogleAdsLead();
-      setRequestNumber(data.requestNumber || "");
-      setStatus("sent");
+      confirmedRequestNumber = data.requestNumber;
     } catch {
       setStatus("error");
+      return;
+    } finally {
+      submissionPending.current = false;
     }
+
+    setRequestNumber(confirmedRequestNumber);
+    setStatus("sent");
+    trackConfirmedLead(attribution, form.packageId);
   };
 
   const navLinks = [
@@ -620,7 +636,7 @@ function App() {
               <h2 id="contact-title" tabIndex={-1}>{copy("Ko reikia jūsų ", "What do you need from your ")}<span>{copy("svetainei?", "website?")}</span></h2>
               <p>{copy("Trumpai aprašykite savo veiklą ir ko tikitės iš svetainės. Jei ją jau turite, pridėkite nuorodą.", "Tell us what your business does and what you want the website to do. Include a link if you already have one.")}</p>
               <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
-                <Phone size={17} aria-hidden="true" /> {copy("Skambinti ", "Call ")}{contactPhone}
+                <Phone size={17} aria-hidden="true" /> {contactPhone}
               </a>
             </div>
 
@@ -765,7 +781,7 @@ function App() {
 
               {status === "sent" ? (
                 <div className="form-notice success" role="status">
-                  <span>{copy("Užklausa gauta", "Enquiry received")}{requestNumber ? copy(`. Jūsų užklausos numeris ${requestNumber}.`, `. Your enquiry number is ${requestNumber}.`) : "."}</span>
+                  <span>{copy("Užklausa gauta", "Enquiry received")}{copy(`. Jūsų užklausos numeris ${requestNumber}.`, `. Your enquiry number is ${requestNumber}.`)}</span>
                   <button className="cinema-button cinema-button-outline" type="button" onClick={startNewOrder}>
                     {copy("Pateikti naują užklausą", "Send another enquiry")}
                   </button>
@@ -801,7 +817,7 @@ function App() {
             </a>
             <div className="cinema-footer-contact">
               <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
-                <Phone size={17} aria-hidden="true" /> {copy("Skambinti ", "Call ")}{contactPhone}
+                <Phone size={17} aria-hidden="true" /> {contactPhone}
               </a>
               <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
                 <Mail size={17} aria-hidden="true" /> {contactEmail}
