@@ -69,15 +69,21 @@ export default function ProjectComparison({ name, image }: { name: string; image
           alt={copy(`Nauja „${name}“ svetainė kompiuterio ir telefono ekranuose`, `New ${name} website on desktop and phone screens`)}
           width="1240" height="827" loading="lazy" decoding="async" />
         <img className="cinema-comparison-before" src={`/${image}-devices-before.webp`}
-          alt={copy(`Ankstesnė „${name}“ svetainė kompiuterio ekrane`, `Previous ${name} website on a desktop screen`)}
+          alt={copy(`Ankstesnė „${name}“ svetainė kompiuterio ir telefono ekranuose`, `Previous ${name} website on desktop and phone screens`)}
           width="1240" height="827" loading="lazy" decoding="async" onLoad={() => setReady(true)} />
-        {ready && (
-          <>
+        {ready && (["desktop", "phone"] as const).map((screen) => (
+          <div className={`cinema-comparison-screen cinema-comparison-screen-${screen}`} key={screen}>
+            {screen === "phone" && (
+              <img className="cinema-comparison-before" src={`/${image}-devices-before.webp`}
+                alt="" width="1240" height="827" loading="lazy" decoding="async" />
+            )}
             <span className="cinema-comparison-divider" aria-hidden="true">
               <span><MoveHorizontal size={13} /></span>
             </span>
             <input className="cinema-comparison-slider" type="range" min="0" max="100" step="1"
-              value={split} aria-label={copy("Senos ir naujos versijų palyginimo slankiklis", "Slider for comparing the previous and new designs")}
+              value={split} aria-label={screen === "desktop"
+                ? copy("Kompiuterio dizainų palyginimas", "Compare desktop designs")
+                : copy("Telefono dizainų palyginimas", "Compare phone designs")}
               aria-description={copy("Tarpas pristabdo arba paleidžia automatinį palyginimą.", "Press Space to pause or resume the automatic comparison.")}
               aria-keyshortcuts="Space"
               aria-valuetext={copy(`Sena versija ${split} procentų, nauja versija ${100 - split} procentų`, `Previous version ${split} percent, new version ${100 - split} percent`)}
@@ -106,8 +112,8 @@ export default function ProjectComparison({ name, image }: { name: string; image
                 setPlaying(false);
                 updateSplit(event.currentTarget.valueAsNumber);
               }} />
-          </>
-        )}
+          </div>
+        ))}
         {ready && (
           <div className="cinema-comparison-labels">
             <span>{copy("Sena versija", "Previous design")}</span>
