@@ -256,7 +256,6 @@
   margin: 0;
 }
 .cinema-industry-choices li { width: clamp(180px, 24vw, 290px); }
-.cinema-industry-play { margin-top: 6px; }
 .cinema-industry-choices button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

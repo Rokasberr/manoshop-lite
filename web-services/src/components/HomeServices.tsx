@@ -2,7 +2,7 @@ import { copy } from "../lib/language";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
-  Pause, Plane, Play, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
+  Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
 import { webServices, webServiceOptions, type WebService, type ProjectService, type ServiceSelection } from "../data/webServices";
 
@@ -66,11 +66,9 @@ function IndustryChoices({ selected, onChoose }: {
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const stopMotion = (event: MediaQueryListEvent) => {
-      if (event.matches) setPlaying(false);
-    };
-    preference.addEventListener("change", stopMotion);
-    return () => preference.removeEventListener("change", stopMotion);
+    const updateMotion = (event: MediaQueryListEvent) => setPlaying(!event.matches);
+    preference.addEventListener("change", updateMotion);
+    return () => preference.removeEventListener("change", updateMotion);
   }, []);
 
   useEffect(() => {
@@ -116,30 +114,24 @@ function IndustryChoices({ selected, onChoose }: {
   };
 
   return (
-    <>
-      <div className="cinema-industry-carousel" ref={scroller}
-        onPointerDown={pauseForInteraction} onTouchMove={pauseForInteraction} onWheel={pauseForInteraction}>
-        {[false, true].map((repeat) => (
-          <ul className="cinema-industry-choices" key={String(repeat)} aria-hidden={repeat || undefined}>
-            {industries.map((industry) => (
-              <li key={industry.label}>
-                <button type="button" aria-pressed={selected === industry} tabIndex={repeat ? -1 : undefined}
-                  onMouseDown={(event) => { if (repeat) event.preventDefault(); }}
-                  onClick={() => onChoose(industry)}>
-                  <industry.icon size={23} aria-hidden="true" />
-                  <span>{industry.label}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-      <button className="cinema-industry-play cinema-text-link" type="button" onClick={() => setPlaying(!playing)}>
-        {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-        {playing ? copy("Pristabdyti", "Pause") : copy("Paleisti", "Play")}
-      </button>
-    </>
+    <div className="cinema-industry-carousel" ref={scroller}
+      onPointerDown={pauseForInteraction} onTouchMove={pauseForInteraction} onWheel={pauseForInteraction}>
+      {[false, true].map((repeat) => (
+        <ul className="cinema-industry-choices" key={String(repeat)} aria-hidden={repeat || undefined}>
+          {industries.map((industry) => (
+            <li key={industry.label}>
+              <button type="button" aria-pressed={selected === industry} tabIndex={repeat ? -1 : undefined}
+                onMouseDown={(event) => { if (repeat) event.preventDefault(); }}
+                onClick={() => onChoose(industry)}>
+                <industry.icon size={23} aria-hidden="true" />
+                <span>{industry.label}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
   );
 }
 
