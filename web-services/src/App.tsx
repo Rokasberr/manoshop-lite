@@ -1,3 +1,4 @@
+import { HeroDesignCloud } from "./components/HeroDesignCloud";
 import LanguageSwitch from "./components/LanguageSwitch";
 import { copy, localPath } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
@@ -481,11 +482,7 @@ function App() {
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
-          <div className="cinema-hero-backdrop" aria-hidden="true">
-            <img className="cinema-hero-art" src="/stilloak-hardware-hero.webp"
-              srcSet="/stilloak-hardware-hero.webp 1280w, /stilloak-hardware-hero-2560.webp 2560w, /stilloak-hardware-hero-3840.webp 3840w"
-              sizes="100vw" alt="" width="1280" height="853" fetchPriority="high" />
-          </div>
+          <HeroDesignCloud />
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
               <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
