@@ -539,12 +539,7 @@ function App() {
                     </div>
                   </div>
                   <div className="cinema-project-screens" data-reveal>
-                    {key === "stilloak_studio" ? (
-                      <ProjectComparison name={name} image={image} />
-                    ) : (
-                      <img src={`/${image}-devices.webp`} alt={copy(`„${name}“ svetainė nešiojamojo kompiuterio ir telefono ekranuose`, `${name} website on laptop and phone screens`)}
-                        width="1240" height="827" loading="lazy" decoding="async" />
-                    )}
+                    <ProjectComparison name={name} image={image} />
                   </div>
                 </div>
               </article>
