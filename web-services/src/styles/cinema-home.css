@@ -121,17 +121,17 @@
 }
 .cinema-hero-cloud {
   position: absolute;
-  inset: 1% 0 0 47%;
+  inset: 1% 1% 1% 47%;
   perspective: 1000px;
 }
 .cinema-hero-card {
   position: absolute;
   aspect-ratio: 20 / 13;
-  border-radius: 3px;
-  outline: 1px solid #e6b99044;
+  border-radius: 6px;
+  outline: 1px solid #d5ab8160;
   background: #291c16 url("/stilloak-hero-designs.webp") no-repeat;
   background-size: 500% 300%;
-  box-shadow: 5px 16px 27px #100905a6;
+  box-shadow: 0 1px 5px #f4c18b26, 8px 18px 32px #100905bd;
   transform: translate(-50%, -50%) rotateY(var(--card-yaw)) rotateZ(var(--card-roll));
 }
 @keyframes cinema-hero-card-drift {
@@ -799,7 +799,7 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
 
 @media (prefers-reduced-motion: no-preference) {
   .cinema-hero-copy { animation: cinema-enter 650ms ease-out both; }
-  .cinema-hero-card { animation: cinema-hero-card-drift 4.5s cubic-bezier(.22, .61, .36, 1) both; }
+  .cinema-hero-card { animation: cinema-hero-card-drift 4.35s cubic-bezier(.22, .61, .36, 1) var(--card-delay) both; }
   @keyframes cinema-enter {
     from { opacity: 0; transform: translateY(11px); }
     to { opacity: 1; transform: none; }
