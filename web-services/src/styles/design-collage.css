@@ -114,3 +114,11 @@
 @media (prefers-reduced-motion: reduce) {
   .design-collage-tile { animation: none; }
 }
+
+.design-collage-gallery-link {
+  display: inline-flex;
+  color: #441926;
+  margin: 0 clamp(1.25rem, 4vw, 3.5rem) 1.5rem;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}

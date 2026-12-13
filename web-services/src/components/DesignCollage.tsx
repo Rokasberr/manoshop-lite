@@ -55,6 +55,9 @@ export function DesignCollage({ copy }: Props) {
           ))}
         </ul>
       </details>
+      <a className="design-collage-gallery-link" href="/dizaino-galerija">
+        {copy("Atidaryti dizaino galeriją", "Open the design gallery")} ↗
+      </a>
     </section>
   );
 }
