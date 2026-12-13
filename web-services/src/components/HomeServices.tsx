@@ -1,8 +1,8 @@
 import { copy } from "../lib/language";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
-  Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
+  Pause, Plane, Play, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
 import { webServices, webServiceOptions, type WebService, type ProjectService, type ServiceSelection } from "../data/webServices";
 
@@ -32,11 +32,7 @@ export function IndustrySection({ onSelect }: Props) {
   return (
     <section className="cinema-industries cinema-wrap" aria-labelledby="industries-title">
       <h2 id="industries-title">{copy("Svetainės pagal jūsų veiklą", "Websites by industry")}</h2>
-      <IndustryChoices choices={industries.slice(0, 4)} selected={selected} onChoose={setSelected} />
-      <details className="cinema-industry-more" open={selected && industries.indexOf(selected) >= 4 ? true : undefined}>
-        <summary>{copy("Daugiau veiklų", "More industries")}</summary>
-        <IndustryChoices choices={industries.slice(4)} selected={selected} onChoose={setSelected} />
-      </details>
+      <IndustryChoices selected={selected} onChoose={setSelected} />
       <div aria-live="polite">
         {selected && (
           <div className="cinema-industry-detail">
@@ -60,23 +56,90 @@ export function IndustrySection({ onSelect }: Props) {
 
 type Industry = (typeof industries)[number];
 
-function IndustryChoices({ choices, selected, onChoose }: {
-  choices: Industry[];
+function IndustryChoices({ selected, onChoose }: {
   selected: Industry | undefined;
   onChoose: (industry: Industry) => void;
 }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const resumeAfter = useRef(0);
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stopMotion = (event: MediaQueryListEvent) => {
+      if (event.matches) setPlaying(false);
+    };
+    preference.addEventListener("change", stopMotion);
+    return () => preference.removeEventListener("change", stopMotion);
+  }, []);
+
+  useEffect(() => {
+    const viewport = scroller.current;
+    const firstGroup = viewport?.firstElementChild;
+    if (!playing || !viewport || !firstGroup) return;
+
+    const hover = window.matchMedia("(hover: hover)");
+    let frame = 0;
+    let previous = 0;
+    let fraction = 0;
+    const animate = (time: number) => {
+      const elapsed = Math.min(time - (previous || time), 50);
+      previous = time;
+      if (time >= resumeAfter.current && !viewport.matches(":focus-within") &&
+          !(hover.matches && viewport.matches(":hover"))) {
+        fraction += elapsed * 0.036;
+        const step = Math.floor(fraction);
+        fraction -= step;
+        if (step) {
+          const cycle = firstGroup.getBoundingClientRect().width;
+          const next = viewport.scrollLeft - step;
+          viewport.scrollLeft = next < 0 ? next + cycle : next;
+        }
+      }
+      frame = requestAnimationFrame(animate);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (entry.isIntersecting) frame = requestAnimationFrame(animate);
+    });
+    observer.observe(viewport);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [playing]);
+
+  const pauseForInteraction = () => {
+    resumeAfter.current = performance.now() + 1800;
+  };
+
   return (
-    <ul className="cinema-industry-choices">
-      {choices.map((industry) => (
-        <li key={industry.label}>
-          <button type="button" aria-pressed={selected === industry} onClick={() => onChoose(industry)}>
-            <industry.icon size={23} aria-hidden="true" />
-            <span>{industry.label}</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <div className="cinema-industry-carousel" ref={scroller}
+        onPointerDown={pauseForInteraction} onTouchMove={pauseForInteraction} onWheel={pauseForInteraction}>
+        {[false, true].map((repeat) => (
+          <ul className="cinema-industry-choices" key={String(repeat)} aria-hidden={repeat || undefined}>
+            {industries.map((industry) => (
+              <li key={industry.label}>
+                <button type="button" aria-pressed={selected === industry} tabIndex={repeat ? -1 : undefined}
+                  onMouseDown={(event) => { if (repeat) event.preventDefault(); }}
+                  onClick={() => onChoose(industry)}>
+                  <industry.icon size={23} aria-hidden="true" />
+                  <span>{industry.label}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+      <button className="cinema-industry-play cinema-text-link" type="button" onClick={() => setPlaying(!playing)}>
+        {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+        {playing ? copy("Pristabdyti", "Pause") : copy("Paleisti", "Play")}
+      </button>
+    </>
   );
 }
 
