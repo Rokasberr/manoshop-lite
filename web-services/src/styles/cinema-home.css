@@ -123,6 +123,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -131,25 +132,25 @@
 .cinema-hero-mist-pointer {
   position: absolute;
   display: block;
-  filter: blur(clamp(16px, 3vw, 44px));
+  filter: blur(clamp(12px, 1.8vw, 28px));
 }
 
 .cinema-hero-mist::before,
 .cinema-hero-mist::after {
   content: "";
   inset: 0;
-  animation: cinema-mist-drift 19s ease-in-out infinite alternate;
+  animation: cinema-mist-drift 13s ease-in-out infinite alternate;
   background:
-    radial-gradient(ellipse 42% 19% at 62% 69%, #d89c4c48, transparent 100%),
-    radial-gradient(ellipse 31% 15% at 87% 45%, #f8c67942, transparent 100%);
+    radial-gradient(ellipse 42% 18% at 62% 71%, #e2a24780, transparent 100%),
+    radial-gradient(ellipse 35% 12% at 87% 54%, #ffcc7775, transparent 100%);
 }
 
 .cinema-hero-mist::after {
-  animation-duration: 27s;
+  animation-duration: 20s;
   animation-delay: -12s;
   background:
-    radial-gradient(ellipse 33% 16% at 42% 78%, #c98b3538, transparent 100%),
-    radial-gradient(ellipse 37% 18% at 77% 21%, #ffdb9a37, transparent 100%);
+    radial-gradient(ellipse 39% 12% at 37% 88%, #cf8b3e62, transparent 100%),
+    radial-gradient(ellipse 36% 14% at 79% 24%, #ffdb9a68, transparent 100%);
 }
 
 @keyframes cinema-mist-drift {
@@ -160,17 +161,17 @@
 .cinema-hero-mist-pointer {
   top: 0;
   left: 0;
-  width: min(52vw, 670px);
+  width: min(59vw, 760px);
   height: clamp(180px, 25vw, 335px);
   opacity: 0;
   transform: translate3d(var(--mist-x, 65vw), var(--mist-y, 45vh), 0) translate(-50%, -50%);
-  transition: transform 620ms cubic-bezier(.16, 1, .3, 1), opacity 550ms ease;
+  transition: transform 470ms cubic-bezier(.16, 1, .3, 1), opacity 550ms ease;
   background:
-    radial-gradient(ellipse 47% 37% at 48% 42%, #f9cc7970, transparent),
-    radial-gradient(ellipse 39% 31% at 65% 62%, #d79a4b60, transparent);
+    radial-gradient(ellipse 47% 37% at 48% 42%, #ffd484a8, transparent),
+    radial-gradient(ellipse 39% 31% at 65% 62%, #e2a34f91, transparent);
 }
 
-.cinema-hero-mist-pointer[data-active] { opacity: .8; }
+.cinema-hero-mist-pointer[data-active] { opacity: .9; }
 
 @media (prefers-reduced-motion: reduce) {
   .cinema-hero-mist::before,
@@ -200,6 +201,7 @@
 }
 .cinema-hero-layout {
   position: relative;
+  z-index: 1;
   display: grid;
   align-items: center;
   min-height: clamp(510px, 44vw, 680px);
