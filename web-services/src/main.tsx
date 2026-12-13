@@ -9,7 +9,6 @@ import LegalInfoPage from "./LegalInfoPage";
 import PortfolioDetailPage from "./PortfolioDetailPage";
 import { initializeAnalytics } from "./lib/analytics";
 import { captureLeadAttribution } from "./lib/leadAttribution";
-import { installLeadTracking } from "./lib/leadTracking";
 import { installProposalTracking } from "./lib/proposalTracking";
 import "./styles/main.css";
 import "./styles/polish.css";
@@ -68,7 +67,6 @@ if (isHomePage || isProjectPage || isBusinessDetailsPage || isLegalInfoPage) {
 
 captureLeadAttribution();
 initializeAnalytics();
-installLeadTracking();
 installProposalTracking();
 const ProposalPage = lazy(() => import("./ProposalPage"));
 const NotFoundPage = lazy(() => import("./NotFoundPage"));
