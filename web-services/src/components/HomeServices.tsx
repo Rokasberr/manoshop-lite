@@ -1,10 +1,11 @@
+import ServiceExamples from "./ServiceExamples";
 import { copy } from "../lib/language";
 import { useState } from "react";
 import {
   ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
   Plane, Scale, Scissors, Smile, Trees, Truck, UtensilsCrossed, Wrench
 } from "lucide-react";
-import { webServices, webServiceOptions, type WebService, type ProjectService, type ServiceSelection } from "../data/webServices";
+import { getServiceCardPrice, webServices, webServiceOptions, type WebService, type ProjectService, type ServiceSelection } from "../data/webServices";
 
 const industries = [
   { label: copy("Autoservisams", "Auto repair shops"), icon: Wrench, service: "booking", description: copy("Parodykite paslaugas ir leiskite vairuotojams rezervuoti apsilankymą internetu.", "Show your services and let drivers book online.") },
@@ -86,7 +87,9 @@ const serviceBenefits = {
   booking: copy("Leiskite klientams patiems išsirinkti laisvą laiką.", "Let customers pick an available time themselves."),
   shop: copy("Priimkite užsakymus ir mokėjimus internetu.", "Accept orders and payments online."),
   saas: copy("Suteikite klientams paskyras ir prieigą prie jų duomenų.", "Give customers accounts and access to their data."),
-  maintenance: copy("Pasirūpinsime atnaujinimais ir smulkiais turinio pakeitimais.", "We handle updates and small content changes.")
+  maintenance: copy("Pasirūpinsime atnaujinimais ir smulkiais turinio pakeitimais.", "We handle updates and small content changes."),
+  advertising: copy("„Facebook“ ir „Instagram“ kampanijų paruošimas, paleidimas ir priežiūra.", "Facebook and Instagram campaign setup, launch and management."),
+  design: copy("Vizualai reklamoms, socialinių tinklų įrašams ir svetainių dizaino maketai.", "Ad creatives, social media visuals and website design mockups.")
 } satisfies Record<WebService, string>;
 
 export function ServicesSection({ onSelect }: Props) {
@@ -95,7 +98,7 @@ export function ServicesSection({ onSelect }: Props) {
       <div className="cinema-wrap cinema-section">
         <div className="cinema-section-intro" data-reveal>
           <h2 id="services-title">{copy("Paslaugos ir kainos", "Services and pricing")}</h2>
-          <p>{copy("Tikslią projekto kainą pateiksime įvertinę svetainės funkcijas ir darbų apimtį.", "We'll quote a price after reviewing the features and scope of your project.")}</p>
+          <p>{copy("Tikslią projekto kainą pateiksime įvertinę darbų apimtį.", "We'll quote a price after reviewing the scope of your project.")}</p>
         </div>
         <div id="kainos" className="cinema-pricing" data-reveal>
           <ul aria-label={copy("Paslaugos ir kainos", "Services and pricing")}>
@@ -110,7 +113,7 @@ export function ServicesSection({ onSelect }: Props) {
                     <span id={`service-${id}-title`} className="cinema-service-title">{service.title}</span>
                     <span id={`service-${id}-benefit`} className="cinema-service-benefit">{serviceBenefits[id]}</span>
                     <span className="cinema-service-footer">
-                      <strong id={`service-${id}-price`}>{id === "maintenance" ? service.price : `nuo ${service.price}`}</strong>
+                      <strong id={`service-${id}-price`}>{getServiceCardPrice(id)}</strong>
                       <ArrowRight size={19} aria-hidden="true" />
                     </span>
                   </button>
@@ -119,6 +122,7 @@ export function ServicesSection({ onSelect }: Props) {
             })}
           </ul>
         </div>
+        <ServiceExamples onSelect={onSelect} />
       </div>
     </section>
   );

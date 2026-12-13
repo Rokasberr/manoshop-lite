@@ -1,5 +1,5 @@
 import { copy } from "../lib/language";
-import { CalendarDays, LayoutDashboard, PanelsTopLeft, RefreshCw, Settings2, ShoppingBag } from "lucide-react";
+import { CalendarDays, LayoutDashboard, Megaphone, PanelsTopLeft, PenTool, RefreshCw, Settings2, ShoppingBag } from "lucide-react";
 import { maintenancePriceLabel, websiteScopes, type WebsiteScope } from "./pricing";
 
 export const webServices = {
@@ -44,12 +44,32 @@ export const webServices = {
     description: copy("Po paleidimo tikriname svetainės veikimą, diegiame techninius atnaujinimus ir pagal susitarimą atliekame smulkius turinio pakeitimus.", "After launch, we monitor your site, apply technical updates and make small content changes as agreed."),
     price: maintenancePriceLabel,
     icon: Settings2
+  },
+  advertising: {
+    name: copy("Reklama", "Advertising"),
+    title: copy("Reklama", "Advertising"),
+    description: copy("Paruošiame, paleidžiame ir prižiūrime „Facebook“ bei „Instagram“ kampanijas pagal sutartą tikslą ir biudžetą.", "We set up, launch and manage Facebook and Instagram campaigns around your goals and budget."),
+    price: null,
+    icon: Megaphone
+  },
+  design: {
+    name: copy("Dizaino maketai", "Design mockups"),
+    title: copy("Dizaino maketai", "Design mockups"),
+    description: copy("Kuriame vizualus reklamoms, socialinių tinklų įrašams ir svetainių dizaino maketus.", "We design ad creatives, social media visuals and website mockups."),
+    price: null,
+    icon: PenTool
   }
 } as const;
 
 export type WebService = keyof typeof webServices;
 export type ProjectService = Exclude<WebService, "maintenance">;
 export const webServiceOptions = Object.keys(webServices) as WebService[];
+
+export function getServiceCardPrice(service: WebService) {
+  const { price } = webServices[service];
+  if (price === null) return copy("Kaina pagal užklausą", "Price on request");
+  return service === "maintenance" ? price : copy(`nuo ${price}`, `from ${price}`);
+}
 
 export type ServiceSelection = {
   service: WebService;
@@ -58,6 +78,7 @@ export type ServiceSelection = {
 };
 
 export function getPriceLabel(service: WebService, scope: WebsiteScope) {
-  const price = service === "website" ? websiteScopes[scope].priceLabel : webServices[service].price;
-  return service === "maintenance" || (service === "website" && scope === "custom") ? price : copy(`nuo ${price}`, `from ${price}`);
+  if (service !== "website") return getServiceCardPrice(service);
+  const price = websiteScopes[scope].priceLabel;
+  return scope === "custom" ? price : copy(`nuo ${price}`, `from ${price}`);
 }

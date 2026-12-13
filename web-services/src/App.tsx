@@ -282,12 +282,13 @@ function App() {
   const serviceName = form.service ? webServices[form.service].name : "";
   const priceLabel = form.service ? getPriceLabel(form.service, form.scope) : "";
   const showBudget = needsBudget(form);
+  const offersMaintenance = form.service && !["maintenance", "advertising", "design"].includes(form.service);
   const requestDetails = [
     copy(`Paslauga – ${serviceName}`, `Service – ${serviceName}`),
     form.industry && copy(`Veikla – ${form.industry}`, `Industry – ${form.industry}`),
     form.service === "website" && copy(`Apimtis – ${websiteScopes[form.scope].name}`, `Scope – ${websiteScopes[form.scope].name}`),
     priceLabel && copy(`${form.service === "maintenance" ? "Kaina" : "Orientacinė kaina"} – ${priceLabel}`, `${form.service === "maintenance" ? "Price" : "Estimated price"} – ${priceLabel}`),
-    form.maintenance && form.service !== "maintenance" && copy(`Pageidaujama priežiūra – ${maintenancePriceLabel}`, `Requested maintenance – ${maintenancePriceLabel}`)
+    form.maintenance && offersMaintenance && copy(`Pageidaujama priežiūra – ${maintenancePriceLabel}`, `Requested maintenance – ${maintenancePriceLabel}`)
   ].filter(Boolean).join("\n");
   const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
   const mailtoSubject = encodeURIComponent(copy("Stilloak Web užklausa", "Stilloak Web enquiry"));
@@ -634,7 +635,7 @@ function App() {
         <section id="kontaktai" className="cinema-contact" aria-labelledby="contact-title">
           <div className="cinema-wrap cinema-split">
             <div className="cinema-contact-copy" data-reveal>
-              <h2 id="contact-title" tabIndex={-1}>{copy("Ko reikia jūsų ", "What do you need from your ")}<span>{copy("svetainei?", "website?")}</span></h2>
+              <h2 id="contact-title" tabIndex={-1}>{copy("Kuo galime ", "How can we ")}<span>{copy("padėti?", "help?")}</span></h2>
               <p>{copy("Trumpai aprašykite savo veiklą ir ko tikitės iš svetainės. Jei ją jau turite, pridėkite nuorodą.", "Tell us what your business does and what you want the website to do. Include a link if you already have one.")}</p>
               <a className="cinema-button" href={contactPhoneHref} onClick={() => trackCta("contact", "phone")}>
                 <Phone size={17} aria-hidden="true" /> {contactPhone}
@@ -742,7 +743,7 @@ function App() {
                 )}
               </div>
 
-              {form.service && form.service !== "maintenance" && (
+              {offersMaintenance && (
                 <label className="maintenance-option">
                   <input type="checkbox" name="maintenance" checked={form.maintenance} onChange={(event) => updateForm("maintenance", event.target.checked)} />
                   <span>{copy("Domina svetainės priežiūra už ", "I'd like website maintenance for ")}{maintenancePriceLabel}</span>
