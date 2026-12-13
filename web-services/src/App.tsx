@@ -482,17 +482,12 @@ function App() {
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
-          <div className="cinema-hero-backdrop" aria-hidden="true">
-            <img className="cinema-hero-art" src="/stilloak-hardware-hero.webp"
-              srcSet="/stilloak-hardware-hero.webp 1280w, /stilloak-hardware-hero-2560.webp 2560w, /stilloak-hardware-hero-3840.webp 3840w"
-              sizes="100vw" alt="" width="1280" height="853" fetchPriority="high" />
-          </div>
           <div className="cinema-wrap cinema-hero-layout">
+            <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
+              {copy("Svetainių atnaujinimas nuo ", "Website redesigns from ")}{webServices.refresh.price}
+            </a>
+            <h1 id="hero-title">{copy("Verslo svetainės, ", "Business websites ")}<span>{copy("kurios pritraukia klientus.", "that bring in customers.")}</span></h1>
             <div className="cinema-hero-copy">
-              <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
-                {copy("Svetainių atnaujinimas nuo ", "Website redesigns from ")}{webServices.refresh.price}
-              </a>
-              <h1 id="hero-title">{copy("Svetainės, kuriose klientui ", "Websites that make it easy ")}<span>{copy("lengva užsisakyti.", "to book or buy.")}</span></h1>
               <p>{copy("Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.", "We build and redesign business websites. Your customers can enquire, book an appointment or shop right from their phone.")}</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
@@ -508,9 +503,12 @@ function App() {
                   {copy("Pamatyti darbus ", "See our work ")}<ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
-              <small>{copy("Pateikite užklausą be įsipareigojimų.", "Send an enquiry with no obligation.")}</small>
             </div>
-
+          </div>
+          <div className="cinema-wrap cinema-hero-backdrop" aria-hidden="true">
+            <img className="cinema-hero-art" src="/stilloak-hardware-hero.webp"
+              srcSet="/stilloak-hardware-hero.webp 1280w, /stilloak-hardware-hero-2560.webp 2560w, /stilloak-hardware-hero-3840.webp 3840w"
+              sizes="100vw" alt="" width="1280" height="853" fetchPriority="high" />
           </div>
         </section>
 
