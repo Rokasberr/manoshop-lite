@@ -127,11 +127,11 @@
 .cinema-hero-card {
   position: absolute;
   aspect-ratio: 20 / 13;
-  border-radius: 6px;
-  outline: 1px solid #d5ab8160;
+  border-radius: 3px;
+  outline: 1px solid #e6c6ad38;
   background: #291c16 url("/stilloak-hero-designs.webp") no-repeat;
   background-size: 500% 300%;
-  box-shadow: 0 1px 5px #f4c18b26, 8px 18px 32px #100905bd;
+  box-shadow: 0 1px 3px #f4c18b20, 7px 15px 28px #100905b0;
   transform: translate(-50%, -50%) rotateY(var(--card-yaw)) rotateZ(var(--card-roll));
 }
 @keyframes cinema-hero-card-drift {
