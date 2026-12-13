@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { HeroMist } from "./HeroMist";
 
 const cards = [
   [49, 13, 30, -22, 4], [72, 26, 33, 17, -6], [25, 22, 25, -18, 5],
@@ -11,6 +12,7 @@ const cards = [
 export function HeroDesignCloud() {
   return (
     <div className="cinema-hero-backdrop" aria-hidden="true">
+      <HeroMist />
       <div className="cinema-hero-cloud">
         {cards.map(([x, y, width, yaw, roll], index) => (
           <span
