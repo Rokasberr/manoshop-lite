@@ -1,3 +1,4 @@
+import { DesignCollage } from "./components/DesignCollage";
 import LanguageSwitch from "./components/LanguageSwitch";
 import { copy, localPath } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
@@ -525,6 +526,7 @@ function App() {
           <div className="cinema-wrap cinema-work-heading">
             <h2 id="portfolio-title">{copy("Atrinkti darbai", "Selected work")}</h2>
           </div>
+          <div className="cinema-wrap"><DesignCollage copy={copy} /></div>
           <div className="cinema-wrap cinema-work-grid">
             {projects.map(({ key, name, category, description, href, service, image }) => (
               <article key={key} className={`cinema-project cinema-project-${service}`}>
