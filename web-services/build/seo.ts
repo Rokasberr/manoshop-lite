@@ -1,4 +1,6 @@
 import type { Plugin } from "vite";
+import { renderSearchPage, searchPages } from "./search-pages";
+import { searchLinks, type SearchPath } from "../src/data/searchLinks";
 
 const origin = "https://web.stilloak-studio.com";
 const brand = "Stilloak Web";
@@ -107,7 +109,9 @@ function alternateLinks(path: string) {
 
 function pageHtml(template: string, path: string, language: Language) {
   const localizedPage = Object.hasOwn(pages, path) ? pages[path] : undefined;
-  const page = localizedPage?.[language];
+  const searchPath = language === "lt" && Object.hasOwn(searchPages, path) ? path as SearchPath : undefined;
+  const searchPage = searchPath ? searchPages[searchPath] : undefined;
+  const page = localizedPage?.[language] ?? (searchPage && { title: searchPage.heading, description: searchPage.description });
   const isArchived = localizedPage?.archived === true;
   const isProposal = path === "/private-proposal";
   const fallbackTitle = isProposal ? "Kliento projektas" : language === "lt" ? "Puslapis nerastas" : "Page not found";
@@ -143,10 +147,21 @@ function pageHtml(template: string, path: string, language: Language) {
       ...Object.entries(meta).map(([key, value]) => `<meta ${key.startsWith("og:") ? "property" : "name"}="${key}" content="${escapeHtml(value)}" />`),
       `<link rel="canonical" href="${url}" />`
     );
-    if (!isArchived) {
+    if (!isArchived && !searchPage) {
       head.push(...alternateLinks(path).map(({ hreflang, href }) => `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`));
     }
 
+    if (searchPath) {
+      const breadcrumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Pradžia", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: searchLinks[searchPath], item: url }
+        ]
+      };
+      head.push(`<script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>`);
+    }
     if (path === "/") {
       head.push('<link rel="preload" as="image" href="/stilloak-hero-designs.webp" />');
       if (language === "lt") {
@@ -157,7 +172,9 @@ function pageHtml(template: string, path: string, language: Language) {
     head.push('<meta name="robots" content="noindex, nofollow" />');
   }
 
-  return template.replace('<html lang="lt">', `<html lang="${language}">`).replace("<!-- page metadata -->", () => head.join("\n    "));
+  const markup = head.join("\n    ");
+  return searchPath ? renderSearchPage(searchPath, markup, escapeHtml)
+    : template.replace('<html lang="lt">', `<html lang="${language}">`).replace("<!-- page metadata -->", () => markup);
 }
 
 export function seo(): Plugin {
@@ -189,6 +206,9 @@ export function seo(): Plugin {
             }
           }
         }
+        for (const path of Object.keys(searchPages)) {
+          this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: pageHtml(template, path, "lt") });
+        }
         this.emitFile({ type: "asset", fileName: "404.html", source: pageHtml(template, "/404", "lt") });
         this.emitFile({ type: "asset", fileName: "private-proposal.html", source: pageHtml(template, "/private-proposal", "lt") });
 
@@ -202,6 +222,7 @@ export function seo(): Plugin {
             "  </url>"
           ].join("\n");
         }));
+        entries.push(...Object.keys(searchPages).map((path) => `  <url><loc>${origin}${path}</loc></url>`));
         this.emitFile({
           type: "asset",
           fileName: "sitemap.xml",

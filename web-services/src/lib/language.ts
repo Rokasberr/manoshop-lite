@@ -1,4 +1,4 @@
-const pathname = window.location.pathname;
+const pathname = typeof window === "undefined" ? "/" : window.location.pathname;
 export const isEnglish = /^\/en(?:\/|$)/.test(pathname);
 export const pagePath = (isEnglish ? pathname.slice(3) : pathname).replace(/\/+$/, "") || "/";
 
