@@ -6,7 +6,9 @@ const languages = ["lt", "en"] as const;
 type Language = (typeof languages)[number];
 type Metadata = { title: string; description: string };
 
-const pages: Record<string, Record<Language, Metadata>> = {
+type LocalizedPage = Record<Language, Metadata> & { archived?: true };
+
+const pages: Record<string, LocalizedPage> = {
   "/": {
     lt: {
       title: "Svetainių kūrimas ir atnaujinimas",
@@ -18,18 +20,22 @@ const pages: Record<string, Record<Language, Metadata>> = {
     }
   },
   "/projects/stilloak-studio": {
+    archived: true,
     lt: { title: "Stilloak Studio – verslo platformos projektas", description: "Stilloak Studio projekto apžvalga. Vientisas dizainas, paslaugų pristatymas ir privati kliento erdvė vienoje platformoje." },
     en: { title: "Stilloak Studio – Business Platform Case Study", description: "Explore the Stilloak Studio platform, bringing together a consistent design, clear service information and a private client area." }
   },
   "/demo/auto-detailing": {
+    archived: true,
     lt: { title: "Northline Detailing – automobilių priežiūros svetainės koncepcija", description: "Automobilių priežiūros svetainės koncepcija su paslaugų paketais, darbų galerija ir rezervacijos užklausa." },
     en: { title: "Northline Detailing – Automotive Website Concept", description: "A website concept for an automotive detailing studio with service packages, a work gallery and an enquiry flow." }
   },
   "/demo/beauty-studio": {
+    archived: true,
     lt: { title: "Élan Beauty – grožio studijos svetainės koncepcija", description: "Grožio studijos svetainės koncepcija su paslaugų kategorijomis, aiškiomis kainomis ir vizitų rezervacija." },
     en: { title: "Élan Beauty – Beauty Studio Website Concept", description: "A beauty studio website concept with clear service categories, pricing and a focus on appointment booking." }
   },
   "/demo/home-services": {
+    archived: true,
     lt: { title: "Nordcraft Home – namų paslaugų svetainės koncepcija", description: "Namų paslaugų svetainės koncepcija su darbų pavyzdžiais, aptarnaujama teritorija ir kainos užklausa." },
     en: { title: "Nordcraft Home – Home Services Website Concept", description: "A home services website concept with examples of completed work, areas served and a route to request a quote." }
   },
@@ -100,7 +106,9 @@ function alternateLinks(path: string) {
 }
 
 function pageHtml(template: string, path: string, language: Language) {
-  const page = Object.hasOwn(pages, path) ? pages[path][language] : undefined;
+  const localizedPage = Object.hasOwn(pages, path) ? pages[path] : undefined;
+  const page = localizedPage?.[language];
+  const isArchived = localizedPage?.archived === true;
   const isProposal = path === "/private-proposal";
   const fallbackTitle = isProposal ? "Kliento projektas" : language === "lt" ? "Puslapis nerastas" : "Page not found";
   const title = escapeHtml(`${page?.title ?? fallbackTitle} | ${brand}`);
@@ -112,7 +120,7 @@ function pageHtml(template: string, path: string, language: Language) {
     const alt = language === "lt" ? "Stilloak Web pradžios puslapis su svetainių dizaino darbais" : "Stilloak Web homepage featuring a collage of website designs";
     const meta = {
       description: page.description,
-      robots: "index, follow, max-image-preview:large",
+      robots: isArchived ? "noindex, follow" : "index, follow, max-image-preview:large",
       "og:type": "website",
       "og:locale": language === "lt" ? "lt_LT" : "en_GB",
       "og:locale:alternate": language === "lt" ? "en_GB" : "lt_LT",
@@ -133,9 +141,11 @@ function pageHtml(template: string, path: string, language: Language) {
     };
     head.push(
       ...Object.entries(meta).map(([key, value]) => `<meta ${key.startsWith("og:") ? "property" : "name"}="${key}" content="${escapeHtml(value)}" />`),
-      `<link rel="canonical" href="${url}" />`,
-      ...alternateLinks(path).map(({ hreflang, href }) => `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`)
+      `<link rel="canonical" href="${url}" />`
     );
+    if (!isArchived) {
+      head.push(...alternateLinks(path).map(({ hreflang, href }) => `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`));
+    }
 
     if (path === "/") {
       head.push('<link rel="preload" as="image" href="/stilloak-hero-designs.webp" />');
@@ -182,7 +192,8 @@ export function seo(): Plugin {
         this.emitFile({ type: "asset", fileName: "404.html", source: pageHtml(template, "/404", "lt") });
         this.emitFile({ type: "asset", fileName: "private-proposal.html", source: pageHtml(template, "/private-proposal", "lt") });
 
-        const entries = Object.keys(pages).flatMap((path) => languages.map((language) => {
+        const indexablePaths = Object.keys(pages).filter((path) => !pages[path].archived);
+        const entries = indexablePaths.flatMap((path) => languages.map((language) => {
           const links = alternateLinks(path).map(({ hreflang, href }) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}" />`);
           return [
             "  <url>",
