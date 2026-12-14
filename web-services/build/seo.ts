@@ -108,8 +108,8 @@ function pageHtml(template: string, path: string, language: Language) {
 
   if (page) {
     const url = `${origin}${localizedPath(path, language)}`;
-    const image = `${origin}/stilloak-share-${language}.jpg`;
-    const alt = language === "lt" ? "Stilloak Web svetainės kompiuterio ir telefono ekranuose" : "Stilloak Web design shown on a laptop and phone";
+    const image = `${origin}/stilloak-home-share-${language}.jpg`;
+    const alt = language === "lt" ? "Stilloak Web pradžios puslapis su svetainių dizaino darbais" : "Stilloak Web homepage featuring a collage of website designs";
     const meta = {
       description: page.description,
       robots: "index, follow, max-image-preview:large",
