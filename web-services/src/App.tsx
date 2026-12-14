@@ -33,7 +33,6 @@ import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
 import { socialLinks } from "./data/socialLinks";
-import { searchLinks } from "./data/searchLinks";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
 import { trackAnalyticsEvent } from "./lib/analytics";
 import { getLeadAttribution } from "./lib/leadAttribution";
@@ -853,11 +852,6 @@ function App() {
               </a>
             </nav>
           </div>
-          {copy("lt", "en") === "lt" && (
-            <nav className="cinema-legal" aria-label="Paslaugos ir informacija">
-              {Object.entries(searchLinks).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
-            </nav>
-          )}
           <nav className="cinema-legal" aria-label={copy("Teisinė informacija", "Legal information")}>
             {legalLinks.map(([label, href]) => <a key={href} href={localPath(href)}>{label}</a>)}
           </nav>
