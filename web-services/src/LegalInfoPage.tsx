@@ -1,6 +1,5 @@
-import { copy, localPath, setPageMetadata } from "./lib/language";
+import { copy, localPath } from "./lib/language";
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail } from "lucide-react";
-import { useEffect } from "react";
 import PublicPageShell from "./components/PublicPageShell";
 
 type LegalSection = {
@@ -184,11 +183,6 @@ const legalPages: Record<string, LegalPageContent> = {
 
 export default function LegalInfoPage({ path }: { path: string }) {
   const page = legalPages[path] || legalPages["/web-services-terms"];
-
-  useEffect(() => {
-    const title = `${page.title} | Stilloak Web`;
-    setPageMetadata(title, page.description);
-  }, [page, path]);
 
   return (
     <PublicPageShell>
