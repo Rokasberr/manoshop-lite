@@ -9,8 +9,8 @@ type Metadata = { title: string; description: string };
 const pages: Record<string, Record<Language, Metadata>> = {
   "/": {
     lt: {
-      title: "Svetainių kūrimas ir atnaujinimas verslui",
-      description: "Stilloak Web kuria ir atnaujina verslo svetaines, el. parduotuves bei rezervacijų sistemas. Peržiūrėkite atliktus darbus, kainas ir gaukite pasiūlymą."
+      title: "Svetainių kūrimas ir atnaujinimas",
+      description: "Verslo svetainės nuo 299 €, atnaujinimas nuo 199 €. Kuriame el. parduotuves ir rezervacijų sistemas. Peržiūrėkite darbus ir gaukite pasiūlymą."
     },
     en: {
       title: "Business Website Design & Development",
