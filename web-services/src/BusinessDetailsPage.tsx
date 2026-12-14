@@ -1,15 +1,8 @@
-import { copy, localPath, setPageMetadata } from "./lib/language";
+import { copy, localPath } from "./lib/language";
 import { ArrowLeft, ArrowRight, Check, Mail, Phone } from "lucide-react";
-import { useEffect } from "react";
 import PublicPageShell from "./components/PublicPageShell";
 
 export default function BusinessDetailsPage() {
-  useEffect(() => {
-    const title = copy("Stilloak Web rekvizitai | Stilloak Web", "Business details | Stilloak Web");
-    const description = copy("Vieši Stilloak Web paslaugų kontaktiniai ir PVM rekvizitai.", "Public contact and VAT details for Stilloak Web services.");
-    setPageMetadata(title, description);
-  }, []);
-
   return (
     <PublicPageShell>
       <main className="detail-page business-details-page">

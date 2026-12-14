@@ -1,8 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "ignoreCommand": "git diff --quiet HEAD^ HEAD ./",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/en/pasiulymas/:token([a-fA-F0-9]{64})", "destination": "/pasiulymas/:token", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/dizaino-galerija", "destination": "/design-gallery/index.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/dizaino-galerija", "destination": "/design-gallery" },
+    { "source": "/pasiulymas/:token([a-fA-F0-9]{64})", "destination": "/private-proposal" }
+  ],
+  "headers": [
+    {
+      "source": "/pasiulymas/:token",
+      "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ]
+    }
   ]
 }

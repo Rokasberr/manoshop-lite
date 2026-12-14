@@ -1,6 +1,5 @@
-import { copy, localPath, setPageMetadata } from "./lib/language";
+import { copy, localPath } from "./lib/language";
 import { ArrowLeft, ArrowRight, Check, ExternalLink } from "lucide-react";
-import { useEffect } from "react";
 import PublicPageShell from "./components/PublicPageShell";
 
 type Project = {
@@ -79,10 +78,6 @@ const projects: Record<string, Project> = {
 
 export default function PortfolioDetailPage({ path }: { path: string }) {
   const project = projects[path];
-
-  useEffect(() => {
-    setPageMetadata(`${project.title} | Stilloak Web`, project.description);
-  }, [path, project]);
 
   return (
     <PublicPageShell>

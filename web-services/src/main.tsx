@@ -1,4 +1,4 @@
-import { copy, isEnglish, pagePath, setPageMetadata } from "./lib/language";
+import { copy, isEnglish, pagePath } from "./lib/language";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
@@ -48,22 +48,6 @@ if (isEnglish && proposalMatch) {
 }
 
 document.documentElement.lang = copy("lt", "en");
-if (isEnglish && !proposalMatch) {
-  document.head.querySelector('meta[property="og:locale"]')?.setAttribute("content", "en_GB");
-  document.head.querySelector('meta[property="og:image:alt"]')?.setAttribute("content", "Stilloak Web business websites");
-  setPageMetadata("Business Website Design & Development | Stilloak Web",
-    "Stilloak Web builds and redesigns business websites, online stores and booking systems. See our work, explore pricing and get a quote.");
-}
-
-if (isHomePage || isProjectPage || isBusinessDetailsPage || isLegalInfoPage) {
-  for (const [language, prefix] of [["lt", ""], ["en", "/en"], ["x-default", ""]]) {
-    const alternate = document.createElement("link");
-    alternate.rel = "alternate";
-    alternate.hreflang = language;
-    alternate.href = `https://web.stilloak-studio.com${prefix}${pagePath}`;
-    document.head.append(alternate);
-  }
-}
 
 captureLeadAttribution();
 initializeAnalytics();
