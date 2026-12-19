@@ -69,7 +69,7 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
     "/svetainiu-atnaujinimas": "",
     "/kainos": `<dl class="search-prices">${priceServices.map((key) => `<div><dt>${escape(webServices[key].title)}</dt><dd>${escape(price(key))}</dd></div>`).join("")}</dl>`,
     "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
-    "/kontaktai": '<ul class="search-contacts"><li><a href="tel:+37063843445">+370 638 43445</a></li><li><a href="mailto:labas@stilloak-studio.com">labas@stilloak-studio.com</a></li></ul>'
+    "/kontaktai": '<ul class="search-contacts"><li><a href="tel:+37063843445">+370 638 43445</a></li><li><a href="mailto:info@stilloak-studio.com">info@stilloak-studio.com</a></li></ul>'
   };
   return `<!doctype html>
 <html lang="lt">

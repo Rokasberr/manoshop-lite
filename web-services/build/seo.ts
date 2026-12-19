@@ -80,7 +80,7 @@ const websiteData = {
       name: brand,
       url: `${origin}/`,
       logo: `${origin}/icon-512.png`,
-      email: "labas@stilloak-studio.com",
+      email: "info@stilloak-studio.com",
       telephone: "+37063843445",
       sameAs: [
         "https://www.facebook.com/profile.php?id=61593465884224",
