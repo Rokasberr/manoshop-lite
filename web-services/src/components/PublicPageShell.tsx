@@ -1,3 +1,4 @@
+import { contactEmail } from "../data/contact";
 import LanguageSwitch from "./LanguageSwitch";
 import { copy, localPath } from "../lib/language";
 import { ArrowRight } from "lucide-react";
@@ -5,14 +6,14 @@ import { ReactNode } from "react";
 
 type PublicPageShellProps = {
   children: ReactNode;
+  legal?: boolean;
 };
 
-const contactEmail = "info@stilloak-studio.com";
 const contactPhone = "+370 638 43445";
 
-export default function PublicPageShell({ children }: PublicPageShellProps) {
+export default function PublicPageShell({ children, legal = false }: PublicPageShellProps) {
   return (
-    <div className="site-shell detail-site-shell">
+    <div className={`site-shell detail-site-shell${legal ? " legal-site-shell" : ""}`}>
       <header className="site-header detail-site-header">
         <a className="wordmark" href={localPath("/")} aria-label={copy("TILVOMA pradžia", "TILVOMA home")}>
           <img src="/tilvoma-mark.svg" width="36" height="36" alt="" />

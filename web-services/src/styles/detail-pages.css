@@ -472,3 +472,110 @@
   .legal-links-card { border-radius: 24px; }
   .legal-contact-strip .button { width: 100%; }
 }
+
+.legal-site-shell {
+  color-scheme: dark;
+  --text: #f7ead5;
+  --muted: #d7cac0;
+  --line: #b6a48e40;
+  --accent: #e9c083;
+  --shadow-soft: none;
+  color: var(--text);
+  background: #141414;
+}
+
+.legal-site-shell .detail-site-header {
+  gap: clamp(8px, 2vw, 22px);
+  border-color: var(--line);
+  background: #161412;
+  box-shadow: none;
+}
+
+.legal-site-shell .detail-site-header::after {
+  display: none;
+}
+
+.legal-site-shell .wordmark {
+  align-items: center;
+  font-size: clamp(.85rem, 3.2vw, 1.05rem);
+  letter-spacing: .12em;
+}
+
+.legal-site-shell .wordmark img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e9d4b440;
+  border-radius: 8px;
+  background: #171411;
+}
+
+.legal-site-shell .detail-nav > a:not(.nav-cta) {
+  color: var(--muted);
+}
+
+.legal-site-shell :is(.nav-cta, .legal-contact-strip .button) {
+  border: 1px solid #eed9bc;
+  border-radius: 8px;
+  color: #281c14;
+  background: #f2e5cf;
+}
+
+.legal-site-shell .detail-site-header > .language-switch {
+  flex: none;
+}
+
+.legal-site-shell .legal-hero {
+  padding-top: clamp(36px, 6vw, 84px);
+  padding-bottom: clamp(28px, 4vw, 52px);
+}
+
+.legal-site-shell .legal-hero .detail-eyebrow {
+  margin-top: clamp(24px, 4vw, 40px);
+}
+
+.legal-site-shell :is(.legal-hero h1, .legal-primary-card h2, .legal-links-card h2, .legal-content-grid h2, .legal-contact-strip h2) {
+  font-family: inherit;
+  font-weight: 640;
+}
+
+.legal-site-shell .legal-hero h1 {
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  text-wrap: balance;
+}
+
+.legal-site-shell .legal-content-grid h2 {
+  font-size: clamp(1.35rem, 3vw, 2.15rem);
+  line-height: 1.12;
+}
+
+.legal-site-shell :is(.legal-primary-card, .legal-contact-card, .legal-links-card, .legal-highlight-grid > div, .legal-content-grid article, .legal-contact-strip) {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #1d1a17;
+}
+
+.legal-site-shell :is(.detail-back-link, .legal-link-list a, .legal-contact-card a):hover {
+  color: var(--accent);
+}
+
+.legal-site-shell :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .legal-site-shell .detail-site-header {
+    padding-inline: 8px;
+  }
+
+  .legal-site-shell .wordmark img {
+    width: 29px;
+    height: 29px;
+  }
+
+  .legal-site-shell .detail-nav .nav-cta {
+    padding-inline: 8px;
+  }
+}

@@ -1,3 +1,4 @@
+import { contactEmail } from "./data/contact";
 import { copy, localPath } from "./lib/language";
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail } from "lucide-react";
 import PublicPageShell from "./components/PublicPageShell";
@@ -16,12 +17,11 @@ type LegalPageContent = {
   sections: LegalSection[];
 };
 
-const contactEmail = "info@stilloak-studio.com";
 
 const legalPages: Record<string, LegalPageContent> = {
   "/web-services-privacy": {
     eyebrow: copy("TILVOMA · PRIVATUMAS", "TILVOMA · PRIVACY"),
-    title: copy("Privatumo informacija", "Privacy information"),
+    title: copy("Privatumo politika", "Privacy policy"),
     description: copy("Kaip tvarkome svetainės projekto užklausos, pasiūlymo, mokėjimo ir projekto vykdymo duomenis.", "How we handle data relating to website enquiries, proposals, payments and project delivery."),
     highlights: [
       copy("Renkame tik paslaugai reikalingus duomenis", "We collect only the data needed to provide our services"),
@@ -185,7 +185,7 @@ export default function LegalInfoPage({ path }: { path: string }) {
   const page = legalPages[path] || legalPages["/web-services-terms"];
 
   return (
-    <PublicPageShell>
+    <PublicPageShell legal>
       <main className="detail-page legal-info-page">
         <section className="section legal-hero">
           <a className="detail-back-link" href={localPath("/")}><ArrowLeft size={17} /> {copy("Grįžti į pradžią", "Back to home")}</a>
@@ -229,7 +229,7 @@ export default function LegalInfoPage({ path }: { path: string }) {
           </div>
           <div className="legal-link-list">
             <a href={localPath("/web-services-details")}>{copy("Rekvizitai ", "Business details ")}<ArrowRight size={17} /></a>
-            <a href={localPath("/web-services-privacy")}>{copy("Privatumo informacija ", "Privacy information ")}<ArrowRight size={17} /></a>
+            <a href={localPath("/web-services-privacy")}>{copy("Privatumo politika ", "Privacy policy ")}<ArrowRight size={17} /></a>
             <a href={localPath("/cookie-policy")}>{copy("Slapukų politika ", "Cookie policy ")}<ArrowRight size={17} /></a>
             <a href={localPath("/web-services-terms")}>{copy("Paslaugų sąlygos ", "Terms of service ")}<ArrowRight size={17} /></a>
             <a href={localPath("/web-services-refunds")}>{copy("Atsisakymas ir grąžinimai ", "Cancellation and refunds ")}<ArrowRight size={17} /></a>

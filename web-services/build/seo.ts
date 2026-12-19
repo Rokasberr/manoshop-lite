@@ -1,3 +1,4 @@
+import { contactEmail } from "../src/data/contact";
 import type { Plugin } from "vite";
 import { renderSearchPage, searchPages } from "./search-pages";
 import { searchLinks, type SearchPath } from "../src/data/searchLinks";
@@ -46,8 +47,8 @@ const pages: Record<string, LocalizedPage> = {
     en: { title: "Business Details and Contact Information", description: "Public contact and VAT details for TILVOMA services." }
   },
   "/web-services-privacy": {
-    lt: { title: "Privatumo informacija", description: "Kaip TILVOMA tvarko užklausų, pasiūlymų ir projektų duomenis." },
-    en: { title: "Privacy Information", description: "How TILVOMA handles data relating to enquiries, proposals and project delivery." }
+    lt: { title: "Privatumo politika", description: "Kaip TILVOMA tvarko užklausų, pasiūlymų ir projektų duomenis." },
+    en: { title: "Privacy Policy", description: "How TILVOMA handles data relating to enquiries, proposals and project delivery." }
   },
   "/cookie-policy": {
     lt: { title: "Slapukų politika", description: "Kaip TILVOMA naudoja slapukus ir kaip pakeisti savo sutikimo nustatymus." },
@@ -80,7 +81,7 @@ const websiteData = {
       name: brand,
       url: `${origin}/`,
       logo: `${origin}/icon-512.png`,
-      email: "info@stilloak-studio.com",
+      email: contactEmail,
       telephone: "+37063843445",
       sameAs: [
         "https://www.facebook.com/profile.php?id=61593465884224",

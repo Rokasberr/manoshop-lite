@@ -1,10 +1,11 @@
+import { contactEmail } from "./data/contact";
 import { copy, localPath } from "./lib/language";
 import { ArrowLeft, ArrowRight, Check, Mail, Phone } from "lucide-react";
 import PublicPageShell from "./components/PublicPageShell";
 
 export default function BusinessDetailsPage() {
   return (
-    <PublicPageShell>
+    <PublicPageShell legal>
       <main className="detail-page business-details-page">
         <section className="section legal-hero">
           <a className="detail-back-link" href={localPath("/")}><ArrowLeft size={17} /> {copy("Grįžti į pradžią", "Back to home")}</a>
@@ -15,15 +16,15 @@ export default function BusinessDetailsPage() {
 
         <section className="section legal-card-grid">
           <article className="legal-primary-card">
-            <span>{copy("Paslaugų teikėjas", "Service provider")}</span>
-            <h2>Stilloak Studio</h2>
-            <div className="legal-detail-row"><Check size={18} /><div><small>{copy("Prekės ženklas", "Trading name")}</small><strong>Stilloak Studio</strong></div></div>
+            <span>{copy("Verslo rekvizitai", "Business details")}</span>
+            <h2>TILVOMA</h2>
+            <div className="legal-detail-row"><Check size={18} /><div><small>{copy("Prekės ženklas", "Trading name")}</small><strong>TILVOMA</strong></div></div>
             <div className="legal-detail-row"><Check size={18} /><div><small>{copy("PVM mokėtojo kodas", "VAT registration number")}</small><strong>LT100020711618</strong></div></div>
           </article>
 
           <article className="legal-contact-card">
             <span>{copy("Kontaktai", "Contact")}</span>
-            <a href="mailto:info@stilloak-studio.com"><Mail size={20} /><div><small>{copy("El. paštas", "Email")}</small><strong>info@stilloak-studio.com</strong></div></a>
+            <a href={`mailto:${contactEmail}`}><Mail size={20} /><div><small>{copy("El. paštas", "Email")}</small><strong>{contactEmail}</strong></div></a>
             <a href="tel:+37063843445"><Phone size={20} /><div><small>{copy("Telefonas", "Phone")}</small><strong>+370 638 43445</strong></div></a>
           </article>
         </section>
@@ -34,7 +35,8 @@ export default function BusinessDetailsPage() {
             <h2>{copy("Prieš užsakymą susipažinkite su paslaugų informacija.", "Review our service information before ordering.")}</h2>
           </div>
           <div className="legal-link-list">
-            <a href={localPath("/web-services-privacy")}>{copy("Privatumo informacija ", "Privacy information ")}<ArrowRight size={17} /></a>
+            <a href={localPath("/web-services-privacy")}>{copy("Privatumo politika ", "Privacy policy ")}<ArrowRight size={17} /></a>
+            <a href={localPath("/cookie-policy")}>{copy("Slapukų politika ", "Cookie policy ")}<ArrowRight size={17} /></a>
             <a href={localPath("/web-services-terms")}>{copy("Paslaugų sąlygos ", "Terms of service ")}<ArrowRight size={17} /></a>
             <a href={localPath("/web-services-refunds")}>{copy("Atsisakymas ir grąžinimai ", "Cancellation and refunds ")}<ArrowRight size={17} /></a>
           </div>

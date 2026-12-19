@@ -1,3 +1,4 @@
+import { contactEmail } from "./data/contact";
 import { HeroDesignCloud } from "./components/HeroDesignCloud";
 import LanguageSwitch from "./components/LanguageSwitch";
 import { copy, localPath } from "./lib/language";
@@ -70,7 +71,6 @@ const initialFormState: FormState = {
   website: ""
 };
 
-const contactEmail = "info@stilloak-studio.com";
 const contactPhone = "+370 638 43445";
 const contactPhoneHref = "tel:+37063843445";
 const mademoiselleUrl = "https://www.studiomademoiselle.com/";
