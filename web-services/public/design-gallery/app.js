@@ -2,7 +2,7 @@
 import { works } from "./works.js";
 
 const main = document.querySelector("main");
-const studio = "https://web.stilloak-studio.com/";
+const studio = "/#kontaktai";
 const projectUrl = (work) => `#darbas-${work.slug}`;
 const cover = (work) => `/design-gallery/assets/${work.slug}-cover.webp`;
 
@@ -58,7 +58,7 @@ function catalogue() {
     </section>
     <section class="service" id="paslauga"><div class="wrap service-inner">
       <div><p class="eyebrow"><span class="dot"></span> INDIVIDUALUS UI/UX DIZAINAS</p><h2>Tavo verslui.<br><em>Tavo stiliumi.</em></h2></div>
-      <div><p>Parengsime tavo prekės ženklui pritaikytą svetainės maketą kompiuteriui ir telefonui. Dizainą galėsi perduoti savo programuotojui.</p><a class="pill" href="${studio}">Susisiekti per „Stilloak Web“ <span aria-hidden="true">↗</span></a></div>
+      <div><p>Parengsime tavo prekės ženklui pritaikytą svetainės maketą kompiuteriui ir telefonui. Dizainą galėsi perduoti savo programuotojui.</p><a class="pill" href="${studio}">Susisiekti per „TILVOMA“ <span aria-hidden="true">↗</span></a></div>
     </div></section>`;
 
   const grid = main.querySelector(".grid");

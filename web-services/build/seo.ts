@@ -3,7 +3,7 @@ import { renderSearchPage, searchPages } from "./search-pages";
 import { searchLinks, type SearchPath } from "../src/data/searchLinks";
 
 const origin = "https://web.stilloak-studio.com";
-const brand = "Stilloak Web";
+const brand = "TILVOMA";
 const languages = ["lt", "en"] as const;
 type Language = (typeof languages)[number];
 type Metadata = { title: string; description: string };
@@ -18,7 +18,7 @@ const pages: Record<string, LocalizedPage> = {
     },
     en: {
       title: "Business Website Design & Development",
-      description: "Stilloak Web builds and redesigns business websites, online stores and booking systems. See our work, explore pricing and get a quote."
+      description: "TILVOMA builds and redesigns business websites, online stores and booking systems. See our work, explore pricing and get a quote."
     }
   },
   "/projects/stilloak-studio": {
@@ -42,24 +42,24 @@ const pages: Record<string, LocalizedPage> = {
     en: { title: "Nordcraft Home – Home Services Website Concept", description: "A home services website concept with examples of completed work, areas served and a route to request a quote." }
   },
   "/web-services-details": {
-    lt: { title: "Rekvizitai ir kontaktai", description: "Vieši Stilloak Web paslaugų kontaktiniai ir PVM rekvizitai." },
-    en: { title: "Business Details and Contact Information", description: "Public contact and VAT details for Stilloak Web services." }
+    lt: { title: "Rekvizitai ir kontaktai", description: "Vieši TILVOMA paslaugų kontaktiniai ir PVM rekvizitai." },
+    en: { title: "Business Details and Contact Information", description: "Public contact and VAT details for TILVOMA services." }
   },
   "/web-services-privacy": {
-    lt: { title: "Privatumo informacija", description: "Kaip Stilloak Web tvarko užklausų, pasiūlymų ir projektų duomenis." },
-    en: { title: "Privacy Information", description: "How Stilloak Web handles data relating to enquiries, proposals and project delivery." }
+    lt: { title: "Privatumo informacija", description: "Kaip TILVOMA tvarko užklausų, pasiūlymų ir projektų duomenis." },
+    en: { title: "Privacy Information", description: "How TILVOMA handles data relating to enquiries, proposals and project delivery." }
   },
   "/cookie-policy": {
-    lt: { title: "Slapukų politika", description: "Kaip Stilloak Web naudoja slapukus ir kaip pakeisti savo sutikimo nustatymus." },
-    en: { title: "Cookie Policy", description: "How Stilloak Web uses cookies and how to manage your consent settings." }
+    lt: { title: "Slapukų politika", description: "Kaip TILVOMA naudoja slapukus ir kaip pakeisti savo sutikimo nustatymus." },
+    en: { title: "Cookie Policy", description: "How TILVOMA uses cookies and how to manage your consent settings." }
   },
   "/web-services-terms": {
-    lt: { title: "Paslaugų sąlygos", description: "Stilloak Web projektų užsakymo, mokėjimo, darbų vykdymo ir perdavimo sąlygos." },
-    en: { title: "Terms of Service", description: "Terms for ordering, paying for and receiving a Stilloak Web project." }
+    lt: { title: "Paslaugų sąlygos", description: "TILVOMA projektų užsakymo, mokėjimo, darbų vykdymo ir perdavimo sąlygos." },
+    en: { title: "Terms of Service", description: "Terms for ordering, paying for and receiving a TILVOMA project." }
   },
   "/web-services-refunds": {
-    lt: { title: "Atsisakymas ir grąžinimai", description: "Kaip Stilloak Web nagrinėja projekto nutraukimo, atsisakymo ir lėšų grąžinimo prašymus." },
-    en: { title: "Cancellation and Refunds", description: "How Stilloak Web handles requests to terminate a project, withdraw or receive a refund." }
+    lt: { title: "Atsisakymas ir grąžinimai", description: "Kaip TILVOMA nagrinėja projekto nutraukimo, atsisakymo ir lėšų grąžinimo prašymus." },
+    en: { title: "Cancellation and Refunds", description: "How TILVOMA handles requests to terminate a project, withdraw or receive a refund." }
   }
 };
 
@@ -120,8 +120,8 @@ function pageHtml(template: string, path: string, language: Language) {
 
   if (page) {
     const url = `${origin}${localizedPath(path, language)}`;
-    const image = `${origin}/stilloak-home-share-${language}.jpg`;
-    const alt = language === "lt" ? "Stilloak Web pradžios puslapis su svetainių dizaino darbais" : "Stilloak Web homepage featuring a collage of website designs";
+    const image = `${origin}/tilvoma-share.jpg`;
+    const alt = language === "lt" ? "TILVOMA logotipas ir geometrinės prekės ženklo formos" : "TILVOMA logo and geometric brand artwork";
     const meta = {
       description: page.description,
       robots: isArchived ? "noindex, follow" : "index, follow, max-image-preview:large",
@@ -163,7 +163,7 @@ function pageHtml(template: string, path: string, language: Language) {
       head.push(`<script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>`);
     }
     if (path === "/") {
-      head.push('<link rel="preload" as="image" href="/stilloak-hero-designs.webp" />');
+      head.push('<link rel="preload" as="image" href="/tilvoma-hero.svg" />');
       if (language === "lt") {
         head.push(`<script type="application/ld+json">${JSON.stringify(websiteData)}</script>`);
       }

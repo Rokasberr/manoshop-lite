@@ -1,11 +1,11 @@
 {
-  "name": "Stilloak Web",
-  "short_name": "Stilloak Web",
-  "description": "Modernių verslo svetainių kūrimas Lietuvoje.",
+  "name": "TILVOMA",
+  "short_name": "TILVOMA",
+  "description": "Svetainių, el. parduotuvių ir verslo sistemų kūrimas.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f0e8",
-  "theme_color": "#f6f0e8",
+  "background_color": "#141414",
+  "theme_color": "#141414",
   "icons": [
     {
       "src": "/icon-192.png",

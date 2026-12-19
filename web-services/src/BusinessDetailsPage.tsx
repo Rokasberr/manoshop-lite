@@ -8,9 +8,9 @@ export default function BusinessDetailsPage() {
       <main className="detail-page business-details-page">
         <section className="section legal-hero">
           <a className="detail-back-link" href={localPath("/")}><ArrowLeft size={17} /> {copy("Grįžti į pradžią", "Back to home")}</a>
-          <span className="detail-eyebrow">{copy("STILLOAK WEB · REKVIZITAI", "STILLOAK WEB · BUSINESS DETAILS")}</span>
+          <span className="detail-eyebrow">{copy("TILVOMA · REKVIZITAI", "TILVOMA · BUSINESS DETAILS")}</span>
           <h1>{copy("Aiški informacija prieš pradedant projektą.", "Information to review before starting a project.")}</h1>
-          <p>{copy("Vieši Stilloak Web paslaugų kontaktiniai ir PVM rekvizitai.", "Public contact and VAT details for Stilloak Web services.")}</p>
+          <p>{copy("Vieši TILVOMA paslaugų kontaktiniai ir PVM rekvizitai.", "Public contact and VAT details for TILVOMA services.")}</p>
         </section>
 
         <section className="section legal-card-grid">

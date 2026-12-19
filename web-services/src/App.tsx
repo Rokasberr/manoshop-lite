@@ -1,4 +1,3 @@
-import { HeroDesignCloud } from "./components/HeroDesignCloud";
 import LanguageSwitch from "./components/LanguageSwitch";
 import { copy, localPath } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
@@ -300,7 +299,7 @@ function App() {
     form.maintenance && form.service !== "maintenance" && copy(`Pageidaujama priežiūra – ${maintenancePriceLabel}`, `Requested maintenance – ${maintenancePriceLabel}`)
   ].filter(Boolean).join("\n");
   const requestMessage = `${requestDetails}\n\n${form.message.trim()}`;
-  const mailtoSubject = encodeURIComponent(copy("Stilloak Web užklausa", "Stilloak Web enquiry"));
+  const mailtoSubject = encodeURIComponent(copy("TILVOMA užklausa", "TILVOMA enquiry"));
   const mailtoBody = encodeURIComponent(
     copy(`Sveiki,\n\n${requestMessage}\n\nVardas – ${form.name}\nEl. paštas – ${form.email}\nTelefonas – ${form.phone || "-"}${showBudget ? `\nBiudžetas – ${form.budget}` : ""}`, `Hello,\n\n${requestMessage}\n\nName – ${form.name}\nEmail – ${form.email}\nPhone – ${form.phone || "-"}${showBudget ? `\nBudget – ${form.budget}` : ""}`)
   );
@@ -460,9 +459,9 @@ function App() {
       <a className="cinema-skip" href="#turinys">{copy("Pereiti prie turinio", "Skip to content")}</a>
       <header className="cinema-header">
         <div className="cinema-wrap cinema-header-inner">
-          <a className="cinema-brand" href="#top" aria-label={copy("Stilloak Web pradžia", "Stilloak Web home")} onClick={(event) => navigateToSection(event, "#top")}>
-            <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
-            Stilloak Web Studio
+          <a className="cinema-brand" href="#top" aria-label={copy("TILVOMA pradžia", "TILVOMA home")} onClick={(event) => navigateToSection(event, "#top")}>
+            <span className="cinema-logo"><img src="/tilvoma-mark.svg" alt="" width="42" height="42" /></span>
+            TILVOMA
           </a>
           <div className="cinema-header-actions">
             <LanguageSwitch />
@@ -491,14 +490,11 @@ function App() {
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
-          <HeroDesignCloud />
+          <div className="cinema-hero-backdrop" aria-hidden="true" />
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
-              <a className="cinema-hero-price" href="#kainos" onClick={(event) => navigateToSection(event, "#kainos")}>
-                {copy("Svetainių atnaujinimas nuo ", "Website redesigns from ")}{webServices.refresh.price}
-              </a>
-              <h1 id="hero-title">{copy("Svetainės, kuriose klientui ", "Websites that make it easy ")}<span>{copy("lengva užsisakyti.", "to book or buy.")}</span></h1>
-              <p>{copy("Kuriame ir atnaujiname svetaines verslui. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.", "We build and redesign business websites. Your customers can enquire, book an appointment or shop right from their phone.")}</p>
+              <h1 id="hero-title">{copy("Svetainės ir ", "Websites and ")}<span>{copy("verslo sistemos", "business systems")}</span></h1>
+              <p>{copy("Kuriame svetaines, el. parduotuves ir rezervacijų sistemas. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.", "We build websites, online stores and booking systems. Your customers can enquire, book an appointment or shop right from their phone.")}</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
                   trackCta("hero", "quote");
@@ -618,7 +614,7 @@ function App() {
                         <h2 id="trust-title">{copy("Kas įeina į svetainės paruošimą", "What's included in your website setup")}</h2>
                         <p>{copy("Pasirūpiname svarbiausiais techniniais ir praktiniais dalykais, kad po paleidimo turėtumėte normaliai veikiančią verslo svetainę.", "We take care of the technical setup and practical details so your business website is ready to use at launch.")}</p>
                       </div>
-                      <span>{copy("Stilloak Web standartas", "The Stilloak Web standard")}</span>
+                      <span>{copy("TILVOMA standartas", "The TILVOMA standard")}</span>
                     </div>
                     <div className="trust-grid">
                       {trustSignals.map((signal) => (
@@ -820,8 +816,8 @@ function App() {
         <div className="cinema-wrap cinema-footer-layout">
           <div className="cinema-footer-bar">
             <a className="cinema-brand" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
-              <span className="cinema-logo"><img src="/stilloak-logo.svg" alt="" width="42" height="42" /></span>
-              Stilloak Web Studio
+              <span className="cinema-logo"><img src="/tilvoma-mark.svg" alt="" width="42" height="42" /></span>
+              TILVOMA
             </a>
             <div className="cinema-footer-contact">
               <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
@@ -856,7 +852,7 @@ function App() {
             {legalLinks.map(([label, href]) => <a key={href} href={localPath(href)}>{label}</a>)}
           </nav>
           <div className="cinema-footer-meta">
-            <p>{copy("© 2026 Stilloak Studio. Visos teisės saugomos.", "© 2026 Stilloak Studio. All rights reserved.")}</p>
+            <p>{copy("© 2026 TILVOMA. Visos teisės saugomos.", "© 2026 TILVOMA. All rights reserved.")}</p>
             <CookieConsentBanner inlineSettings />
           </div>
         </div>

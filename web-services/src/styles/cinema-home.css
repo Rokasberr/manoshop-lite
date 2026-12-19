@@ -1,10 +1,10 @@
 .cinema-home {
-  --cinema-black: #11100f;
+  --cinema-black: #141414;
   --cinema-ink: #211a16;
-  --cinema-paper: #f3ece0;
-  --cinema-light: #fff8f1;
+  --cinema-paper: #f2e5cf;
+  --cinema-light: #f7ead5;
   --cinema-muted: #d7cac0;
-  --cinema-gold: #edbe80;
+  --cinema-gold: #e9c083;
   --cinema-gutter: clamp(20px, 5vw, 76px);
   --cinema-line: #b6a48e40;
   min-height: 100vh;
@@ -76,21 +76,7 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.cinema-logo {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  border-radius: 28%;
-  box-shadow: 0 2px 16px #f4bf7830;
-}
 .cinema-logo img { display: block; }
-.cinema-logo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(130deg, #fff4d739, transparent 47%, #f8c78426 70%, transparent 90%);
-  pointer-events: none;
-}
 .cinema-nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 30px); }
 .cinema-nav a {
   display: inline-flex;
@@ -109,35 +95,13 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: #11100f;
+  background: var(--cinema-black);
 }
 .cinema-hero-backdrop {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 47%;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, #11100f 6%, #11100f 31%, #11100f20 76%),
-    radial-gradient(ellipse at 86% 27%, #754a30 0%, #3b251a 49%, #17110e 78%, #11100f 100%);
-}
-.cinema-hero-cloud {
-  position: absolute;
-  inset: 1% 1% 1% 47%;
-  perspective: 1000px;
-}
-.cinema-hero-card {
-  position: absolute;
-  aspect-ratio: 20 / 13;
-  border-radius: 3px;
-  outline: 1px solid #e6c6ad38;
-  background: #291c16 url("/stilloak-hero-designs.webp") no-repeat;
-  background-size: 500% 300%;
-  box-shadow: 0 1px 3px #f4c18b20, 7px 15px 28px #100905b0;
-  transform: translate(-50%, -50%) rotateY(var(--card-yaw)) rotateZ(var(--card-roll));
-}
-@keyframes cinema-hero-card-drift {
-  0% { opacity: 0; transform: translate(-50%, calc(-50% + 28px)) rotateY(calc(var(--card-yaw) + 15deg)) rotateZ(var(--card-roll)); }
-  20% { opacity: 1; }
-  55% { transform: translate(-50%, calc(-50% + var(--card-drift))) rotateY(calc(var(--card-yaw) - 13deg)) rotateZ(var(--card-roll)); }
+  background: url("/tilvoma-hero.svg") right center / cover no-repeat;
 }
 .cinema-hero-layout {
   position: relative;
@@ -147,16 +111,6 @@
   padding-block: 36px;
 }
 .cinema-hero-copy { position: relative; z-index: 1; max-width: min(57%, 680px); padding-block: 18px; }
-.cinema-hero-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  margin-bottom: 12px;
-  color: var(--cinema-gold);
-  font-weight: 580;
-}
-.cinema-hero-price::before { content: ""; width: 30px; height: 1px; background: currentColor; }
 .cinema-hero h1 {
   font-size: clamp(2.55rem, 5.05vw, 5rem);
   max-width: 15ch;
@@ -196,7 +150,7 @@
   padding: 10px 20px;
   border: 1px solid #eed9bc;
   border-radius: 8px;
-  background: linear-gradient(145deg, #f8d7a5, #cf9a58);
+  background: var(--cinema-paper);
   color: #281c14;
   font: inherit;
   font-weight: 720;
@@ -776,11 +730,11 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
   .cinema-hero h1 { font-size: clamp(2.4rem, 9.5vw, 3.7rem); }
   .cinema-hero-backdrop {
     position: relative;
+    inset: auto;
     order: 1;
-    min-height: clamp(245px, 78vw, 440px);
-    background: radial-gradient(ellipse at 56% 44%, #62402c, #11100f 76%);
+    min-height: clamp(138px, 42vw, 260px);
+    background-position: right 66%;
   }
-  .cinema-hero-cloud { inset: 0 0 0 0; }
 }
 
 @media (max-width: 600px) {
@@ -822,7 +776,6 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
 
 @media (prefers-reduced-motion: no-preference) {
   .cinema-hero-copy { animation: cinema-enter 650ms ease-out both; }
-  .cinema-hero-card { animation: cinema-hero-card-drift 4.35s cubic-bezier(.22, .61, .36, 1) var(--card-delay) both; }
   @keyframes cinema-enter {
     from { opacity: 0; transform: translateY(11px); }
     to { opacity: 1; transform: none; }

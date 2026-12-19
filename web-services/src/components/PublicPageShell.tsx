@@ -14,9 +14,9 @@ export default function PublicPageShell({ children }: PublicPageShellProps) {
   return (
     <div className="site-shell detail-site-shell">
       <header className="site-header detail-site-header">
-        <a className="wordmark" href={localPath("/")} aria-label={copy("Stilloak Web pradžia", "Stilloak Web home")}>
-          <strong>Stilloak</strong>
-          <span>Web Studio</span>
+        <a className="wordmark" href={localPath("/")} aria-label={copy("TILVOMA pradžia", "TILVOMA home")}>
+          <img src="/tilvoma-mark.svg" width="36" height="36" alt="" />
+          <strong>TILVOMA</strong>
         </a>
 
         <nav className="nav detail-nav" aria-label={copy("Pagrindinė navigacija", "Main navigation")}>
@@ -35,8 +35,8 @@ export default function PublicPageShell({ children }: PublicPageShellProps) {
       <footer className="site-footer">
         <div className="footer-brand-block">
           <a className="wordmark footer-wordmark" href={localPath("/")}>
-            <strong>Stilloak</strong>
-            <span>Web Studio</span>
+            <img src="/tilvoma-mark.svg" width="36" height="36" alt="" />
+            <strong>TILVOMA</strong>
           </a>
           <p>{copy("Svetainės, kurios padeda verslui atrodyti profesionaliai ir augti.", "Websites that help businesses present themselves professionally and grow.")}</p>
         </div>
@@ -47,8 +47,8 @@ export default function PublicPageShell({ children }: PublicPageShellProps) {
           <a href="tel:+37063843445">{contactPhone}</a>
         </div>
         <div>
-          <span className="footer-label">Stilloak Studio</span>
-          <p>{copy("© 2026 Stilloak Studio. Visos teisės saugomos.", "© 2026 Stilloak Studio. All rights reserved.")}</p>
+          <span className="footer-label">TILVOMA</span>
+          <p>{copy("© 2026 TILVOMA. Visos teisės saugomos.", "© 2026 TILVOMA. All rights reserved.")}</p>
         </div>
       </footer>
     </div>

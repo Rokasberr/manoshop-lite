@@ -20,7 +20,7 @@ const contactEmail = "info@stilloak-studio.com";
 
 const legalPages: Record<string, LegalPageContent> = {
   "/web-services-privacy": {
-    eyebrow: copy("STILLOAK WEB · PRIVATUMAS", "STILLOAK WEB · PRIVACY"),
+    eyebrow: copy("TILVOMA · PRIVATUMAS", "TILVOMA · PRIVACY"),
     title: copy("Privatumo informacija", "Privacy information"),
     description: copy("Kaip tvarkome svetainės projekto užklausos, pasiūlymo, mokėjimo ir projekto vykdymo duomenis.", "How we handle data relating to website enquiries, proposals, payments and project delivery."),
     highlights: [
@@ -61,7 +61,7 @@ const legalPages: Record<string, LegalPageContent> = {
     ]
   },
   "/cookie-policy": {
-    eyebrow: copy("STILLOAK WEB · SLAPUKAI", "STILLOAK WEB · COOKIES"),
+    eyebrow: copy("TILVOMA · SLAPUKAI", "TILVOMA · COOKIES"),
     title: copy("Slapukų politika", "Cookie policy"),
     description: copy("Aiškiai paaiškiname, kokias slapukų kategorijas naudojame ir kaip galite valdyti savo pasirinkimą.", "The categories of cookies we use and how to manage your preferences."),
     highlights: [
@@ -97,7 +97,7 @@ const legalPages: Record<string, LegalPageContent> = {
     ]
   },
   "/web-services-terms": {
-    eyebrow: copy("STILLOAK WEB · PASLAUGŲ SĄLYGOS", "STILLOAK WEB · TERMS OF SERVICE"),
+    eyebrow: copy("TILVOMA · PASLAUGŲ SĄLYGOS", "TILVOMA · TERMS OF SERVICE"),
     title: copy("Paslaugų sąlygos", "Terms of service"),
     description: copy("Pasiūlymo, mokėjimų, darbų, pakeitimų ir projekto perdavimo tvarka.", "How proposals, payments, work, revisions and project handover are handled."),
     highlights: [
@@ -144,7 +144,7 @@ const legalPages: Record<string, LegalPageContent> = {
     ]
   },
   "/web-services-refunds": {
-    eyebrow: copy("STILLOAK WEB · ATSISAKYMAS IR GRĄŽINIMAI", "STILLOAK WEB · CANCELLATION AND REFUNDS"),
+    eyebrow: copy("TILVOMA · ATSISAKYMAS IR GRĄŽINIMAI", "TILVOMA · CANCELLATION AND REFUNDS"),
     title: copy("Atsisakymas ir grąžinimai", "Cancellation and refunds"),
     description: copy("Kaip nagrinėjami projekto nutraukimo, atsisakymo ir sumokėtų lėšų grąžinimo prašymai.", "How we handle requests to terminate a project, withdraw or receive a refund."),
     highlights: [
