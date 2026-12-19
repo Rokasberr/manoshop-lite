@@ -23,7 +23,7 @@ export default function BusinessDetailsPage() {
 
           <article className="legal-contact-card">
             <span>{copy("Kontaktai", "Contact")}</span>
-            <a href="mailto:labas@stilloak-studio.com"><Mail size={20} /><div><small>{copy("El. paštas", "Email")}</small><strong>labas@stilloak-studio.com</strong></div></a>
+            <a href="mailto:info@stilloak-studio.com"><Mail size={20} /><div><small>{copy("El. paštas", "Email")}</small><strong>info@stilloak-studio.com</strong></div></a>
             <a href="tel:+37063843445"><Phone size={20} /><div><small>{copy("Telefonas", "Phone")}</small><strong>+370 638 43445</strong></div></a>
           </article>
         </section>

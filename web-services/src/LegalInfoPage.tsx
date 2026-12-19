@@ -16,7 +16,7 @@ type LegalPageContent = {
   sections: LegalSection[];
 };
 
-const contactEmail = "labas@stilloak-studio.com";
+const contactEmail = "info@stilloak-studio.com";
 
 const legalPages: Record<string, LegalPageContent> = {
   "/web-services-privacy": {

@@ -7,7 +7,7 @@ type PublicPageShellProps = {
   children: ReactNode;
 };
 
-const contactEmail = "labas@stilloak-studio.com";
+const contactEmail = "info@stilloak-studio.com";
 const contactPhone = "+370 638 43445";
 
 export default function PublicPageShell({ children }: PublicPageShellProps) {

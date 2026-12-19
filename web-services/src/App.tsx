@@ -70,7 +70,7 @@ const initialFormState: FormState = {
   website: ""
 };
 
-const contactEmail = "labas@stilloak-studio.com";
+const contactEmail = "info@stilloak-studio.com";
 const contactPhone = "+370 638 43445";
 const contactPhoneHref = "tel:+37063843445";
 const mademoiselleUrl = "https://www.studiomademoiselle.com/";
