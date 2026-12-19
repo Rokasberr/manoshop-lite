@@ -8,3 +8,15 @@
 
 .hero-product .floating-note{pointer-events:none}
 @media(max-width:620px){.hero-product .floating-note{display:none}}
+
+.marketing-footer-credit {
+  display: grid;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.marketing-footer-credit a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

@@ -109,7 +109,7 @@ const projects = [
     key: "reset",
     name: "RESET by Stilloak",
     category: copy("Įpročių ir dienos rutinos platforma", "Habit and daily routine platform"),
-    description: copy("Susikurk dienos rutiną, žymėk įpročius ir sek pažangą su 7, 30, 60 arba 90 dienų programa. Kontrolinį sąrašą gali išbandyti be paskyros.", "Build a daily routine, log habits and track progress with a 7, 30, 60 or 90 day program. Try the checklist without an account."),
+    description: copy("TILVOMA sukurta įpročių ir dienos rutinos sistema. Joje galima žymėti įpročius, sekti pažangą ir išbandyti dienos kontrolinį sąrašą be paskyros.", "A habit and daily routine system built by TILVOMA. Track habits, follow your progress and try the daily checklist without an account."),
     href: "https://reset.stilloak-studio.com/",
     service: "saas",
     image: "reset"
