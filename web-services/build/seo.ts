@@ -163,7 +163,7 @@ function pageHtml(template: string, path: string, language: Language) {
       head.push(`<script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>`);
     }
     if (path === "/") {
-      head.push('<link rel="preload" as="image" href="/tilvoma-hero.svg" />');
+      head.push('<link rel="preload" as="image" href="/stilloak-hero-designs.webp" />');
       if (language === "lt") {
         head.push(`<script type="application/ld+json">${JSON.stringify(websiteData)}</script>`);
       }

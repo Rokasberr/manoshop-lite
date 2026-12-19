@@ -56,7 +56,7 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
-  background: #101012ed;
+  background: #161412ed;
   border-bottom: 1px solid var(--cinema-line);
   backdrop-filter: blur(14px);
 }
@@ -73,10 +73,24 @@
   gap: 10px;
   color: var(--cinema-light);
   font-size: .97rem;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: .12em;
   white-space: nowrap;
 }
-.cinema-logo img { display: block; }
+.cinema-logo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e9d4b440;
+  border-radius: 9px;
+  background: #171411;
+}
+.cinema-logo img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
 .cinema-nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 30px); }
 .cinema-nav a {
   display: inline-flex;
@@ -99,9 +113,31 @@
 }
 .cinema-hero-backdrop {
   position: absolute;
-  inset: 0 0 0 47%;
+  inset: 0;
   pointer-events: none;
-  background: url("/tilvoma-hero.svg") right center / cover no-repeat;
+  background:
+    linear-gradient(90deg, #141414 8%, #141414 36%, #14141400 67%),
+    radial-gradient(ellipse at 78% 39%, #483127 0%, #26201a 53%, #141414 80%);
+}
+.cinema-hero-cloud {
+  position: absolute;
+  inset: 4% 2% 4% 46%;
+  perspective: 1000px;
+}
+.cinema-hero-card {
+  position: absolute;
+  aspect-ratio: 20 / 13;
+  border-radius: 3px;
+  outline: 1px solid #e9d4b459;
+  background: #291c16 url("/stilloak-hero-designs.webp") no-repeat;
+  background-size: 500% 300%;
+  box-shadow: 0 1px 3px #f4c18b20, 7px 15px 28px #100905b0;
+  transform: translate(-50%, -50%) rotateY(var(--card-yaw)) rotateZ(var(--card-roll));
+}
+@keyframes cinema-hero-card-drift {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% + 28px)) rotateY(calc(var(--card-yaw) + 15deg)) rotateZ(var(--card-roll)); }
+  20% { opacity: 1; }
+  55% { transform: translate(-50%, calc(-50% + var(--card-drift))) rotateY(calc(var(--card-yaw) - 13deg)) rotateZ(var(--card-roll)); }
 }
 .cinema-hero-layout {
   position: relative;
@@ -110,7 +146,7 @@
   min-height: clamp(510px, 44vw, 680px);
   padding-block: 36px;
 }
-.cinema-hero-copy { position: relative; z-index: 1; max-width: min(57%, 680px); padding-block: 18px; }
+.cinema-hero-copy { position: relative; z-index: 1; max-width: min(48%, 610px); padding-block: 18px; }
 .cinema-hero h1 {
   font-size: clamp(2.55rem, 5.05vw, 5rem);
   max-width: 15ch;
@@ -732,9 +768,10 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
     position: relative;
     inset: auto;
     order: 1;
-    min-height: clamp(138px, 42vw, 260px);
-    background-position: right 66%;
+    min-height: clamp(270px, 85vw, 460px);
+    background: radial-gradient(ellipse at 56% 44%, #483127, #141414 76%);
   }
+  .cinema-hero-cloud { inset: 4% 3% 6%; }
 }
 
 @media (max-width: 600px) {
@@ -776,6 +813,7 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
 
 @media (prefers-reduced-motion: no-preference) {
   .cinema-hero-copy { animation: cinema-enter 650ms ease-out both; }
+  .cinema-hero-card { animation: cinema-hero-card-drift 4.35s cubic-bezier(.22, .61, .36, 1) var(--card-delay) both; }
   @keyframes cinema-enter {
     from { opacity: 0; transform: translateY(11px); }
     to { opacity: 1; transform: none; }

@@ -1,3 +1,4 @@
+import { HeroDesignCloud } from "./components/HeroDesignCloud";
 import LanguageSwitch from "./components/LanguageSwitch";
 import { copy, localPath } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
@@ -490,7 +491,7 @@ function App() {
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
-          <div className="cinema-hero-backdrop" aria-hidden="true" />
+          <HeroDesignCloud />
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
               <h1 id="hero-title">{copy("Svetainės ir ", "Websites and ")}<span>{copy("verslo sistemos", "business systems")}</span></h1>
