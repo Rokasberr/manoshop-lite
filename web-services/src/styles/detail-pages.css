@@ -475,10 +475,10 @@
 
 .legal-site-shell {
   color-scheme: dark;
-  --text: #f7ead5;
-  --muted: #d7cac0;
+  --text: #cbbba5;
+  --muted: #afa397;
   --line: #b6a48e40;
-  --accent: #e9c083;
+  --accent: #bda17a;
   --shadow-soft: none;
   color: var(--text);
   background: #141414;
@@ -515,10 +515,10 @@
 }
 
 .legal-site-shell :is(.nav-cta, .legal-contact-strip .button) {
-  border: 1px solid #eed9bc;
+  border: 1px solid #ab9476;
   border-radius: 8px;
   color: #281c14;
-  background: #f2e5cf;
+  background: #c3ad8e;
 }
 
 .legal-site-shell .detail-site-header > .language-switch {
@@ -554,6 +554,19 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: #1d1a17;
+}
+
+.legal-site-shell .legal-contact-strip,
+.legal-site-shell .site-footer .footer-wordmark strong {
+  color: var(--text);
+}
+
+.legal-site-shell .site-footer :is(.footer-brand-block > p, a:not(.wordmark)) {
+  color: var(--muted);
+}
+
+.legal-site-shell .site-footer :is(.footer-label, a:not(.wordmark):hover, a:not(.wordmark):focus-visible) {
+  color: var(--accent);
 }
 
 .legal-site-shell :is(.detail-back-link, .legal-link-list a, .legal-contact-card a):hover {
