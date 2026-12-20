@@ -334,6 +334,21 @@
   line-height: .96;
   letter-spacing: -.065em;
 }
+.cinema-project-credit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--cinema-muted);
+  font-size: .875rem;
+}
+.cinema-project-credit img { flex: none; }
+.cinema-project-credit a {
+  color: var(--cinema-gold);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 .cinema-project-copy p { margin-top: 14px; max-width: 40ch; color: var(--cinema-muted); }
 .cinema-project-actions { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 11px; }
 .cinema-project-screens {

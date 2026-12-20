@@ -109,7 +109,7 @@ const projects = [
     key: "reset",
     name: "RESET by Stilloak",
     category: copy("Įpročių ir dienos rutinos platforma", "Habit and daily routine platform"),
-    description: copy("TILVOMA sukurta įpročių ir dienos rutinos sistema. Joje galima žymėti įpročius, sekti pažangą ir išbandyti dienos kontrolinį sąrašą be paskyros.", "A habit and daily routine system built by TILVOMA. Track habits, follow your progress and try the daily checklist without an account."),
+    description: copy("Įpročių ir dienos rutinos sistema. Joje galima žymėti įpročius, sekti pažangą ir išbandyti dienos kontrolinį sąrašą be paskyros.", "A habit and daily routine system. Track habits, follow your progress and try the daily checklist without an account."),
     href: "https://reset.stilloak-studio.com/",
     service: "saas",
     image: "reset"
@@ -535,6 +535,10 @@ function App() {
                   <div className="cinema-project-copy" data-reveal>
                     <span className="cinema-project-category">{category}</span>
                     <h3>{name}</h3>
+                    <div className="cinema-project-credit">
+                      <img src="/tilvoma-mark.svg" width="22" height="22" alt="" />
+                      <span>{copy("Sukūrė ", "Built by ")}<a href="https://tilvoma.lt/">tilvoma.lt</a></span>
+                    </div>
                     <p>{description}</p>
                     <div className="cinema-project-actions">
                       <a className="cinema-text-link" href={href} target="_blank" rel="noopener noreferrer"

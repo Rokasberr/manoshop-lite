@@ -53,7 +53,7 @@ export const searchPages: Record<SearchPath, SearchPage> = {
 const featured = [
   { title: "Studio Mademoiselle", text: "Grožio studija su paslaugų ir kainų pristatymu bei vizitų rezervacija internetu.", image: "studiomademoiselle-devices", url: "https://www.studiomademoiselle.com/" },
   { title: "Stilloak Studio", text: "Finansų ir produktyvumo platforma biudžetui, išlaidoms ir taupymo tikslams sekti.", image: "stilloak-studio-devices", url: "https://stilloak-studio.com/" },
-  { title: "RESET by Stilloak", text: "TILVOMA sukurta dienos rutinos sistema su įpročių žymėjimu, pažangos stebėjimu ir kontroliniu sąrašu.", image: "reset-devices", url: "https://reset.stilloak-studio.com/" }
+  { title: "RESET by Stilloak", text: "Dienos rutinos sistema su įpročių žymėjimu, pažangos stebėjimu ir kontroliniu sąrašu.", image: "reset-devices", url: "https://reset.stilloak-studio.com/" }
 ];
 
 const priceServices = ["website", "refresh", "booking", "shop", "saas", "maintenance"] as const;
@@ -69,7 +69,7 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
     "/svetainiu-kurimas": "",
     "/svetainiu-atnaujinimas": "",
     "/kainos": `<dl class="search-prices">${priceServices.map((key) => `<div><dt>${escape(webServices[key].title)}</dt><dd>${escape(price(key))}</dd></div>`).join("")}</dl>`,
-    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
+    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>Sukūrė <a href="https://tilvoma.lt/">tilvoma.lt</a></p><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
     "/kontaktai": `<ul class="search-contacts"><li><a href="tel:+37063843445">+370 638 43445</a></li><li><a href="mailto:${contactEmail}">${contactEmail}</a></li></ul>`
   };
   return `<!doctype html>
