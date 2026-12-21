@@ -80,16 +80,27 @@ app.post(
   handleWebServiceStripeWebhook
 );
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (isAllowedOrigin(origin, allowedOrigins)) {
-        return callback(null, true);
-      }
+const webServiceRequestsPath = "/api/web-service-requests";
 
-      return callback(new Error("CORS origin neleidžiamas."));
-    },
-    credentials: true,
+app.use(
+  cors((req, callback) => {
+    const origin = req.get("Origin");
+    const isTilvomaWebRequest =
+      origin === "https://tilvoma.lt" &&
+      ((req.path === webServiceRequestsPath &&
+        (req.method === "POST" ||
+          (req.method === "OPTIONS" && req.get("Access-Control-Request-Method") === "POST"))) ||
+        req.path.startsWith(`${webServiceRequestsPath}/proposal/`));
+
+    if (isTilvomaWebRequest) {
+      return callback(null, { origin: true });
+    }
+
+    if (isAllowedOrigin(origin, allowedOrigins)) {
+      return callback(null, { origin: true, credentials: true });
+    }
+
+    return callback(new Error("CORS origin neleidžiamas."));
   })
 );
 app.use(securityHeaders);
@@ -126,7 +137,7 @@ app.use("/api/launch-soon", launchSoonRoutes);
 app.use("/api/business", businessRoutes);
 app.use("/api/stores", storeRoutes);
 app.use("/api/member-resources", memberResourceRoutes);
-app.use("/api/web-service-requests", webServiceRequestRoutes);
+app.use(webServiceRequestsPath, webServiceRequestRoutes);
 app.use("/api/email-events", emailEventRoutes);
 
 app.use(notFound);
