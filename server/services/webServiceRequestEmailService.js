@@ -2,23 +2,20 @@ const {
   getEmailTransport,
   getTransportConfig,
   isEmailTransportConfigured,
-  isFullEmailTransportConfigured,
   normalizeEmailTransportError,
 } = require("../utils/emailTransport");
 const {
-  getBrevoEmailConfig,
   isBrevoEmailConfigured,
   parseEmailIdentity,
   sendBrevoTransactionalEmail,
 } = require("../utils/brevoEmail");
 
-const COMPANY_NAME = process.env.COMPANY_NAME?.trim() || "Stilloak Studio";
-const WEB_ORDERS_FROM_EMAIL =
-  process.env.WEB_ORDERS_FROM_EMAIL?.trim() || "Stilloak Studio <labas@stilloak-studio.com>";
-const WEB_PUBLIC_URL = (process.env.WEB_PUBLIC_URL?.trim() || "https://web.stilloak-studio.com").replace(/\/+$/, "");
+const TILVOMA_EMAIL = "info@tilvoma.lt";
+const WEB_ORDERS_FROM_EMAIL = { name: "TILVOMA", email: TILVOMA_EMAIL };
+const WEB_PUBLIC_URL = "https://tilvoma.lt";
 const WEB_ADMIN_ORDERS_URL =
   process.env.WEB_ORDERS_ADMIN_URL?.trim() || "https://stilloak-studio.com/admin/web-orders";
-const WEB_LOGO_URL = `${WEB_PUBLIC_URL}/stilloak-logo.svg`;
+const WEB_LOGO_URL = `${WEB_PUBLIC_URL}/tilvoma-mark.svg`;
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -42,27 +39,17 @@ const formatPrice = (value) => {
 };
 
 const getNotificationRecipient = () => {
-  const configuredRecipient = process.env.WEB_ORDERS_NOTIFY_EMAIL?.trim() || "";
-  if (configuredRecipient) {
-    return parseEmailIdentity(configuredRecipient).email;
-  }
-
-  const brevoSender = getBrevoEmailConfig().sender;
-  if (brevoSender?.email) {
-    return brevoSender.email;
-  }
-
-  return parseEmailIdentity(getTransportConfig().from).email;
+  return parseEmailIdentity(process.env.WEB_ORDERS_NOTIFY_EMAIL).email || TILVOMA_EMAIL;
 };
 
 const buildBrandHeader = (eyebrow) => `
   <table role="presentation" align="center" style="width:100%;border-collapse:collapse;margin:0 0 28px;text-align:center;">
     <tr>
       <td style="width:54px;vertical-align:middle;">
-        <img src="${escapeHtml(WEB_LOGO_URL)}" width="44" height="44" alt="Stilloak Web" style="display:block;width:44px;height:44px;border:0;outline:none;text-decoration:none;" />
+        <img src="${escapeHtml(WEB_LOGO_URL)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;outline:none;text-decoration:none;" />
       </td>
       <td style="vertical-align:middle;padding-left:12px;text-align:center;">
-        <div style="font-size:19px;line-height:1.1;font-weight:700;letter-spacing:-0.03em;color:#201d19;">Stilloak <span style="color:#8a5a39;font-weight:600;">Web</span></div>
+        <div style="font-size:19px;line-height:1.1;font-weight:700;letter-spacing:-0.03em;color:#201d19;">TILVOMA</div>
         <div style="margin-top:5px;font-size:10px;line-height:1.3;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8b7b6c;">${escapeHtml(eyebrow)}</div>
       </td>
     </tr>
@@ -74,7 +61,7 @@ const buildCustomerEmail = (request) => {
   const customerName = String(request.name || "").trim() || "kliente";
   const packageName = String(request.packageName || "").trim() || "Svetainės kūrimas";
   const basePrice = formatPrice(request.basePrice);
-  const subject = `Stilloak Web: užsakymas ${requestNumber} gautas`;
+  const subject = `TILVOMA – gavome jūsų užklausą ${requestNumber}`;
   const text = [
     `Sveiki, ${customerName},`,
     "",
@@ -87,8 +74,8 @@ const buildCustomerEmail = (request) => {
     "",
     "Peržiūrėsime projekto informaciją ir susisieksime dėl kitų žingsnių.",
     "",
-    "Stilloak Web",
-    COMPANY_NAME,
+    "TILVOMA",
+    WEB_PUBLIC_URL,
   ]
     .filter(Boolean)
     .join("\n");
@@ -106,7 +93,7 @@ const buildCustomerEmail = (request) => {
           ${buildBrandHeader("Užklausa sėkmingai gauta")}
           <div style="display:inline-block;margin:0 0 14px;padding:7px 11px;border-radius:999px;background:#f0e4d7;color:#765039;font-size:11px;font-weight:700;letter-spacing:.04em;">${safeNumber}</div>
           <h1 style="margin:0;font-size:30px;line-height:1.2;letter-spacing:-.035em;color:#201d19;text-align:center;">Ačiū, ${safeName}.</h1>
-          <p style="margin:14px 0 0;font-size:15px;line-height:1.75;color:#665e56;text-align:center;">Jūsų svetainės kūrimo užklausa jau mūsų sistemoje. Peržiūrėsime informaciją ir susisieksime dėl projekto apimties, termino bei kitų žingsnių.</p>
+          <p style="margin:14px 0 0;font-size:15px;line-height:1.75;color:#665e56;text-align:center;">Jūsų užklausa jau mūsų sistemoje. Peržiūrėsime informaciją ir susisieksime dėl projekto apimties, termino bei kitų žingsnių.</p>
         </div>
 
         <div style="padding:20px 32px 30px;text-align:center;">
@@ -129,7 +116,7 @@ const buildCustomerEmail = (request) => {
         </div>
 
         <div style="padding:18px 32px;background:#201d19;color:#d9cec2;font-size:11px;line-height:1.6;text-align:center;">
-          Stilloak Web · ${escapeHtml(COMPANY_NAME)} · <a href="${escapeHtml(WEB_PUBLIC_URL)}" style="color:#f0d9c4;text-decoration:none;">web.stilloak-studio.com</a>
+          TILVOMA · <a href="${escapeHtml(WEB_PUBLIC_URL)}" style="color:#f0d9c4;text-decoration:none;">tilvoma.lt</a>
         </div>
       </div>
     </div>
@@ -143,9 +130,9 @@ const buildAdminEmail = (request) => {
   const customerName = String(request.name || "").trim();
   const packageName = String(request.packageName || "").trim() || "Svetainės kūrimas";
   const basePrice = formatPrice(request.basePrice);
-  const subject = `Naujas Stilloak Web užsakymas — ${requestNumber}`;
+  const subject = `Nauja TILVOMA užklausa – ${requestNumber}`;
   const text = [
-    "Naujas Stilloak Web užsakymas.",
+    "Gauta nauja TILVOMA užklausa.",
     "",
     `Numeris: ${requestNumber}`,
     `Klientas: ${customerName}`,
@@ -224,7 +211,7 @@ const buildAdminEmail = (request) => {
         </div>
 
         <div style="padding:18px 32px;background:#f3ece4;color:#786d63;font-size:11px;line-height:1.6;">
-          Stilloak Web pardavimų pranešimas · ${escapeHtml(COMPANY_NAME)}
+          TILVOMA · Pranešimas apie užklausą
         </div>
       </div>
     </div>
@@ -233,19 +220,18 @@ const buildAdminEmail = (request) => {
   return { subject, text, html };
 };
 
-const sendThroughSmtp = async ({ to, replyTo, email, fromOverride = "" }) => {
-  const { from, socketTimeout = 15000 } = getTransportConfig();
+const sendThroughSmtp = async ({ to, replyTo, email }) => {
+  const { socketTimeout = 15000 } = getTransportConfig();
   const transport = getEmailTransport();
   const maxWaitMs = Math.max(socketTimeout, 15000);
-  const effectiveFrom = fromOverride || from;
   let timeoutId = null;
 
   try {
     await Promise.race([
       transport.sendMail({
-        from: effectiveFrom,
+        from: { name: WEB_ORDERS_FROM_EMAIL.name, address: WEB_ORDERS_FROM_EMAIL.email },
         to,
-        ...(replyTo ? { replyTo } : {}),
+        ...(replyTo ? { replyTo: { name: replyTo.name, address: replyTo.email } } : {}),
         subject: email.subject,
         text: email.text,
         html: email.html,
@@ -272,7 +258,7 @@ const sendThroughSmtp = async ({ to, replyTo, email, fromOverride = "" }) => {
   return { sent: true, provider: "smtp" };
 };
 
-const sendTransactional = async ({ to, replyTo, email, tags, senderOverride = null }) => {
+const sendTransactional = async ({ to, replyTo, email, tags }) => {
   if (isBrevoEmailConfigured()) {
     const result = await sendBrevoTransactionalEmail({
       to,
@@ -281,7 +267,7 @@ const sendTransactional = async ({ to, replyTo, email, tags, senderOverride = nu
       text: email.text,
       html: email.html,
       tags,
-      senderOverride,
+      senderOverride: WEB_ORDERS_FROM_EMAIL,
     });
 
     return { sent: true, provider: "brevo-api", messageId: result?.messageId || null };
@@ -294,63 +280,20 @@ const sendTransactional = async ({ to, replyTo, email, tags, senderOverride = nu
   return sendThroughSmtp({ to, replyTo, email });
 };
 
-const sendAdminNotification = async ({ to, replyTo, email, tags }) => {
-  if (isBrevoEmailConfigured()) {
-    try {
-      const result = await sendBrevoTransactionalEmail({
-        to,
-        replyTo,
-        subject: email.subject,
-        text: email.text,
-        html: email.html,
-        tags: [...tags, "branded-html"],
-        senderOverride: WEB_ORDERS_FROM_EMAIL,
-      });
-
-      return {
-        sent: true,
-        provider: "brevo-api",
-        messageId: result?.messageId || null,
-      };
-    } catch (brevoError) {
-      if (!isFullEmailTransportConfigured()) {
-        throw brevoError;
-      }
-    }
-  }
-
-  if (isFullEmailTransportConfigured()) {
-    const { user, from } = getTransportConfig();
-    return sendThroughSmtp({
-      to,
-      replyTo,
-      email,
-      fromOverride: user || from,
-    });
-  }
-
-  return sendTransactional({
-    to,
-    replyTo,
-    email,
-    tags,
-    senderOverride: WEB_ORDERS_FROM_EMAIL,
-  });
-};
+const sendAdminNotification = ({ to, replyTo, email, tags }) =>
+  sendTransactional({ to, replyTo, email, tags: [...tags, "branded-html"] });
 
 const sendWebServiceRequestEmails = async (request) => {
   const adminRecipient = getNotificationRecipient();
-  const adminReplyTo = adminRecipient ? { email: adminRecipient, name: "Stilloak Web" } : null;
   const customerEmail = buildCustomerEmail(request);
   const adminEmail = buildAdminEmail(request);
 
   const tasks = [
     sendTransactional({
       to: request.email,
-      replyTo: adminReplyTo,
+      replyTo: WEB_ORDERS_FROM_EMAIL,
       email: customerEmail,
       tags: ["web-orders", "customer-confirmation"],
-      senderOverride: WEB_ORDERS_FROM_EMAIL,
     }),
   ];
 
