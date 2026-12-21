@@ -10,7 +10,6 @@ type LegalSection = {
 };
 
 type LegalPageContent = {
-  eyebrow: string;
   title: string;
   description: string;
   highlights: string[];
@@ -20,7 +19,6 @@ type LegalPageContent = {
 
 const legalPages: Record<string, LegalPageContent> = {
   "/web-services-privacy": {
-    eyebrow: copy("TILVOMA · PRIVATUMAS", "TILVOMA · PRIVACY"),
     title: copy("Privatumo politika", "Privacy policy"),
     description: copy("Kaip tvarkome svetainės projekto užklausos, pasiūlymo, mokėjimo ir projekto vykdymo duomenis.", "How we handle data relating to website enquiries, proposals, payments and project delivery."),
     highlights: [
@@ -61,7 +59,6 @@ const legalPages: Record<string, LegalPageContent> = {
     ]
   },
   "/cookie-policy": {
-    eyebrow: copy("TILVOMA · SLAPUKAI", "TILVOMA · COOKIES"),
     title: copy("Slapukų politika", "Cookie policy"),
     description: copy("Aiškiai paaiškiname, kokias slapukų kategorijas naudojame ir kaip galite valdyti savo pasirinkimą.", "The categories of cookies we use and how to manage your preferences."),
     highlights: [
@@ -97,7 +94,6 @@ const legalPages: Record<string, LegalPageContent> = {
     ]
   },
   "/web-services-terms": {
-    eyebrow: copy("TILVOMA · PASLAUGŲ SĄLYGOS", "TILVOMA · TERMS OF SERVICE"),
     title: copy("Paslaugų sąlygos", "Terms of service"),
     description: copy("Pasiūlymo, mokėjimų, darbų, pakeitimų ir projekto perdavimo tvarka.", "How proposals, payments, work, revisions and project handover are handled."),
     highlights: [
@@ -144,7 +140,6 @@ const legalPages: Record<string, LegalPageContent> = {
     ]
   },
   "/web-services-refunds": {
-    eyebrow: copy("TILVOMA · ATSISAKYMAS IR GRĄŽINIMAI", "TILVOMA · CANCELLATION AND REFUNDS"),
     title: copy("Atsisakymas ir grąžinimai", "Cancellation and refunds"),
     description: copy("Kaip nagrinėjami projekto nutraukimo, atsisakymo ir sumokėtų lėšų grąžinimo prašymai.", "How we handle requests to terminate a project, withdraw or receive a refund."),
     highlights: [
@@ -186,25 +181,23 @@ export default function LegalInfoPage({ path }: { path: string }) {
 
   return (
     <PublicPageShell legal>
-      <main className="detail-page legal-info-page">
-        <section className="section legal-hero">
+      <main id="turinys" tabIndex={-1} className="detail-page legal-info-page">
+        <section className="cinema-wrap legal-hero">
           <a className="detail-back-link" href={localPath("/")}><ArrowLeft size={17} /> {copy("Grįžti į pradžią", "Back to home")}</a>
-          <span className="detail-eyebrow">{page.eyebrow}</span>
           <h1>{page.title}</h1>
           <p>{page.description}</p>
           <small className="legal-updated">{copy("Atnaujinta 2026 m. rugsėjo 17 d.", "Updated 17 September 2026")}</small>
         </section>
 
-        <section className="section legal-highlight-grid" aria-label={copy("Svarbiausia informacija", "Key information")}>
+        <section className="cinema-wrap legal-highlight-grid" aria-label={copy("Svarbiausia informacija", "Key information")}>
           {page.highlights.map((highlight) => (
             <div key={highlight}><CheckCircle2 size={19} /><span>{highlight}</span></div>
           ))}
         </section>
 
-        <section className="section legal-content-grid">
-          {page.sections.map((section, index) => (
+        <section className="cinema-wrap legal-content-grid">
+          {page.sections.map((section) => (
             <article key={section.heading}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
               <h2>{section.heading}</h2>
               {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {section.bullets ? <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul> : null}
@@ -212,17 +205,17 @@ export default function LegalInfoPage({ path }: { path: string }) {
           ))}
         </section>
 
-        <section className="section legal-contact-strip">
+        <section className="cinema-wrap legal-contact-strip">
           <div>
             <span>{copy("Kilo klausimų?", "Have a question?")}</span>
             <h2>{copy("Prieš patvirtindami pasiūlymą, parašykite mums.", "Email us before accepting your proposal.")}</h2>
           </div>
-          <a className="button button-primary" href={`mailto:${contactEmail}`}>
+          <a className="cinema-button" href={`mailto:${contactEmail}`}>
             <Mail size={18} /> {contactEmail}
           </a>
         </section>
 
-        <section className="section legal-links-card">
+        <section className="cinema-wrap legal-links-card">
           <div>
             <span>{copy("Teisinė informacija", "Legal information")}</span>
             <h2>{copy("Visa projekto informacija vienoje vietoje.", "All project information in one place.")}</h2>

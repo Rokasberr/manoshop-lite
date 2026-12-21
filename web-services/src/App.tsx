@@ -1,7 +1,7 @@
-import { contactEmail } from "./data/contact";
+import { CinemaHeader, CinemaFooter } from "./components/CinemaNavigation";
+import { contactEmail, contactPhone, contactPhoneHref } from "./data/contact";
 import { HeroDesignCloud } from "./components/HeroDesignCloud";
-import LanguageSwitch from "./components/LanguageSwitch";
-import { copy, localPath } from "./lib/language";
+import { copy } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import {
@@ -12,28 +12,20 @@ import {
   CircleCheck,
   MessageSquare,
   Rocket,
-  Facebook,
   Globe2,
   Headphones,
-  Instagram,
   LayoutDashboard,
-  Mail,
-  Menu,
   MonitorSmartphone,
   Phone,
   Plus,
   ShieldCheck,
   Sparkles,
-  WalletCards,
-  X
+  WalletCards
 } from "lucide-react";
-import { legalLinks } from "./data/siteContent";
-import CookieConsentBanner from "./components/CookieConsentBanner";
 import ProjectComparison from "./components/ProjectComparison";
 import ServiceConsultant from "./components/ServiceConsultant";
 import { IndustrySection, ServicesSection } from "./components/HomeServices";
 import { maintenancePriceLabel, websiteScopes, websiteScopeOptions, type WebsiteScope } from "./data/pricing";
-import { socialLinks } from "./data/socialLinks";
 import { getPriceLabel, webServices, webServiceOptions, type ServiceSelection, type WebService } from "./data/webServices";
 import { trackAnalyticsEvent } from "./lib/analytics";
 import { getLeadAttribution } from "./lib/leadAttribution";
@@ -71,8 +63,6 @@ const initialFormState: FormState = {
   website: ""
 };
 
-const contactPhone = "+370 638 43445";
-const contactPhoneHref = "tel:+37063843445";
 const mademoiselleUrl = "https://www.studiomademoiselle.com/";
 const apiBaseUrl = String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const leadEndpoint =
@@ -240,7 +230,6 @@ function validateForm(form: FormState): FormErrors {
 }
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [formState, setForm] = useState<FormState>(initialFormState);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
@@ -326,19 +315,6 @@ function App() {
     goToContact();
   };
 
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMenuOpen(false);
-      document.getElementById("cinema-menu-toggle")?.focus();
-    };
-
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
-
   const goToContact = () => {
     window.history.replaceState(null, "", "#kontaktai");
     const target = document.getElementById("kontaktai");
@@ -371,7 +347,6 @@ function App() {
   const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    setMenuOpen(false);
 
     const targetId = href.replace(/^#/, "");
     const target = document.getElementById(targetId);
@@ -446,48 +421,10 @@ function App() {
     trackConfirmedLead(attribution, form.packageId);
   };
 
-  const navLinks = [
-    [copy("Paslaugos", "Services"), "#paslaugos"],
-    [copy("Darbai", "Work"), "#portfolio"],
-    [copy("Procesas", "Process"), "#procesas"],
-    [copy("Kainos", "Pricing"), "#kainos"],
-    [copy("D.U.K.", "FAQ"), "#duk"],
-    [copy("Kontaktai", "Contact"), "#kontaktai"]
-  ];
-
   return (
     <div className="cinema-home" id="top">
       <a className="cinema-skip" href="#turinys">{copy("Pereiti prie turinio", "Skip to content")}</a>
-      <header className="cinema-header">
-        <div className="cinema-wrap cinema-header-inner">
-          <a className="cinema-brand" href="#top" aria-label={copy("TILVOMA pradžia", "TILVOMA home")} onClick={(event) => navigateToSection(event, "#top")}>
-            <span className="cinema-logo"><img src="/tilvoma-mark.svg" alt="" width="42" height="42" /></span>
-            TILVOMA
-          </a>
-          <div className="cinema-header-actions">
-            <LanguageSwitch />
-            <button
-              id="cinema-menu-toggle"
-              className="cinema-menu-toggle"
-              type="button"
-              aria-label={menuOpen ? copy("Uždaryti navigaciją", "Close navigation") : copy("Atidaryti navigaciją", "Open navigation")}
-              aria-expanded={menuOpen}
-              aria-controls="primary-navigation"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X size={25} aria-hidden="true" /> : <Menu size={25} aria-hidden="true" />}
-            </button>
-          </div>
-          <nav id="primary-navigation" className="cinema-nav" data-open={menuOpen} aria-label={copy("Pagrindinė navigacija", "Main navigation")}>
-            {navLinks.map(([label, href]) => (
-              <a key={href} href={href} onClick={(event) => navigateToSection(event, href)}>{label}</a>
-            ))}
-            <a className="cinema-nav-phone" href={contactPhoneHref} onClick={() => trackCta("header", "phone")}>
-              <Phone size={15} aria-hidden="true" /> {contactPhone}
-            </a>
-          </nav>
-        </div>
-      </header>
+      <CinemaHeader onNavigate={navigateToSection} />
 
       <main id="turinys" tabIndex={-1}>
         <section className="cinema-hero" aria-labelledby="hero-title">
@@ -817,51 +754,7 @@ function App() {
         </section>
       </main>
 
-      <footer className="cinema-footer">
-        <div className="cinema-wrap cinema-footer-layout">
-          <div className="cinema-footer-bar">
-            <a className="cinema-brand" href="#top" onClick={(event) => navigateToSection(event, "#top")}>
-              <span className="cinema-logo"><img src="/tilvoma-mark.svg" alt="" width="42" height="42" /></span>
-              TILVOMA
-            </a>
-            <div className="cinema-footer-contact">
-              <a href={contactPhoneHref} onClick={() => trackCta("footer", "phone")}>
-                <Phone size={17} aria-hidden="true" /> {contactPhone}
-              </a>
-              <a href={`mailto:${contactEmail}`} onClick={() => trackCta("footer", "email")}>
-                <Mail size={17} aria-hidden="true" /> {contactEmail}
-              </a>
-            </div>
-            <nav className="cinema-footer-social" aria-label={copy("TILVOMA socialiniai tinklai", "TILVOMA on social media")}>
-              <a
-                href={socialLinks[0].href}
-                target="_blank"
-                rel="noreferrer noopener"
-                onClick={() => trackCta("footer", "facebook")}
-                aria-label={copy("TILVOMA Facebook (atsidarys naujame lange)", "TILVOMA on Facebook (opens in a new tab)")}
-              >
-                <Facebook size={18} aria-hidden="true" /> Facebook
-              </a>
-              <a
-                href={socialLinks[1].href}
-                target="_blank"
-                rel="noreferrer noopener"
-                onClick={() => trackCta("footer", "instagram")}
-                aria-label={copy("TILVOMA Instagram (atsidarys naujame lange)", "TILVOMA on Instagram (opens in a new tab)")}
-              >
-                <Instagram size={18} aria-hidden="true" /> Instagram
-              </a>
-            </nav>
-          </div>
-          <nav className="cinema-legal" aria-label={copy("Teisinė informacija", "Legal information")}>
-            {legalLinks.map(([label, href]) => <a key={href} href={localPath(href)}>{label}</a>)}
-          </nav>
-          <div className="cinema-footer-meta">
-            <p>{copy("© 2026 TILVOMA. Visos teisės saugomos.", "© 2026 TILVOMA. All rights reserved.")}</p>
-            <CookieConsentBanner inlineSettings />
-          </div>
-        </div>
-      </footer>
+      <CinemaFooter onNavigate={navigateToSection} />
       <ServiceConsultant onSelect={selectService} />
     </div>
   );

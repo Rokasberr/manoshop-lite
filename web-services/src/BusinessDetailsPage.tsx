@@ -6,15 +6,14 @@ import PublicPageShell from "./components/PublicPageShell";
 export default function BusinessDetailsPage() {
   return (
     <PublicPageShell legal>
-      <main className="detail-page business-details-page">
-        <section className="section legal-hero">
+      <main id="turinys" tabIndex={-1} className="detail-page business-details-page">
+        <section className="cinema-wrap legal-hero">
           <a className="detail-back-link" href={localPath("/")}><ArrowLeft size={17} /> {copy("Grįžti į pradžią", "Back to home")}</a>
-          <span className="detail-eyebrow">{copy("TILVOMA · REKVIZITAI", "TILVOMA · BUSINESS DETAILS")}</span>
-          <h1>{copy("Aiški informacija prieš pradedant projektą.", "Information to review before starting a project.")}</h1>
+          <h1>{copy("Rekvizitai", "Business details")}</h1>
           <p>{copy("Vieši TILVOMA paslaugų kontaktiniai ir PVM rekvizitai.", "Public contact and VAT details for TILVOMA services.")}</p>
         </section>
 
-        <section className="section legal-card-grid">
+        <section className="cinema-wrap legal-card-grid">
           <article className="legal-primary-card">
             <span>{copy("Verslo rekvizitai", "Business details")}</span>
             <h2>TILVOMA</h2>
@@ -29,7 +28,7 @@ export default function BusinessDetailsPage() {
           </article>
         </section>
 
-        <section className="section legal-links-card">
+        <section className="cinema-wrap legal-links-card">
           <div>
             <span>{copy("Teisinė informacija", "Legal information")}</span>
             <h2>{copy("Prieš užsakymą susipažinkite su paslaugų informacija.", "Review our service information before ordering.")}</h2>
