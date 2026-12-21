@@ -1,3 +1,4 @@
+import { CinemaFooter, CinemaHeader } from "./CinemaNavigation";
 import { contactEmail } from "../data/contact";
 import LanguageSwitch from "./LanguageSwitch";
 import { copy, localPath } from "../lib/language";
@@ -12,8 +13,19 @@ type PublicPageShellProps = {
 const contactPhone = "+370 638 43445";
 
 export default function PublicPageShell({ children, legal = false }: PublicPageShellProps) {
+  if (legal) {
+    return (
+      <div className="cinema-home legal-site-shell" id="top">
+        <a className="cinema-skip" href="#turinys">{copy("Pereiti prie turinio", "Skip to content")}</a>
+        <CinemaHeader />
+        {children}
+        <CinemaFooter />
+      </div>
+    );
+  }
+
   return (
-    <div className={`site-shell detail-site-shell${legal ? " legal-site-shell" : ""}`}>
+    <div className="site-shell detail-site-shell">
       <header className="site-header detail-site-header">
         <a className="wordmark" href={localPath("/")} aria-label={copy("TILVOMA pradžia", "TILVOMA home")}>
           <img src="/tilvoma-mark.svg" width="36" height="36" alt="" />
