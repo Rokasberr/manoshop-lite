@@ -832,13 +832,13 @@ function App() {
                 <Mail size={17} aria-hidden="true" /> {contactEmail}
               </a>
             </div>
-            <nav className="cinema-footer-social" aria-label={copy("Stilloak Studio socialiniai tinklai", "Stilloak Studio on social media")}>
+            <nav className="cinema-footer-social" aria-label={copy("TILVOMA socialiniai tinklai", "TILVOMA on social media")}>
               <a
                 href={socialLinks[0].href}
                 target="_blank"
                 rel="noreferrer noopener"
                 onClick={() => trackCta("footer", "facebook")}
-                aria-label={copy("Stilloak Studio Facebook (atsidarys naujame lange)", "Stilloak Studio on Facebook (opens in a new tab)")}
+                aria-label={copy("TILVOMA Facebook (atsidarys naujame lange)", "TILVOMA on Facebook (opens in a new tab)")}
               >
                 <Facebook size={18} aria-hidden="true" /> Facebook
               </a>
@@ -847,7 +847,7 @@ function App() {
                 target="_blank"
                 rel="noreferrer noopener"
                 onClick={() => trackCta("footer", "instagram")}
-                aria-label={copy("Stilloak Studio Instagram (atsidarys naujame lange)", "Stilloak Studio on Instagram (opens in a new tab)")}
+                aria-label={copy("TILVOMA Instagram (atsidarys naujame lange)", "TILVOMA on Instagram (opens in a new tab)")}
               >
                 <Instagram size={18} aria-hidden="true" /> Instagram
               </a>
