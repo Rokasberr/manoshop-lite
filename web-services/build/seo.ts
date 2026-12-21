@@ -1,4 +1,5 @@
 import { contactEmail } from "../src/data/contact";
+import { socialLinks } from "../src/data/socialLinks";
 import type { Plugin } from "vite";
 import { renderSearchPage, searchPages } from "./search-pages";
 import { searchLinks, type SearchPath } from "../src/data/searchLinks";
@@ -83,10 +84,7 @@ const websiteData = {
       logo: `${origin}/icon-512.png`,
       email: contactEmail,
       telephone: "+37063843445",
-      sameAs: [
-        "https://www.facebook.com/profile.php?id=61593465884224",
-        "https://www.instagram.com/stilloakstudio/"
-      ]
+      sameAs: socialLinks.map(({ href }) => href)
     }
   ]
 };
