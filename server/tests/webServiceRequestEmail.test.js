@@ -68,26 +68,27 @@ test("custom project price is rendered as pagal poreikius", () => {
 });
 
 test("explicit web order notification recipient overrides the Tilvoma inbox", () => {
-  const original = process.env.WEB_ORDERS_NOTIFY_EMAIL;
-  process.env.WEB_ORDERS_NOTIFY_EMAIL = "orders@example.test";
+  const original = process.env.TILVOMA_INQUIRY_NOTIFY_EMAIL;
+  process.env.TILVOMA_INQUIRY_NOTIFY_EMAIL = "orders@example.test";
 
   try {
     assert.equal(getNotificationRecipient(), "orders@example.test");
   } finally {
     if (original === undefined) {
-      delete process.env.WEB_ORDERS_NOTIFY_EMAIL;
+      delete process.env.TILVOMA_INQUIRY_NOTIFY_EMAIL;
     } else {
-      process.env.WEB_ORDERS_NOTIFY_EMAIL = original;
+      process.env.TILVOMA_INQUIRY_NOTIFY_EMAIL = original;
     }
   }
 });
 
-test("request emails use the Tilvoma sender even with a legacy server identity", async (context) => {
+test("request emails use the Tilvoma sender and inbox despite legacy server settings", async (context) => {
   const values = {
     BREVO_API_KEY: "test-key",
     EMAIL_FROM: "Stilloak Studio <old@example.test>",
     WEB_ORDERS_FROM_EMAIL: "Stilloak Studio <old@example.test>",
-    WEB_ORDERS_NOTIFY_EMAIL: "orders@example.test",
+    WEB_ORDERS_NOTIFY_EMAIL: "legacy@example.test",
+    TILVOMA_INQUIRY_NOTIFY_EMAIL: "",
   };
   const original = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
   Object.assign(process.env, values);
@@ -108,7 +109,7 @@ test("request emails use the Tilvoma sender even with a legacy server identity",
   assert.equal(result.sent, true);
   assert.equal(messages.length, 2);
   const customer = messages.find(({ to }) => to[0].email === "client@example.test");
-  const admin = messages.find(({ to }) => to[0].email === "orders@example.test");
+  const admin = messages.find(({ to }) => to[0].email === "info@tilvoma.lt");
   const sender = { email: "info@tilvoma.lt", name: "TILVOMA" };
   assert.deepEqual(customer.sender, sender);
   assert.deepEqual(customer.replyTo, sender);

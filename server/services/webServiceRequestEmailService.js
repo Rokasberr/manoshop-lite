@@ -39,7 +39,7 @@ const formatPrice = (value) => {
 };
 
 const getNotificationRecipient = () => {
-  return parseEmailIdentity(process.env.WEB_ORDERS_NOTIFY_EMAIL).email || TILVOMA_EMAIL;
+  return parseEmailIdentity(process.env.TILVOMA_INQUIRY_NOTIFY_EMAIL).email || TILVOMA_EMAIL;
 };
 
 const buildBrandHeader = (eyebrow) => `
