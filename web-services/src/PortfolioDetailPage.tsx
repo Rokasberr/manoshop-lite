@@ -1,3 +1,4 @@
+import { contactEmail } from "./data/contact";
 import { copy, localPath } from "./lib/language";
 import { ArrowLeft, ArrowRight, Check, ExternalLink } from "lucide-react";
 import PublicPageShell from "./components/PublicPageShell";
@@ -90,7 +91,7 @@ export default function PortfolioDetailPage({ path }: { path: string }) {
             <p>{project.description}</p>
             <div className="detail-actions">
               <a className="button button-primary" href={localPath("/#kontaktai")}>{copy("Aptarti panašų projektą ", "Discuss a similar project ")}<ArrowRight size={18} /></a>
-              <a className="button button-secondary" href="mailto:info@stilloak-studio.com">{copy("Parašyti el. paštu ", "Email us ")}<ExternalLink size={17} /></a>
+              <a className="button button-secondary" href={`mailto:${contactEmail}`}>{copy("Parašyti el. paštu ", "Email us ")}<ExternalLink size={17} /></a>
             </div>
           </div>
           <div className="detail-hero-media">

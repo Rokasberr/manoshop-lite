@@ -1,10 +1,10 @@
 .cinema-home {
-  --cinema-black: #11100f;
+  --cinema-black: #141414;
   --cinema-ink: #211a16;
-  --cinema-paper: #f3ece0;
-  --cinema-light: #fff8f1;
+  --cinema-paper: #f2e5cf;
+  --cinema-light: #f7ead5;
   --cinema-muted: #d7cac0;
-  --cinema-gold: #edbe80;
+  --cinema-gold: #e9c083;
   --cinema-gutter: clamp(20px, 5vw, 76px);
   --cinema-line: #b6a48e40;
   min-height: 100vh;
@@ -56,7 +56,7 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
-  background: #101012ed;
+  background: #161412ed;
   border-bottom: 1px solid var(--cinema-line);
   backdrop-filter: blur(14px);
 }
@@ -73,23 +73,23 @@
   gap: 10px;
   color: var(--cinema-light);
   font-size: .97rem;
-  font-weight: 650;
+  font-weight: 700;
+  letter-spacing: .12em;
   white-space: nowrap;
 }
 .cinema-logo {
-  position: relative;
   display: grid;
-  overflow: hidden;
-  border-radius: 28%;
-  box-shadow: 0 2px 16px #f4bf7830;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e9d4b440;
+  border-radius: 9px;
+  background: #171411;
 }
-.cinema-logo img { display: block; }
-.cinema-logo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(130deg, #fff4d739, transparent 47%, #f8c78426 70%, transparent 90%);
-  pointer-events: none;
+.cinema-logo img {
+  display: block;
+  width: 38px;
+  height: 38px;
 }
 .cinema-nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 30px); }
 .cinema-nav a {
@@ -109,26 +109,26 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: #11100f;
+  background: var(--cinema-black);
 }
 .cinema-hero-backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #11100f 6%, #11100f 31%, #11100f20 76%),
-    radial-gradient(ellipse at 86% 27%, #754a30 0%, #3b251a 49%, #17110e 78%, #11100f 100%);
+    linear-gradient(90deg, #141414 8%, #141414 36%, #14141400 67%),
+    radial-gradient(ellipse at 78% 39%, #483127 0%, #26201a 53%, #141414 80%);
 }
 .cinema-hero-cloud {
   position: absolute;
-  inset: 1% 1% 1% 47%;
+  inset: 4% 2% 4% 46%;
   perspective: 1000px;
 }
 .cinema-hero-card {
   position: absolute;
   aspect-ratio: 20 / 13;
   border-radius: 3px;
-  outline: 1px solid #e6c6ad38;
+  outline: 1px solid #e9d4b459;
   background: #291c16 url("/stilloak-hero-designs.webp") no-repeat;
   background-size: 500% 300%;
   box-shadow: 0 1px 3px #f4c18b20, 7px 15px 28px #100905b0;
@@ -146,17 +146,7 @@
   min-height: clamp(510px, 44vw, 680px);
   padding-block: 36px;
 }
-.cinema-hero-copy { position: relative; z-index: 1; max-width: min(57%, 680px); padding-block: 18px; }
-.cinema-hero-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  margin-bottom: 12px;
-  color: var(--cinema-gold);
-  font-weight: 580;
-}
-.cinema-hero-price::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+.cinema-hero-copy { position: relative; z-index: 1; max-width: min(48%, 610px); padding-block: 18px; }
 .cinema-hero h1 {
   font-size: clamp(2.55rem, 5.05vw, 5rem);
   max-width: 15ch;
@@ -196,7 +186,7 @@
   padding: 10px 20px;
   border: 1px solid #eed9bc;
   border-radius: 8px;
-  background: linear-gradient(145deg, #f8d7a5, #cf9a58);
+  background: var(--cinema-paper);
   color: #281c14;
   font: inherit;
   font-weight: 720;
@@ -343,6 +333,21 @@
   font-weight: 570;
   line-height: .96;
   letter-spacing: -.065em;
+}
+.cinema-project-credit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--cinema-muted);
+  font-size: .875rem;
+}
+.cinema-project-credit img { flex: none; }
+.cinema-project-credit a {
+  color: var(--cinema-gold);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
 }
 .cinema-project-copy p { margin-top: 14px; max-width: 40ch; color: var(--cinema-muted); }
 .cinema-project-actions { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 11px; }
@@ -772,15 +777,27 @@ body:has(.cookie-banner-wrap, .cookie-modal-backdrop) .cinema-home .service-cons
 @media (max-width: 700px) {
   .cinema-hero { display: flex; flex-direction: column; }
   .cinema-hero-layout { min-height: auto; padding-block: 0 18px; }
-  .cinema-hero-copy { max-width: none; padding: 25px 0 0; }
-  .cinema-hero h1 { font-size: clamp(2.4rem, 9.5vw, 3.7rem); }
+  .cinema-hero-copy {
+    max-width: none;
+    padding: 25px 0 0;
+    text-align: center;
+  }
+  .cinema-hero h1 {
+    margin-inline: auto;
+    font-size: clamp(2.4rem, 9.5vw, 3.7rem);
+    text-wrap: balance;
+  }
+  .cinema-hero h1 span { display: block; }
+  .cinema-hero-copy > p { margin-inline: auto; }
+  .cinema-hero-actions { flex-direction: column; }
   .cinema-hero-backdrop {
     position: relative;
+    inset: auto;
     order: 1;
-    min-height: clamp(245px, 78vw, 440px);
-    background: radial-gradient(ellipse at 56% 44%, #62402c, #11100f 76%);
+    min-height: clamp(270px, 85vw, 460px);
+    background: radial-gradient(ellipse at 56% 44%, #483127, #141414 76%);
   }
-  .cinema-hero-cloud { inset: 0 0 0 0; }
+  .cinema-hero-cloud { inset: 4% 3% 6%; }
 }
 
 @media (max-width: 600px) {

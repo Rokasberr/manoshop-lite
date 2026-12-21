@@ -1,3 +1,4 @@
+import { contactEmail } from "./data/contact";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -175,7 +176,7 @@ function ProposalPage({ token }: ProposalPageProps) {
   };
 
   useEffect(() => {
-    document.title = "Kliento projektas | Stilloak Web";
+    document.title = "Kliento projektas | TILVOMA";
 
     const load = async () => {
       if (!endpoint) {
@@ -355,8 +356,8 @@ function ProposalPage({ token }: ProposalPageProps) {
   return (
     <main className="proposal-shell">
       <header className="proposal-header">
-        <a href="/" className="proposal-wordmark" aria-label="Stilloak Web pradžia">
-          <strong>Stilloak</strong><span>Web</span>
+        <a href="/" className="proposal-wordmark" aria-label="TILVOMA pradžia">
+          <img src="/tilvoma-mark.svg" width="32" height="32" alt="" /><strong>TILVOMA</strong>
         </a>
         <span className="proposal-secure"><ShieldCheck size={16} /> Privati kliento nuoroda</span>
       </header>
@@ -485,8 +486,8 @@ function ProposalPage({ token }: ProposalPageProps) {
       {isExpired ? (
         <section className="proposal-card proposal-action-card">
           <h2>Pasiūlymo galiojimas baigėsi</h2>
-          <p>Susisiekite su Stilloak Web ir paruošime atnaujintą pasiūlymą.</p>
-          <a className="proposal-secondary-button" href="mailto:info@stilloak-studio.com">Susisiekti</a>
+          <p>Susisiekite su TILVOMA ir paruošime atnaujintą pasiūlymą.</p>
+          <a className="proposal-secondary-button" href={`mailto:${contactEmail}`}>Susisiekti</a>
         </section>
       ) : isAccepted ? (
         <section className="proposal-card proposal-action-card">
@@ -598,8 +599,8 @@ function ProposalPage({ token }: ProposalPageProps) {
       )}
 
       <footer className="proposal-footer">
-        <span>Stilloak Web</span>
-        <a href="mailto:info@stilloak-studio.com">info@stilloak-studio.com</a>
+        <span>TILVOMA</span>
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
       </footer>
     </main>
   );

@@ -1,3 +1,4 @@
+import { contactEmail } from "../src/data/contact";
 import { searchLinks, type SearchPath } from "../src/data/searchLinks";
 import { getPriceLabel, webServices, type WebService } from "../src/data/webServices";
 
@@ -35,12 +36,12 @@ export const searchPages: Record<SearchPath, SearchPage> = {
   },
   "/darbai": {
     heading: "Atrinkti svetainių ir sistemų darbai",
-    description: "Peržiūrėkite „Stilloak Web“ įgyvendintus darbus. Grožio studijos rezervacijos, finansų platforma ir kasdienės rutinos sistema.",
+    description: "Peržiūrėkite „TILVOMA“ įgyvendintus darbus. Grožio studijos rezervacijos, finansų platforma ir kasdienės rutinos sistema.",
     sections: []
   },
   "/kontaktai": {
     heading: "Gaukite svetainės projekto pasiūlymą",
-    description: "Parašykite, ko reikia jūsų verslui, ir gaukite „Stilloak Web“ pasiūlymą. Susisiekite telefonu, el. paštu arba per projekto užklausos formą.",
+    description: "Parašykite, ko reikia jūsų verslui, ir gaukite „TILVOMA“ pasiūlymą. Susisiekite telefonu, el. paštu arba per projekto užklausos formą.",
     sections: [
       { title: "Naujai svetainei", text: "Trumpai aprašykite veiklą, paslaugas ir ką lankytojas turėtų galėti padaryti: parašyti, užsirezervuoti laiką ar nusipirkti prekę." },
       { title: "Svetainės atnaujinimui", text: "Pridėkite esamos svetainės nuorodą ir parašykite, kas dabar nepatogu. Jei turite paleidimo terminą ar numatytą biudžetą, paminėkite užklausoje." }
@@ -68,8 +69,8 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
     "/svetainiu-kurimas": "",
     "/svetainiu-atnaujinimas": "",
     "/kainos": `<dl class="search-prices">${priceServices.map((key) => `<div><dt>${escape(webServices[key].title)}</dt><dd>${escape(price(key))}</dd></div>`).join("")}</dl>`,
-    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
-    "/kontaktai": '<ul class="search-contacts"><li><a href="tel:+37063843445">+370 638 43445</a></li><li><a href="mailto:info@stilloak-studio.com">info@stilloak-studio.com</a></li></ul>'
+    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>Sukūrė <a href="https://tilvoma.lt/">tilvoma.lt</a></p><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
+    "/kontaktai": `<ul class="search-contacts"><li><a href="tel:+37063843445">+370 638 43445</a></li><li><a href="mailto:${contactEmail}">${contactEmail}</a></li></ul>`
   };
   return `<!doctype html>
 <html lang="lt">
@@ -85,7 +86,7 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
   <a class="search-skip" href="#turinys">Pereiti prie turinio</a>
   <header class="search-top">
     <div class="search-wrap search-top-inner">
-      <a class="search-brand" href="/"><img src="/stilloak-logo.svg" alt="" width="42" height="42">Stilloak Web Studio</a>
+      <a class="search-brand" href="/"><img src="/tilvoma-mark.svg" alt="" width="42" height="42">TILVOMA</a>
       <nav aria-label="Pagrindinė navigacija">${nav}</nav>
     </div>
   </header>
@@ -100,7 +101,7 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
     ${sections ? `<div class="search-sections">${sections}</div>` : ""}
   </main>
   <footer class="search-footer">
-    <div class="search-wrap"><a href="/">Stilloak Web</a><a href="/web-services-privacy">Privatumo informacija</a></div>
+    <div class="search-wrap"><a href="/">TILVOMA</a><a href="/web-services-privacy">Privatumo informacija</a></div>
   </footer>
 </body>
 </html>`;

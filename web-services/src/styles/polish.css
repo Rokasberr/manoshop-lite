@@ -9,31 +9,10 @@ html {
   background: #80563a;
 }
 
-/* Brand mark: reuse the existing Stilloak logo without changing app logic. */
 .site-header .wordmark,
 .footer-wordmark {
   align-items: center;
   letter-spacing: -0.045em;
-}
-
-.site-header .wordmark::before,
-.footer-wordmark::before {
-  flex: 0 0 auto;
-  content: "";
-  background: url("../assets/stilloak-logo.svg") center / contain no-repeat;
-}
-
-.site-header .wordmark::before {
-  width: 31px;
-  height: 31px;
-  margin-right: 3px;
-}
-
-.footer-wordmark::before {
-  width: 42px;
-  height: 42px;
-  margin-right: 5px;
-  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.16));
 }
 
 .site-header {
@@ -348,10 +327,6 @@ html {
 }
 
 @media (max-width: 900px) {
-  .site-header .wordmark::before {
-    width: 29px;
-    height: 29px;
-  }
 
   .site-footer {
     grid-template-columns: 1fr 1fr;
@@ -371,11 +346,6 @@ html {
     font-size: 21px;
   }
 
-  .site-header .wordmark::before {
-    width: 27px;
-    height: 27px;
-  }
-
   .hero-proof {
     border-radius: 12px;
   }
@@ -393,11 +363,6 @@ html {
     grid-template-columns: 1fr;
     gap: 21px;
     padding: 30px 22px;
-  }
-
-  .footer-wordmark::before {
-    width: 38px;
-    height: 38px;
   }
 
   .site-footer::after {
