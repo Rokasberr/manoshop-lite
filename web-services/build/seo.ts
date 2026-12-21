@@ -3,7 +3,7 @@ import type { Plugin } from "vite";
 import { renderSearchPage, searchPages } from "./search-pages";
 import { searchLinks, type SearchPath } from "../src/data/searchLinks";
 
-const origin = "https://web.stilloak-studio.com";
+const origin = "https://tilvoma.lt";
 const brand = "TILVOMA";
 const languages = ["lt", "en"] as const;
 type Language = (typeof languages)[number];
