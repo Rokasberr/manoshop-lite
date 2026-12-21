@@ -4,10 +4,13 @@ const test = require("node:test");
 const {
   buildAdminEmail,
   buildCustomerEmail,
+  buildInquiryCustomerEmail,
   formatPrice,
   getNotificationRecipient,
   sendWebServiceRequestEmails,
 } = require("../services/webServiceRequestEmailService");
+
+const { buildInquiryReply, getInquiryAnalysis } = require("../services/webServiceInquiryReply");
 
 const makeRequest = (overrides = {}) => ({
   requestNumber: "WEB-2026-ABC12345",
@@ -115,4 +118,86 @@ test("request emails use the Tilvoma sender and inbox despite legacy server sett
   assert.deepEqual(customer.replyTo, sender);
   assert.deepEqual(admin.sender, sender);
   assert.equal(admin.replyTo.email, "client@example.test");
+});
+
+
+
+const sampleAnalysis = { clearScope: true, standardScope: true, features: ["contacts"], questions: ["content"] };
+
+test("estimates are controlled by the service and package, with localized questions", () => {
+  const request = makeRequest({ inquiryService: "website", packageId: "start" });
+  const reply = buildInquiryReply(request, sampleAnalysis);
+  assert.match(reply.estimate, /1–2 sav/);
+  assert.match(reply.detail, /kontaktų forma/);
+  assert.equal(reply.questions.length, 1);
+  const business = buildInquiryReply({ ...request, packageId: "business", inquiryLanguage: "en" }, sampleAnalysis);
+  assert.match(business.estimate, /2–3 weeks/);
+  assert.match(business.questions[0], /copy and images/);
+  assert.doesNotMatch(buildInquiryReply({ ...request, inquiryService: "shop" }, sampleAnalysis).estimate, /\d/);
+  assert.doesNotMatch(buildInquiryReply(request, { ...sampleAnalysis, clearScope: false }).estimate, /\d/);
+  assert.match(buildInquiryCustomerEmail({ ...request, inquiryLanguage: "en" }, null).subject, /We received your enquiry/);
+});
+
+test("inquiry model receives the brief rather than contact fields and falls back on invalid output", async (context) => {
+  const environment = { TILVOMA_INQUIRY_AI_ENABLED: "true", OPENAI_API_KEY: "test-key" };
+  const old = Object.fromEntries(Object.keys(environment).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, environment);
+  context.after(() => {
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  const request = makeRequest({
+    inquiryService: "website",
+    message: "Paslauga – svetainė\n\nReikia svetainės, rašykite secret@example.test arba +37060000000.",
+  });
+  const invalidModel = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.store, false);
+    assert.equal(body.text.format.type, "json_schema");
+    assert.doesNotMatch(body.input, /secret@example|37060000000|Rokas Test|client@example/);
+    return { ok: true, json: async () => ({ status: "incomplete" }) };
+  };
+  assert.equal(await getInquiryAnalysis(request, invalidModel), null);
+  const model = async () => ({ ok: true, json: async () => ({
+    status: "completed",
+    output: [{ content: [{ type: "output_text", text: JSON.stringify(sampleAnalysis) }] }],
+  }) });
+  assert.deepEqual(await getInquiryAnalysis(request, model), sampleAnalysis);
+  assert.match(buildInquiryCustomerEmail(request, null).subject, /gavome jūsų užklausą/);
+});
+
+test("concurrent delivery attempts claim one initial customer email", async (context) => {
+  const environment = { EMAIL_FROM: "TILVOMA <info@tilvoma.lt>", BREVO_API_KEY: "test-key", TILVOMA_INQUIRY_AI_ENABLED: "false" };
+  const old = Object.fromEntries(Object.keys(environment).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, environment);
+  context.after(() => {
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  let state = "pending";
+  let savedReply;
+  const requestModel = {
+    updateOne: async (filter, update) => {
+      const expected = filter.$or ? "pending" : filter["initialReply.state"];
+      if (expected !== state) return { modifiedCount: 0 };
+      state = update.$set["initialReply.state"];
+      if (state === "sending") savedReply = update.$set;
+      return { modifiedCount: 1 };
+    },
+  };
+  const messages = [];
+  context.mock.method(globalThis, "fetch", async (_url, options) => {
+    messages.push(JSON.parse(options.body));
+    return { ok: true, json: async () => ({ messageId: "test-message" }) };
+  });
+  const request = makeRequest({ _id: "test-inquiry", inquiryService: "website" });
+  await Promise.all([sendWebServiceRequestEmails(request, requestModel), sendWebServiceRequestEmails(request, requestModel)]);
+  assert.equal(messages.filter(({ tags }) => tags.includes("customer-confirmation")).length, 1);
+  assert.equal(messages.filter(({ tags }) => tags.includes("admin-notification")).length, 1);
+  assert.equal(state, "accepted");
+  assert.match(savedReply["initialReply.text"], /WEB-2026-ABC12345/);
 });

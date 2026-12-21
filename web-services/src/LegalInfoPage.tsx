@@ -47,6 +47,7 @@ const legalPages: Record<string, LegalPageContent> = {
         heading: copy("Gavėjai ir saugojimas", "Recipients and retention"),
         paragraphs: [
           copy("Duomenis pagal būtinybę gali tvarkyti prieglobos, duomenų bazės, el. pašto ir mokėjimų paslaugų teikėjai. Jiems perduodama tik paslaugai būtina informacija.", "Hosting, database, email and payment providers may process data as needed. They receive only the information necessary to provide the service."),
+          copy("Pirminiam atsakymui paruošti galime naudoti „OpenAI“. Įrankis analizuoja pasirinktą paslaugą ir projekto aprašymo ištrauką. Kontaktų formos vardo, el. pašto adreso ir telefono laukų jam neperduodame. Galutinę kainą ir terminą pateikiame individualiame pasiūlyme.", "We may use OpenAI to prepare an initial reply. It analyses the selected service and an excerpt of your project description. We do not send it the contact form’s name, email or phone fields. Your individual proposal sets out the final price and timeline."),
           copy("Duomenis saugome tiek, kiek reikia užklausai ir projektui administruoti, teisėms apginti bei taikomoms apskaitos ir kitoms prievolėms įvykdyti.", "We retain data as needed to manage enquiries and projects, protect our rights and meet accounting and other applicable obligations.")
         ]
       },
