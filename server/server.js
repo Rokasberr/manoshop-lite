@@ -22,6 +22,8 @@ const emailEventRoutes = require("./routes/emailEventRoutes");
 const { validateEnvironment } = require("./config/env");
 const { startSavingsStudioSummaryScheduler } = require("./services/savingsStudioScheduler");
 const { startWebServicePaymentReminderScheduler } = require("./services/webServicePaymentReminderScheduler");
+const { startWebServiceInquiryReplyScheduler } = require("./services/webServiceRequestEmailService");
+const WebServiceRequest = require("./models/WebServiceRequest");
 const { startDatabaseBackupScheduler } = require("./services/databaseBackupService");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 const securityHeaders = require("./middleware/securityHeaders");
@@ -183,6 +185,7 @@ const startServer = async () => {
     await listen();
     startSavingsStudioSummaryScheduler();
     startWebServicePaymentReminderScheduler();
+    startWebServiceInquiryReplyScheduler(WebServiceRequest);
     startDatabaseBackupScheduler();
   } catch (error) {
     if (error.code !== "EADDRINUSE") {

@@ -1,3 +1,4 @@
+const { getInquiryAnalysis, buildInquiryReply } = require("./webServiceInquiryReply");
 const {
   getEmailTransport,
   getTransportConfig,
@@ -122,6 +123,33 @@ const buildCustomerEmail = (request) => {
     </div>
   `;
 
+  return { subject, text, html };
+};
+
+const buildInquiryCustomerEmail = (request, reply) => {
+  const english = request.inquiryLanguage === "en";
+  if (!reply && !english) return buildCustomerEmail(request);
+
+  const number = request.requestNumber;
+  const name = request.name;
+  const heading = english ? "We received your enquiry" : "Gavome jūsų užklausą";
+  const subject = `TILVOMA – ${heading} ${number}`;
+  const paragraphs = [
+    english ? `Hello, ${name},` : `Sveiki, ${name},`,
+    english ? `Thank you for your enquiry (${number}).` : `Ačiū už jūsų užklausą (${number}).`,
+    reply?.summary,
+    reply?.detail,
+    reply?.estimate,
+    ...(reply?.questions || []),
+    english ? "You can reply to this email with any additional details." : "Papildomą informaciją galite pateikti atsakydami į šį laišką.",
+    "TILVOMA",
+  ].filter(Boolean);
+  const text = [...paragraphs, WEB_PUBLIC_URL].join("\n\n");
+  const html = `<div style="max-width:640px;margin:auto;padding:28px;font:16px/1.6 Arial,sans-serif;color:#201d19;">
+    ${buildBrandHeader(heading)}
+    ${paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+    <p><a href="${WEB_PUBLIC_URL}">tilvoma.lt</a></p>
+  </div>`;
   return { subject, text, html };
 };
 
@@ -283,51 +311,110 @@ const sendTransactional = async ({ to, replyTo, email, tags }) => {
 const sendAdminNotification = ({ to, replyTo, email, tags }) =>
   sendTransactional({ to, replyTo, email, tags: [...tags, "branded-html"] });
 
-const sendWebServiceRequestEmails = async (request) => {
-  const adminRecipient = getNotificationRecipient();
-  const customerEmail = buildCustomerEmail(request);
-  const adminEmail = buildAdminEmail(request);
+const PREPARATION_LEASE_MS = 120_000;
 
-  const tasks = [
+const claimableReply = (now = new Date()) => ({
+  $or: [
+    { "initialReply.state": "pending" },
+    { "initialReply.state": "preparing", "initialReply.startedAt": { $lte: new Date(now.getTime() - PREPARATION_LEASE_MS) } },
+  ],
+});
+
+const sendWebServiceRequestEmails = async (request, requestModel) => {
+  const startedAt = new Date();
+  if (requestModel) {
+    const claim = await requestModel.updateOne(
+      { _id: request._id, ...claimableReply(startedAt) },
+      { $set: { "initialReply.state": "preparing", "initialReply.startedAt": startedAt } }
+    );
+    if (!claim.modifiedCount) return { sent: false, results: [] };
+  }
+
+  const analysis = await getInquiryAnalysis(request);
+  const reply = buildInquiryReply(request, analysis);
+  const customerEmail = buildInquiryCustomerEmail(request, reply);
+  const filter = { _id: request._id, "initialReply.startedAt": startedAt };
+  if (requestModel) {
+    const ready = await requestModel.updateOne(
+      { ...filter, "initialReply.state": "preparing" },
+      { $set: {
+        "initialReply.state": "sending",
+        "initialReply.mode": reply ? "personalized" : "standard",
+        "initialReply.subject": customerEmail.subject,
+        "initialReply.text": customerEmail.text,
+      } }
+    );
+    if (!ready.modifiedCount) return { sent: false, results: [] };
+  }
+
+  const results = await Promise.allSettled([
     sendTransactional({
       to: request.email,
       replyTo: WEB_ORDERS_FROM_EMAIL,
       email: customerEmail,
-      tags: ["web-orders", "customer-confirmation"],
+      tags: ["web-orders", "customer-confirmation", `web-inquiry-${request.requestNumber}`],
     }),
-  ];
+    sendAdminNotification({
+      to: getNotificationRecipient(),
+      replyTo: request.email ? { email: request.email, name: request.name || "" } : null,
+      email: buildAdminEmail(request),
+      tags: ["web-orders", "admin-notification"],
+    }),
+  ]);
 
-  if (adminRecipient) {
-    tasks.push(
-      sendAdminNotification({
-        to: adminRecipient,
-        replyTo: request.email ? { email: request.email, name: request.name || "" } : null,
-        email: adminEmail,
-        tags: ["web-orders", "admin-notification"],
-      })
+  const customer = results[0].value;
+  if (requestModel) {
+    await requestModel.updateOne(
+      { ...filter, "initialReply.state": "sending" },
+      { $set: {
+        "initialReply.state": customer?.sent ? "accepted" : "failed",
+        ...(customer?.sent ? { "initialReply.submittedAt": new Date() } : {}),
+        ...(customer?.messageId ? { "initialReply.messageId": customer.messageId } : {}),
+      } }
     );
   }
 
-  const results = await Promise.allSettled(tasks);
   const failures = results.filter((result) => result.status === "rejected");
-
   if (failures.length) {
     const error = new Error(`Nepavyko išsiųsti ${failures.length} web užsakymo laiško(-ų).`);
     error.causes = failures.map((result) => result.reason);
     throw error;
   }
+  return { sent: results.some((result) => result.value?.sent), results: results.map((result) => result.value) };
+};
 
-  return {
-    sent: results.some((result) => result.value?.sent),
-    results: results.map((result) => result.value),
+const startWebServiceInquiryReplyScheduler = (requestModel) => {
+  let running = false;
+  const run = async () => {
+    if (running) return;
+    running = true;
+    try {
+      const stale = new Date(Date.now() - PREPARATION_LEASE_MS);
+      // A transport timeout can leave the outcome unknown. Never send that email again automatically.
+      await requestModel.updateMany(
+        { "initialReply.state": "sending", "initialReply.startedAt": { $lte: stale } },
+        { $set: { "initialReply.state": "failed" } }
+      );
+      const pending = await requestModel.find(claimableReply()).sort({ createdAt: 1 }).limit(10);
+      await Promise.all(pending.map((request) => sendWebServiceRequestEmails(request, requestModel).catch(() => {
+        console.error("[web-orders] Nepavyko apdoroti pirminio atsakymo.", request.requestNumber);
+      })));
+    } catch {
+      console.error("[web-orders] Nepavyko patikrinti laukiančių pirminių atsakymų.");
+    } finally {
+      running = false;
+    }
   };
+  setInterval(run, 30_000).unref();
 };
 
 module.exports = {
   buildAdminEmail,
   buildCustomerEmail,
+  buildInquiryCustomerEmail,
   formatPrice,
   getNotificationRecipient,
   sendAdminNotification,
   sendWebServiceRequestEmails,
+  startWebServiceInquiryReplyScheduler,
 };

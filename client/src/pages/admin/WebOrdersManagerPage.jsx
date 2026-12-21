@@ -8,6 +8,15 @@ import StatusBadge from "../../components/admin/StatusBadge";
 import webServiceRequestService from "../../services/webServiceRequestService";
 import { formatCurrency } from "../../utils/currency";
 
+const initialReplyStatus = {
+  pending: "Laukiama",
+  preparing: "Ruošiamas",
+  sending: "Siunčiamas",
+  accepted: "Perduotas pašto tiekėjui",
+  delivered: "Pristatytas",
+  failed: "Pristatymas nepatvirtintas",
+};
+
 const statusOptions = [
   "new",
   "contacted",
@@ -453,6 +462,20 @@ const WebOrdersManagerPage = () => {
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Projekto aprašymas</p>
                         <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{request.message}</p>
                       </div>
+
+                      {request.initialReply && (
+                        <details className="mt-5 rounded-2xl border border-slate-200 p-4">
+                          <summary className="cursor-pointer text-sm font-semibold text-slate-900">
+                            Pirminis atsakymas · {initialReplyStatus[request.initialReply.state] || "Būsena nežinoma"}
+                          </summary>
+                          {request.initialReply.subject && (
+                            <p className="mt-3 text-sm font-semibold text-slate-900">{request.initialReply.subject}</p>
+                          )}
+                          {request.initialReply.text && (
+                            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{request.initialReply.text}</p>
+                          )}
+                        </details>
+                      )}
 
                       <div className="mt-5 rounded-2xl border border-slate-200 p-4">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

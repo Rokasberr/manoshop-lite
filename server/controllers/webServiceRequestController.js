@@ -9,6 +9,7 @@ const { syncWebServiceFinalPaymentFromSession } = require("../services/webServic
 const { sendWebServiceFinalPaymentEmail } = require("../services/webServiceFinalPaymentEmailService");
 const { sendWebServiceProposalEmail } = require("../services/webServiceProposalEmailService");
 const { sendWebServiceRequestEmails } = require("../services/webServiceRequestEmailService");
+const { INQUIRY_SERVICES } = require("../services/webServiceInquiryReply");
 const { sendWebServiceProjectUpdateEmail } = require("../services/webServiceProjectUpdateEmailService");
 const { sendWebServiceProjectFeedbackEmail } = require("../services/webServiceProjectFeedbackEmailService");
 const { decryptProjectToken, encryptProjectToken } = require("../services/webServiceProjectTokenService");
@@ -251,6 +252,12 @@ const validatePublicPayload = (body = {}) => {
   const message = cleanString(body.message, 5000);
   const website = cleanString(body.website, 200);
   const attribution = cleanAttribution(body.attribution);
+  const inquiryService = INQUIRY_SERVICES.includes(body.inquiryService) ? body.inquiryService : undefined;
+  const inquiryLanguage = body.inquiryLanguage === "en" ? "en" : "lt";
+  const rawSubmissionId = cleanString(body.submissionId, 100).toLowerCase();
+  const submissionId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(rawSubmissionId)
+    ? rawSubmissionId
+    : undefined;
   const plan = getWebServicePlan(packageId);
 
   if (website) {
@@ -273,45 +280,56 @@ const validatePublicPayload = (body = {}) => {
     throw createHttpError("Trumpai aprašykite projektą bent keliais sakiniais.", 400);
   }
 
-  return { name, email, phone, company, budget, message, plan, attribution };
+  return { name, email, phone, company, budget, message, plan, attribution, inquiryService, inquiryLanguage, submissionId };
 };
 
+const sendPublicReceipt = (res, request) => res.status(201).json({
+  message: "Užklausa gauta. Susisieksime dėl kitų projekto žingsnių.",
+  requestNumber: request.requestNumber,
+  status: request.status,
+  package: {
+    id: request.packageId,
+    name: request.packageName,
+    basePrice: request.basePrice,
+  },
+});
+
 const createWebServiceRequest = async (req, res) => {
-  const { name, email, phone, company, budget, message, plan, attribution } = validatePublicPayload(req.body);
+  const { name, email, phone, company, budget, message, plan, attribution, inquiryService, inquiryLanguage, submissionId } =
+    validatePublicPayload(req.body);
 
-  const request = await WebServiceRequest.create({
-    requestNumber: buildRequestNumber(),
-    name,
-    email,
-    phone,
-    company,
-    packageId: plan.id,
-    packageName: plan.name,
-    basePrice: plan.basePrice,
-    budget: plan.id === "custom" ? budget : "",
-    message,
-    source: "stilloak-web-services",
-    attribution,
-    nextAction: "Susisiekti su klientu",
-    nextActionAt: getInitialNextActionAt(plan.id),
-  });
+  let request;
+  try {
+    request = await WebServiceRequest.create({
+      requestNumber: buildRequestNumber(),
+      name,
+      email,
+      phone,
+      company,
+      packageId: plan.id,
+      packageName: plan.name,
+      basePrice: plan.basePrice,
+      budget: plan.id === "custom" ? budget : "",
+      message,
+      source: "stilloak-web-services",
+      attribution,
+      inquiryService,
+      inquiryLanguage,
+      ...(submissionId ? { submissionId } : {}),
+      initialReply: { state: "pending" },
+      nextAction: "Susisiekti su klientu",
+      nextActionAt: getInitialNextActionAt(plan.id),
+    });
+  } catch (error) {
+    if (error?.code !== 11000 || !submissionId || !error.keyPattern?.submissionId) throw error;
+    const existing = await WebServiceRequest.findOne({ submissionId, email });
+    if (!existing) throw createHttpError("Nepavyko pateikti užklausos.", 409);
+    return sendPublicReceipt(res, existing);
+  }
 
-  res.status(201).json({
-    message: "Užklausa gauta. Susisieksime dėl kitų projekto žingsnių.",
-    requestNumber: request.requestNumber,
-    status: request.status,
-    package: {
-      id: request.packageId,
-      name: request.packageName,
-      basePrice: request.basePrice,
-    },
-  });
-
-  sendWebServiceRequestEmails(request).catch((error) => {
-    const causes = Array.isArray(error?.causes)
-      ? error.causes.map((cause) => cause?.message || String(cause)).join(" | ")
-      : error?.message || String(error);
-    console.error(`[web-orders] ${request.requestNumber} el. pašto pranešimų klaida: ${causes}`);
+  sendPublicReceipt(res, request);
+  sendWebServiceRequestEmails(request, WebServiceRequest).catch(() => {
+    console.error("[web-orders] Nepavyko apdoroti pirminio atsakymo.", request.requestNumber);
   });
 };
 

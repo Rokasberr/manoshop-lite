@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const { WEB_SERVICE_PLAN_IDS } = require("../config/webServicePlans");
+const { INQUIRY_SERVICES } = require("../services/webServiceInquiryReply");
 
 const STATUS_OPTIONS = [
   "new",
@@ -23,6 +24,20 @@ const PAYMENT_PLAN_OPTIONS = ["full", "split"];
 const PROJECT_STAGE_OPTIONS = ["awaiting_deposit", "in_progress", "client_review", "awaiting_final_payment", "completed"];
 const PROJECT_TASK_STATUS_OPTIONS = ["pending", "in_progress", "completed"];
 const PROJECT_TASK_DECISION_OPTIONS = ["none", "approved", "changes_requested"];
+
+const initialReplySchema = new mongoose.Schema(
+  {
+    state: { type: String, enum: ["pending", "preparing", "sending", "accepted", "delivered", "failed"], required: true },
+    mode: { type: String, enum: ["standard", "personalized"] },
+    startedAt: Date,
+    submittedAt: Date,
+    deliveryUpdatedAt: Date,
+    subject: String,
+    text: String,
+    messageId: String,
+  },
+  { _id: false }
+);
 
 const attributionSchema = new mongoose.Schema(
   {
@@ -129,6 +144,10 @@ const webServiceRequestSchema = new mongoose.Schema(
     message: { type: String, required: true, trim: true, maxlength: 5000 },
     source: { type: String, trim: true, maxlength: 100, default: "direct" },
     attribution: { type: attributionSchema, default: () => ({}) },
+    submissionId: { type: String, trim: true, maxlength: 36 },
+    inquiryService: { type: String, enum: INQUIRY_SERVICES },
+    inquiryLanguage: { type: String, enum: ["lt", "en"], default: "lt" },
+    initialReply: { type: initialReplySchema, default: undefined },
     status: { type: String, enum: STATUS_OPTIONS, default: "new", index: true },
     proposalPrice: { type: Number, min: 0, default: null },
     proposalSummary: { type: String, trim: true, maxlength: 3000, default: "" },
@@ -211,6 +230,9 @@ const webServiceRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+webServiceRequestSchema.index({ submissionId: 1 }, { unique: true, sparse: true });
+webServiceRequestSchema.index({ "initialReply.state": 1, "initialReply.startedAt": 1, createdAt: 1 });
+webServiceRequestSchema.index({ "initialReply.messageId": 1 }, { sparse: true });
 webServiceRequestSchema.index({ status: 1, createdAt: -1 });
 webServiceRequestSchema.index({ email: 1, createdAt: -1 });
 webServiceRequestSchema.index({ source: 1, createdAt: -1 });

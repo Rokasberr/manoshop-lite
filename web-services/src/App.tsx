@@ -1,7 +1,7 @@
 import { CinemaHeader, CinemaFooter } from "./components/CinemaNavigation";
 import { contactEmail, contactPhone, contactPhoneHref } from "./data/contact";
 import { HeroDesignCloud } from "./components/HeroDesignCloud";
-import { copy } from "./lib/language";
+import { copy, isEnglish } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import {
@@ -234,6 +234,7 @@ function App() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
   const [requestNumber, setRequestNumber] = useState("");
+  const submissionId = useRef("");
   const submissionPending = useRef(false);
 
   useEffect(() => {
@@ -297,6 +298,7 @@ function App() {
 
   const updateForm = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     if (status === "sending") return;
+    if (status === "error") submissionId.current = "";
 
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
@@ -308,6 +310,7 @@ function App() {
   };
 
   const startNewOrder = () => {
+    submissionId.current = "";
     setForm(initialFormState);
     setErrors({});
     setStatus("idle");
@@ -324,6 +327,7 @@ function App() {
 
   const selectService = ({ service, industry = "", message }: ServiceSelection) => {
     if (status === "sending") return;
+    if (status === "sent" || status === "error") submissionId.current = "";
 
     setForm((current) => ({
       ...(status === "sent" ? initialFormState : current),
@@ -387,6 +391,7 @@ function App() {
     let confirmedRequestNumber: string;
 
     try {
+      if (!submissionId.current) submissionId.current = window.crypto?.randomUUID?.() || "";
       const response = await fetch(leadEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -395,6 +400,9 @@ function App() {
           email: form.email.trim(),
           phone: form.phone.trim(),
           packageId: form.packageId,
+          inquiryService: form.service,
+          inquiryLanguage: isEnglish ? "en" : "lt",
+          submissionId: submissionId.current,
           budget: showBudget ? form.budget : "",
           message: requestMessage,
           website: form.website,
@@ -727,7 +735,7 @@ function App() {
 
               {status === "sent" ? (
                 <div className="form-notice success" role="status">
-                  <span>{copy("Užklausa gauta", "Enquiry received")}{copy(`. Jūsų užklausos numeris ${requestNumber}.`, `. Your enquiry number is ${requestNumber}.`)}</span>
+                  <span>{copy("Užklausa gauta", "Enquiry received")}{copy(`. Jūsų užklausos numeris ${requestNumber}.`, `. Your enquiry number is ${requestNumber}.`)}{" "}{copy("Atsakymą atsiųsime el. paštu.", "We’ll reply by email.")}</span>
                   <button className="cinema-button cinema-button-outline" type="button" onClick={startNewOrder}>
                     {copy("Pateikti naują užklausą", "Send another enquiry")}
                   </button>
