@@ -1,4 +1,4 @@
-import { contactEmail } from "../src/data/contact";
+import { contactEmail, contactPhoneHref } from "../src/data/contact";
 import { socialLinks } from "../src/data/socialLinks";
 import type { Plugin } from "vite";
 import { renderSearchPage, searchPages } from "./search-pages";
@@ -15,8 +15,8 @@ type LocalizedPage = Record<Language, Metadata> & { archived?: true };
 const pages: Record<string, LocalizedPage> = {
   "/": {
     lt: {
-      title: "Svetainių kūrimas ir atnaujinimas",
-      description: "Verslo svetainės nuo 299 €, atnaujinimas nuo 199 €. Kuriame el. parduotuves ir rezervacijų sistemas. Peržiūrėkite darbus ir gaukite pasiūlymą."
+      title: "Svetainių kūrimas verslui ir atnaujinimas",
+      description: "Verslo svetainių kūrimas nuo 299 €, atnaujinimas nuo 199 €. Kuriame el. parduotuves ir rezervacijų sistemas. Peržiūrėkite darbus ir gaukite pasiūlymą."
     },
     en: {
       title: "Business Website Design & Development",
@@ -83,7 +83,7 @@ const websiteData = {
       url: `${origin}/`,
       logo: `${origin}/icon-512.png`,
       email: contactEmail,
-      telephone: "+37063843445",
+      telephone: contactPhoneHref.slice(4),
       sameAs: socialLinks.map(({ href }) => href)
     }
   ]
@@ -106,11 +106,25 @@ function alternateLinks(path: string) {
   }));
 }
 
+function homepageContent(language: Language) {
+  const title = language === "lt" ? "Svetainių kūrimas verslui" : "Website design for businesses";
+  const navigation = language === "lt"
+    ? Object.entries(searchLinks).map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join("")
+    : "";
+  return `<main class="cinema-wrap">
+    <h1>${title}</h1>
+    <p>${escapeHtml(pages["/"][language].description)}</p>
+    ${navigation ? `<ul>${navigation}</ul>` : ""}
+    <a href="mailto:${contactEmail}">${contactEmail}</a>
+    <a href="${language === "lt" ? "/en" : "/"}" hreflang="${language === "lt" ? "en" : "lt"}">${language === "lt" ? "English" : "Lietuviškai"}</a>
+  </main>`;
+}
+
 function pageHtml(template: string, path: string, language: Language) {
   const localizedPage = Object.hasOwn(pages, path) ? pages[path] : undefined;
   const searchPath = language === "lt" && Object.hasOwn(searchPages, path) ? path as SearchPath : undefined;
   const searchPage = searchPath ? searchPages[searchPath] : undefined;
-  const page = localizedPage?.[language] ?? (searchPage && { title: searchPage.heading, description: searchPage.description });
+  const page = localizedPage?.[language] ?? (searchPage && { title: searchPage.title ?? searchPage.heading, description: searchPage.description });
   const isArchived = localizedPage?.archived === true;
   const isProposal = path === "/private-proposal";
   const fallbackTitle = isProposal ? "Kliento projektas" : language === "lt" ? "Puslapis nerastas" : "Page not found";
@@ -126,7 +140,7 @@ function pageHtml(template: string, path: string, language: Language) {
       robots: isArchived ? "noindex, follow" : "index, follow, max-image-preview:large",
       "og:type": "website",
       "og:locale": language === "lt" ? "lt_LT" : "en_GB",
-      "og:locale:alternate": language === "lt" ? "en_GB" : "lt_LT",
+      ...(!isArchived && !searchPage ? { "og:locale:alternate": language === "lt" ? "en_GB" : "lt_LT" } : {}),
       "og:site_name": brand,
       "og:title": `${page.title} | ${brand}`,
       "og:description": page.description,
@@ -160,6 +174,18 @@ function pageHtml(template: string, path: string, language: Language) {
         ]
       };
       head.push(`<script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>`);
+      if (searchPage?.service) {
+        const service = {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "@id": `${url}#service`,
+          name: searchPage.heading,
+          description: searchPage.description,
+          url,
+          provider: { "@id": `${origin}/#organization`, "@type": "Organization", name: brand, url: `${origin}/` }
+        };
+        head.push(`<script type="application/ld+json">${JSON.stringify(service)}</script>`);
+      }
     }
     if (path === "/") {
       head.push('<link rel="preload" as="image" href="/stilloak-hero-designs.webp" />');
@@ -172,8 +198,9 @@ function pageHtml(template: string, path: string, language: Language) {
   }
 
   const markup = head.join("\n    ");
-  return searchPath ? renderSearchPage(searchPath, markup, escapeHtml)
-    : template.replace('<html lang="lt">', `<html lang="${language}">`).replace("<!-- page metadata -->", () => markup);
+  if (searchPath) return renderSearchPage(searchPath, markup, escapeHtml);
+  const html = template.replace('<html lang="lt">', `<html lang="${language}">`).replace("<!-- page metadata -->", () => markup);
+  return path === "/" ? html.replace('<div id="root"></div>', () => `<div id="root">${homepageContent(language)}</div>`) : html;
 }
 
 export function seo(): Plugin {
