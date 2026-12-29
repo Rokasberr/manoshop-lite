@@ -435,7 +435,7 @@ function App() {
           <HeroDesignCloud />
           <div className="cinema-wrap cinema-hero-layout">
             <div className="cinema-hero-copy">
-              <h1 id="hero-title">{copy("Svetainės ir ", "Websites and ")}<span>{copy("verslo sistemos", "business systems")}</span></h1>
+              <h1 id="hero-title">{copy("Svetainių kūrimas ", "Website design ")}<span>{copy("verslui", "for businesses")}</span></h1>
               <p>{copy("Kuriame svetaines, el. parduotuves ir rezervacijų sistemas. Jūsų klientai gali pateikti užklausą, rezervuoti vizitą ar apsipirkti tiesiai iš telefono.", "We build websites, online stores and booking systems. Your customers can enquire, book an appointment or shop right from their phone.")}</p>
               <div className="cinema-hero-actions">
                 <a className="cinema-button" href="#kontaktai" onClick={(event) => {
