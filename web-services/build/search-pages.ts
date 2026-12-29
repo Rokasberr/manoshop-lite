@@ -1,15 +1,16 @@
-import { contactEmail } from "../src/data/contact";
+import { contactEmail, contactPhone, contactPhoneHref } from "../src/data/contact";
 import { searchLinks, type SearchPath } from "../src/data/searchLinks";
 import { getPriceLabel, webServices, type WebService } from "../src/data/webServices";
 
 type Section = { title: string; text: string };
-type SearchPage = { heading: string; description: string; sections: Section[]; cta?: { label: string; href: string } };
+type SearchPage = { heading: string; description: string; sections: Section[]; title?: string; service?: WebService; cta?: { label: string; href: string } };
 
 const price = (service: WebService) => getPriceLabel(service, "start");
 
 export const searchPages: Record<SearchPath, SearchPage> = {
   "/svetainiu-kurimas": {
     heading: "Internetinių svetainių kūrimas verslui",
+    service: "website",
     description: `Kuriame verslo svetaines ${price("website")}. Mobilus dizainas, paieškos pagrindai ir užklausų forma. Prireikus įdiegiame rezervacijas ar el. prekybą.`,
     sections: [
       { title: "Paslaugų svetainė", text: "Aiškiai pristatykite, ką siūlote, kiek tai kainuoja ir kaip su jumis susisiekti. Struktūrą pritaikome klientui, kuris svetainėje apsilanko telefonu." },
@@ -19,11 +20,34 @@ export const searchPages: Record<SearchPath, SearchPage> = {
   },
   "/svetainiu-atnaujinimas": {
     heading: "Esamų svetainių atnaujinimas",
+    service: "refresh",
     description: `Svetainių atnaujinimas ${price("refresh")}. Sutvarkome mobilų vaizdą, navigaciją ir kelią iki užklausos. Pasiūlymą paruošiame įvertinę esamą svetainę.`,
     sections: [
       { title: "Peržiūrime dabartinę svetainę", text: "Įvertiname, ar telefone lengva rasti paslaugas, kainas ir kontaktus. Aptariame, kuriuos puslapius, turinį ir funkcijas verta išsaugoti." },
       { title: "Atnaujiname dizainą ir navigaciją", text: "Sutvarkome išdėstymą, meniu ir užklausos kelią. Pagal susitarimą atnaujiname turinį arba pridedame reikalingų funkcijų." },
       { title: "Suplanuojame perėjimą", text: "Jeigu keičiasi puslapių adresai, suderiname peradresavimus. Prieš paleidimą patikriname mobiliąją versiją, pagrindines nuorodas ir formas." }
+    ]
+  },
+  "/rezervaciju-sistemos": {
+    heading: "Internetinės rezervacijų sistemos verslui",
+    title: "Rezervacijų sistemų kūrimas",
+    service: "booking",
+    description: `Kuriame rezervacijų sistemas ${price("booking")}. Klientai pasirenka paslaugą ir laisvą laiką, o jūs valdote vizitus kalendoriuje.`,
+    sections: [
+      { title: "Kaip klientas rezervuoja vizitą", text: "Klientas pasirenka paslaugą ir laisvą laiką telefone arba kompiuteryje. Pateikęs kontaktus jis gauna vizito patvirtinimą." },
+      { title: "Kaip valdysite užimtumą", text: "Prieš kurdami išsiaiškiname, kaip nustatote darbo laiką, kiek specialistų priima klientus ir kaip keičiate vizitus. Pagal šiuos poreikius parenkame kalendoriaus ir rezervacijų valdymą." },
+      { title: "Prijungimas prie jūsų svetainės", text: "Aptariame, ar rezervaciją patogiau įdiegti esamoje svetainėje, ar kurti naują. Veikiančią rezervaciją galite išbandyti „Studio Mademoiselle“ projekte, kurį rasite atrinktuose darbuose." }
+    ]
+  },
+  "/el-parduotuviu-kurimas": {
+    heading: "Elektroninių parduotuvių kūrimas",
+    title: "El. parduotuvių kūrimas",
+    service: "shop",
+    description: `Kuriame el. parduotuves ${price("shop")}. Prekių katalogas, krepšelis, atsiskaitymas internetu ir užsakymų valdymas.`,
+    sections: [
+      { title: "Prekių katalogas", text: "Sutvarkome kategorijas, produktų korteles ir pasirenkamus variantus, pavyzdžiui, dydį ar spalvą. Katalogą ir pirkimo eigą pritaikome telefonams." },
+      { title: "Mokėjimai ir pristatymas", text: "Pagal prekybos modelį suderiname mokėjimų būdus ir pristatymo pasirinkimus. Prieš paleidimą patikriname kelią nuo prekės pasirinkimo iki užsakymo patvirtinimo." },
+      { title: "Parduotuvės valdymas", text: "Aptariame, kaip pridėsite prekes, keisite kainas ir tvarkysite užsakymus. Pasiūlyme įvertiname katalogo apimtį, turinio perkėlimą ir reikalingas integracijas." }
     ]
   },
   "/kainos": {
@@ -36,11 +60,13 @@ export const searchPages: Record<SearchPath, SearchPage> = {
   },
   "/darbai": {
     heading: "Atrinkti svetainių ir sistemų darbai",
+    title: "Svetainių kūrimo darbų pavyzdžiai",
     description: "Peržiūrėkite „TILVOMA“ įgyvendintus darbus. Grožio studijos rezervacijos, finansų platforma ir kasdienės rutinos sistema.",
     sections: []
   },
   "/kontaktai": {
     heading: "Gaukite svetainės projekto pasiūlymą",
+    title: "Kontaktai ir projekto užklausa",
     description: "Parašykite, ko reikia jūsų verslui, ir gaukite „TILVOMA“ pasiūlymą. Susisiekite telefonu, el. paštu arba per projekto užklausos formą.",
     sections: [
       { title: "Naujai svetainei", text: "Trumpai aprašykite veiklą, paslaugas ir ką lankytojas turėtų galėti padaryti: parašyti, užsirezervuoti laiką ar nusipirkti prekę." },
@@ -60,18 +86,15 @@ const priceServices = ["website", "refresh", "booking", "shop", "saas", "mainten
 
 export function renderSearchPage(path: SearchPath, head: string, escape: (text: string) => string) {
   const page = searchPages[path];
-  const service = path === "/svetainiu-kurimas" ? "website" : path === "/svetainiu-atnaujinimas" ? "refresh" : null;
-  const cta = page.cta ?? { label: "Gauti pasiūlymą", href: service ? `/?paslauga=${service}#kontaktai` : "/kontaktai" };
+  const cta = page.cta ?? { label: "Gauti pasiūlymą", href: page.service ? `/?paslauga=${page.service}#kontaktai` : "/kontaktai" };
   const nav = Object.entries(searchLinks).map(([href, label]) =>
     `<a href="${href}"${href === path ? ' aria-current="page"' : ""}>${escape(label)}</a>`).join("");
   const sections = page.sections.map(({ title, text }) =>
     `<section class="search-panel"><h2>${escape(title)}</h2><p>${escape(text)}</p></section>`).join("");
-  const extras = {
-    "/svetainiu-kurimas": "",
-    "/svetainiu-atnaujinimas": "",
+  const extras: Partial<Record<SearchPath, string>> = {
     "/kainos": `<dl class="search-prices">${priceServices.map((key) => `<div><dt>${escape(webServices[key].title)}</dt><dd>${escape(price(key))}</dd></div>`).join("")}</dl>`,
-    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>Sukūrė <a href="https://tilvoma.lt/">tilvoma.lt</a></p><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
-    "/kontaktai": `<ul class="search-contacts"><li><a href="tel:+37063843445">+370 638 43445</a></li><li><a href="mailto:${contactEmail}">${contactEmail}</a></li></ul>`
+    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
+    "/kontaktai": `<ul class="search-contacts"><li><a href="${contactPhoneHref}">${contactPhone}</a></li><li><a href="mailto:${contactEmail}">${contactEmail}</a></li></ul>`
   };
   return `<!doctype html>
 <html lang="lt">
@@ -96,9 +119,9 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
     <div class="search-intro">
       <h1>${escape(page.heading)}</h1>
       <p>${escape(page.description)}</p>
-      <div class="search-actions"><a class="search-button" href="${cta.href}">${escape(cta.label)}</a>${path !== "/kainos" && path !== "/kontaktai" ? '<a href="/kainos">Peržiūrėti kainas</a>' : ""}</div>
+      <div class="search-actions"><a class="search-button" href="${escape(cta.href)}">${escape(cta.label)}</a>${path !== "/kainos" && path !== "/kontaktai" ? '<a href="/kainos">Peržiūrėti kainas</a>' : ""}</div>
     </div>
-    ${extras[path]}
+    ${extras[path] ?? ""}
     ${sections ? `<div class="search-sections">${sections}</div>` : ""}
   </main>
   <footer class="search-footer">
