@@ -60,7 +60,8 @@ const priceServices = ["website", "refresh", "booking", "shop", "saas", "mainten
 
 export function renderSearchPage(path: SearchPath, head: string, escape: (text: string) => string) {
   const page = searchPages[path];
-  const cta = page.cta ?? { label: "Gauti pasiūlymą", href: "/kontaktai" };
+  const service = path === "/svetainiu-kurimas" ? "website" : path === "/svetainiu-atnaujinimas" ? "refresh" : null;
+  const cta = page.cta ?? { label: "Gauti pasiūlymą", href: service ? `/?paslauga=${service}#kontaktai` : "/kontaktai" };
   const nav = Object.entries(searchLinks).map(([href, label]) =>
     `<a href="${href}"${href === path ? ' aria-current="page"' : ""}>${escape(label)}</a>`).join("");
   const sections = page.sections.map(({ title, text }) =>

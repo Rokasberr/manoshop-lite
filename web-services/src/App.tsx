@@ -230,7 +230,11 @@ function validateForm(form: FormState): FormErrors {
 }
 
 function App() {
-  const [formState, setForm] = useState<FormState>(initialFormState);
+  const [formState, setForm] = useState<FormState>(() => {
+    const service = new URLSearchParams(window.location.search).get("paslauga");
+    const selected = webServiceOptions.find((option) => option === service);
+    return selected ? { ...initialFormState, service: selected } : initialFormState;
+  });
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback" | "error">("idle");
   const [requestNumber, setRequestNumber] = useState("");
