@@ -39,6 +39,16 @@ export const searchPages: Record<SearchPath, SearchPage> = {
       { title: "Prijungimas prie jūsų svetainės", text: "Aptariame, ar rezervaciją patogiau įdiegti esamoje svetainėje, ar kurti naują. Veikiančią rezervaciją galite išbandyti „Studio Mademoiselle“ projekte, kurį rasite atrinktuose darbuose." }
     ]
   },
+  "/svetaine-grozio-salonui": {
+    heading: "Svetainė grožio salonui su rezervacija",
+    service: "booking",
+    description: "Kuriame svetaines grožio salonams, kirpykloms ir specialistams. Klientai randa paslaugas, kainas ir laisvus laikus, tada rezervuoja vizitą internetu.",
+    sections: [
+      { title: "Klientui aišku, ką rinktis", text: "Svetainėje pateikiame paslaugų aprašymus, kainas ir trukmę. Pridedame darbų galeriją, komandos pristatymą ir kontaktus, kad klientas galėtų priimti sprendimą telefone." },
+      { title: "Rezervacija pagal salono darbo tvarką", text: "Suderiname, kaip klientas pasirenka paslaugą ir laiką, kas valdo specialistų grafikus ir kaip pranešama apie rezervaciją. Jei reikia avanso ar atšaukimo taisyklių, įtraukiame jas į pasiūlymą." },
+      { title: "Kiek kainuoja ir nuo ko pradėti", text: `Verslo svetainės kaina – ${price("website")}, rezervacijų sistemos – ${price("booking")}. Bendrą projekto kainą ir terminą pateikiame įvertinę svetainės apimtį, specialistų skaičių ir tai, kokią rezervacijų sistemą jau naudojate.` }
+    ]
+  },
   "/el-parduotuviu-kurimas": {
     heading: "Elektroninių parduotuvių kūrimas",
     title: "El. parduotuvių kūrimas",
@@ -76,8 +86,15 @@ export const searchPages: Record<SearchPath, SearchPage> = {
   }
 };
 
+const mademoiselle = {
+  title: "Studio Mademoiselle",
+  text: "Grožio studija su paslaugų ir kainų pristatymu bei vizitų rezervacija internetu.",
+  image: "studiomademoiselle-devices",
+  url: "https://www.studiomademoiselle.com/"
+};
+
 const featured = [
-  { title: "Studio Mademoiselle", text: "Grožio studija su paslaugų ir kainų pristatymu bei vizitų rezervacija internetu.", image: "studiomademoiselle-devices", url: "https://www.studiomademoiselle.com/" },
+  mademoiselle,
   { title: "Stilloak Studio", text: "Finansų ir produktyvumo platforma biudžetui, išlaidoms ir taupymo tikslams sekti.", image: "stilloak-studio-devices", url: "https://stilloak-studio.com/" },
   { title: "RESET by Stilloak", text: "Dienos rutinos sistema su įpročių žymėjimu, pažangos stebėjimu ir kontroliniu sąrašu.", image: "reset-devices", url: "https://reset.stilloak-studio.com/" }
 ];
@@ -92,8 +109,19 @@ export function renderSearchPage(path: SearchPath, head: string, escape: (text: 
   const sections = page.sections.map(({ title, text }) =>
     `<section class="search-panel"><h2>${escape(title)}</h2><p>${escape(text)}</p></section>`).join("");
   const extras: Partial<Record<SearchPath, string>> = {
+    "/rezervaciju-sistemos": '<p><a href="/svetaine-grozio-salonui">Svetainė grožio salonui su rezervacija</a></p>',
+    "/svetaine-grozio-salonui": `
+      <section class="search-panel search-case" aria-labelledby="salon-case-title">
+        <img src="/${mademoiselle.image}.webp" alt="„Studio Mademoiselle“ svetainė kompiuterio ir telefono ekranuose">
+        <div>
+          <h2 id="salon-case-title">Projektas „Studio Mademoiselle“</h2>
+          <p>Plaukų studijos svetainėje paslaugos suskirstytos į kategorijas. Klientas gali palyginti kainas ir trukmę, o rezervacijos lange nuosekliai pasirinkti paslaugą, datą ir laiką.</p>
+          <p>Atidarę projektą spauskite „Rezervuoti vizitą“. Tai demonstracinė rezervacija.</p>
+          <a href="${mademoiselle.url}">Atidaryti „Studio Mademoiselle“ ir išbandyti rezervaciją</a>
+        </div>
+      </section>`,
     "/kainos": `<dl class="search-prices">${priceServices.map((key) => `<div><dt>${escape(webServices[key].title)}</dt><dd>${escape(price(key))}</dd></div>`).join("")}</dl>`,
-    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a></article>`).join("")}</div>`,
+    "/darbai": `<div class="search-projects">${featured.map((project) => `<article class="search-panel search-project"><img src="/${project.image}.webp" alt="${escape(project.title)} svetainė kompiuterio ir telefono ekranuose"${project === featured[0] ? "" : ' loading="lazy"'}><h2>${escape(project.title)}</h2><p>${escape(project.text)}</p><a href="${project.url}">Atidaryti svetainę</a>${project === mademoiselle ? '<a href="/svetaine-grozio-salonui">Plačiau apie svetainę grožio salonui</a>' : ""}</article>`).join("")}</div>`,
     "/kontaktai": `<ul class="search-contacts"><li><a href="${contactPhoneHref}">${contactPhone}</a></li><li><a href="mailto:${contactEmail}">${contactEmail}</a></li></ul>`
   };
   return `<!doctype html>
