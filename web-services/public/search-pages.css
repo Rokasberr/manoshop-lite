@@ -53,3 +53,18 @@ h1 { margin: 0; max-width: 17ch; font-size: clamp(2.15rem, 5.5vw, 4.65rem); line
   .search-top nav { gap: 2px 14px; }
   .search-top-inner { gap: 8px; }
 }
+
+.search-case {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: center;
+  gap: 24px;
+}
+.search-case img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+.search-case p + p { margin-top: 12px; }
+.search-case a { display: inline-block; margin-top: 16px; color: var(--gold); }
