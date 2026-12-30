@@ -1,4 +1,4 @@
-import { copy } from "../lib/language";
+import { copy, isEnglish } from "../lib/language";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, BriefcaseBusiness, Calculator, Fence, Flower2, Hammer, HardHat, PawPrint,
@@ -151,6 +151,7 @@ export function ServicesSection({ onSelect }: Props) {
         <div className="cinema-section-intro" data-reveal>
           <h2 id="services-title">{copy("Paslaugos ir kainos", "Services and pricing")}</h2>
           <p>{copy("Tikslią projekto kainą pateiksime įvertinę svetainės funkcijas ir darbų apimtį.", "We'll quote a price after reviewing the features and scope of your project.")}</p>
+          {!isEnglish && <a className="cinema-text-link" href="/kainos">Peržiūrėti kainas išsamiau</a>}
         </div>
         <div id="kainos" className="cinema-pricing" data-reveal>
           <ul aria-label={copy("Paslaugos ir kainos", "Services and pricing")}>
