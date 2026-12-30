@@ -4,10 +4,9 @@ import CookieConsentBanner from "./CookieConsentBanner";
 import LanguageSwitch from "./LanguageSwitch";
 import { contactEmail, contactPhone, contactPhoneHref } from "../data/contact";
 import { legalLinks } from "../data/siteContent";
-import { searchLinks } from "../data/searchLinks";
 import { socialLinks } from "../data/socialLinks";
 import { trackAnalyticsEvent } from "../lib/analytics";
-import { copy, isEnglish, localPath, pagePath } from "../lib/language";
+import { copy, localPath, pagePath } from "../lib/language";
 
 type NavigationProps = {
   onNavigate?: (event: MouseEvent<HTMLAnchorElement>, href: string) => void;
@@ -124,11 +123,6 @@ export function CinemaFooter({ onNavigate }: NavigationProps) {
             </a>
           </nav>
         </div>
-        {!isEnglish && (
-          <nav className="cinema-legal" aria-label="Paslaugos ir informacija">
-            {Object.entries(searchLinks).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
-          </nav>
-        )}
         <nav className="cinema-legal" aria-label={copy("Teisinė informacija", "Legal information")}>
           {legalLinks.map(([label, href]) => <a key={href} href={localPath(href)} aria-current={pagePath === href ? "page" : undefined}>{label}</a>)}
         </nav>

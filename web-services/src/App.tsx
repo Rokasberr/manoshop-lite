@@ -1,7 +1,7 @@
 import { CinemaHeader, CinemaFooter } from "./components/CinemaNavigation";
 import { contactEmail, contactPhone, contactPhoneHref } from "./data/contact";
 import { HeroDesignCloud } from "./components/HeroDesignCloud";
-import { copy } from "./lib/language";
+import { copy, isEnglish } from "./lib/language";
 import { FormEvent, MouseEvent, useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import {
@@ -468,6 +468,7 @@ function App() {
         <section id="portfolio" className="cinema-work" aria-labelledby="portfolio-title">
           <div className="cinema-wrap cinema-work-heading">
             <h2 id="portfolio-title">{copy("Atrinkti darbai", "Selected work")}</h2>
+            {!isEnglish && <a className="cinema-text-link" href="/darbai">Visi darbų pavyzdžiai</a>}
           </div>
           <div className="cinema-wrap cinema-work-grid">
             {projects.map(({ key, name, category, description, href, service, image }) => (
@@ -487,6 +488,9 @@ function App() {
                         onClick={() => trackCta("portfolio", `open_${key}`)}>
                         {copy("Atidaryti svetainę ", "Visit website ")}<ExternalLink size={16} aria-hidden="true" />
                       </a>
+                      {!isEnglish && key === "mademoiselle" && (
+                        <a className="cinema-text-link" href="/svetaine-grozio-salonui">Apie svetainę grožio salonui</a>
+                      )}
                     </div>
                   </div>
                   <div className="cinema-project-screens" data-reveal>
